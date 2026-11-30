@@ -63,6 +63,8 @@ genfstab -U "$target" | awk '$2 == "/" { $4="rw,relatime,compress=zstd" } { prin
 arch-chroot "$target" /usr/bin/locale-gen
 arch-chroot "$target" /usr/bin/usermod -L root
 arch-chroot "$target" /usr/bin/userdel --force liveuser
+mkdir -p "$target/etc/skel/.config/autostart"
+printf '[Desktop Entry]\nType=Application\nName=CachyOS Hello\nHidden=true\n' > "$target/etc/skel/.config/autostart/cachyos-hello.desktop"
 arch-chroot "$target" /usr/bin/useradd -m -u 1000 -G wheel -s /bin/bash shoal
 printf '%%wheel ALL=(ALL:ALL) ALL\n' > "$target/etc/sudoers.d/10-shoal-wheel"
 chmod 440 "$target/etc/sudoers.d/10-shoal-wheel"
