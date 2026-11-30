@@ -1,0 +1,76 @@
+name: Disposable installed-system acceptance
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-install-lab')) && 'shoal-install-lab' || format('ignored-install-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-install-lab')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Check out reviewed fixture source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate source and selected retained image
+        id: request
+        run: |
+          bash -n scripts/install-lab.sh
+          bash -n scripts/installed-lab-phase.sh
+          python3 -m py_compile scripts/observe-installed.py
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
+          if(!Number.isSafeInteger(r.runId)||r.runId<=0||r.kind!=='shoal') throw Error('Requires Shoal retained ISO');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-shoal-development-live-${r.runId}\n`);
+          JS
+      - name: Prepare unprivileged KVM fixture
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil
+          bash scripts/run-observer.sh --check
+          df -h .
+      - name: Download exact retained image
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.run }}
+          repository: KailanBess/Shoal
+          name: ${{ steps.request.outputs.artifact }}
+          path: out/
+      - name: Verify and install only onto the new private virtual disk
+        run: |
+          (cd out && sha256sum -c SHA256SUMS)
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          bash scripts/run-observer.sh --installed "${images[0]}" reports/installed
+      - name: Preserve serial checks and display captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-installed-acceptance-${{ github.run_id }}
+          path: |
+            reports/installed/installed-observation.json
+            reports/installed/*/serial.log
+            reports/installed/*/qemu.log
+            reports/installed/*/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: State acceptance scope
+        if: always()
+        run: echo 'Offline extraction into a private 32GiB QEMU disk only. Captures require review; this does not qualify upstream Calamares, physical installation, kernel update rollback or Secure Boot.' >> "$GITHUB_STEP_SUMMARY"

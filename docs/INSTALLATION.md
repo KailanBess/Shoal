@@ -1,0 +1,11 @@
+# Installed-system acceptance
+
+The published preview.2 qualifies a diskless live desktop. Its inherited upstream launcher selects an online Calamares installation, downloads moving packages/configuration and does not guarantee preservation of Shoal packages. Do not treat it as an accepted Shoal installer.
+
+The explicit `shoal-install-lab` same-repository PR label starts a separate disposable GitHub runner. It verifies the retained image checksum and creates one new 32 GiB QCOW2 disk, exposed to an unprivileged QEMU guest with a fixed lab-only disk serial. No physical disk, network, writable host share or USB passthrough is exposed. The guest refuses disks with another serial, size, existing partitions, signatures or mounts. The installer script is not a general-purpose installer.
+
+The fixture extracts the actual live SquashFS offline, preserving native application packages and their local pacman records. It creates Btrfs root/home subvolumes, builds an installed initramfs, installs systemd-boot into the guest EFI partition and removes the live account, live initramfs hooks, rescue sudo and transient identity. Its public throwaway lab account/autologin exists only on this networkless disposable disk; no such account is added to the released image.
+
+The ISO and source share are detached before every installed boot. The first boot verifies app package ownership/integrity, restricted account state and persistent user data. It snapshots the root, deliberately corrupts a fixture configuration marker, and selects the recovery root. The second boot verifies the snapshot and separate home data, preserves the failed root, restores a new normal root, then selects it for the third boot. The final boot verifies the repaired marker, persistent user data and package integrity again; Aquarium and FishBowl launch attempts are captured for visual review. The EFI/kernel files are unchanged during this recovery test.
+
+Successful guest checks alone are not GUI acceptance. Retained serial logs, per-phase metadata and screenshots must be reviewed. This scenario does not establish the upstream Calamares UI path, online updates/interrupted package transactions, kernel/EFI rollback, encryption, full source reproducibility, physical-device compatibility or Secure Boot. Those gates remain separate until measured.
