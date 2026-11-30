@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "enabled": true,
+  "tagSourcePolicy": "main-ancestor-with-identical-runtime-inputs",
   "tag": "v0.1.0-preview.2",
   "buildSource": "002a9c68b542e9e5d229f10e7a2b473c7d15919b",
   "buildRun": 46483327300,

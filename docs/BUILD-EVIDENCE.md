@@ -15,6 +15,8 @@ The original downstream observer captured those frames but stopped on an extra c
 
 Publication requires the successful actual build job, successful matching-image replay/preparation, reviewed desktop/app frames and merged source ancestry. The explicit request in `config/release-request.json` targets only the unsigned development prerelease `v0.1.0-preview.2`; it does not publish a stable/production OS.
 
+GitHub's workflow token rejected historical tag creation when workflow files differed from main. Publication therefore creates a tag only on reviewed main, or preserves a matching existing main-ancestor tag. It verifies that runtime, package and profile source inputs match the exact ISO build source; documentation and orchestration may be newer. `SOURCE-METADATA.json` records both commits and the checked paths. The full exact build source archive remains attached. No existing tag is moved and no broader credential is requested. Draft releases are discovered through authorized listing/by-ID reads rather than the published-tag endpoint.
+
 The ISO's live package manager requires repository signatures, while Aquarium's status queries use an explicit no-color configuration that reads only the local package database. The upstream welcome remains installed, with its duplicate live-user autostart masked. No package-owned skeleton file is overwritten before package installation.
 
 ## First measured ISO (historical)
