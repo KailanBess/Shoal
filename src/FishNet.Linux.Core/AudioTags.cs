@@ -38,6 +38,12 @@ public static class AudioMetadata
         using var file = TagLib.File.Create(new MemoryFile(path, bytes)); var tags = new AudioTags(file.Tag.Title ?? "", file.Tag.FirstPerformer ?? "", file.Tag.Album ?? "", file.Tag.Year, file.Tag.Track); Validate(tags);
         return new(tags, Convert.ToHexString(SHA256.HashData(bytes)));
     }
+    public static async Task<byte[]?> CoverPreview(string path, CancellationToken token)
+    {
+        using var file = TagLib.File.Create(Source(path)); var picture = file.Tag.Pictures.FirstOrDefault(p => p.MimeType is "image/png" or "image/jpeg");
+        if (picture == null) return null; if (picture.Data.Count > 8 * 1024 * 1024) throw new IOException("Recorded cover exceeds 8 MiB.");
+        return await VisualMedia.PreviewCover(picture.Data.Data, picture.MimeType, token);
+    }
     private static async Task<string> CopyOrHash(string source, string? temporary, CancellationToken token)
     {
         await using var input = new FileStream(Source(source), FileMode.Open, FileAccess.Read, FileShare.Read, 81920, FileOptions.Asynchronous);

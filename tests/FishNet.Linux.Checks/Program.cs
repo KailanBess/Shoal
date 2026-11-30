@@ -19,6 +19,8 @@ try
     using (var library = new RecordFile<MediaRecord>(Path.Combine(root, "library.json"), MediaRecord.Valid)) { library.Save([media]); Check(library.Records.Count == 1, "media profile persistence"); }
     var smart = new PlaylistRecord(Guid.NewGuid().ToString("N"), "Generated smart", [], "Generated", root, "Unplayed", true);
     Check(PlaylistRecord.Valid(smart) && smart.Resolve([media]).Single() == audio && smart.Resolve([media with { LastPlayed = DateTimeOffset.UtcNow }]).Length == 0, "smart list and history filters");
+    var albumRecord = new PhotoAlbum(Guid.NewGuid().ToString("N"), "Generated album", [media.Id]);
+    Check(PhotoAlbum.Valid(albumRecord) && !PhotoAlbum.Valid(albumRecord with { MediaIds = [media.Id, media.Id] }), "stable album membership identities and duplicate refusal");
     var scan = MediaFiles.Scan(root); Check(scan.Complete && scan.Paths.SequenceEqual([audio]), "bounded local import");
     string m3u = Path.Combine(root, "list.m3u"); await File.WriteAllTextAsync(m3u, "#EXTM3U\ngenerated.wav\n"); Check(MediaFiles.ReadM3u(m3u).Single() == audio, "relative local M3U paths");
     await File.WriteAllTextAsync(m3u, "https://example.invalid/track.mp3\n"); await Refuses(() => Task.Run(() => MediaFiles.ReadM3u(m3u)), "M3U network entries refused");
@@ -62,6 +64,13 @@ try
         string converted = Path.Combine(root, "converted.mp3"); string originalHash = Paths.Hash(audio);
         var result = await MediaConversion.Convert(audio, converted, MediaFormat.Mp3, []);
         Check(result.Bytes > 0 && result.Duration is >= 7.9 and <= 8.5 && Paths.Hash(audio) == originalHash, "real FFmpeg conversion/ffprobe verification preserves source");
+        foreach (var format in new[] { MediaFormat.Wav, MediaFormat.M4a, MediaFormat.Flac })
+        { var output = await MediaConversion.Convert(audio, Path.Combine(root, "format-" + format + MediaConversion.Extension(format)), format, []); Check(output.Bytes > 0 && output.Duration > 0 && Paths.Hash(audio) == originalHash, "actual " + format + " audio output and source preservation"); }
+        string video = Path.Combine(root, "video.mp4");
+        var generatedVideo = await NativeProcess.Run("/usr/bin/ffmpeg", ["-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=c=blue:s=80x64:r=10", "-t", "0.5", "-c:v", "libx264", "-threads", "1", "-pix_fmt", "yuv420p", video], TimeSpan.FromSeconds(10), default);
+        Check(generatedVideo.ExitCode == 0, "generated lawful video fixture");
+        foreach (var format in new[] { MediaFormat.Mp4, MediaFormat.Wmv })
+        { var output = await MediaConversion.Convert(video, Path.Combine(root, "format-" + format + MediaConversion.Extension(format)), format, []); var codec = await NativeProcess.Run("/usr/bin/ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name", "-of", "json", output.Path], TimeSpan.FromSeconds(10), default); Check(output.Bytes > 0 && codec.Output.Contains(format == MediaFormat.Mp4 ? "h264" : "wmv2", StringComparison.Ordinal), "actual " + format + " video encoding"); }
         await Refuses(() => MediaConversion.Convert(audio, converted, MediaFormat.Mp3, []), "conversion preserves prior destination");
         string canceled = Path.Combine(root, "cancel.wav"); using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
         await Refuses(() => MediaConversion.Convert(audio, canceled, MediaFormat.Wav, [], cancellation.Token), "conversion cancellation");
@@ -73,6 +82,7 @@ try
         var makePhoto = await NativeProcess.Run("/usr/bin/convert", ["-size", "3x2", "xc:red", "-set", "comment", "Generated metadata fixture", photo], TimeSpan.FromSeconds(10), default);
         Check(makePhoto.ExitCode == 0, "generated raster fixture"); string photoHash = Paths.Hash(photo);
         var info = await VisualMedia.Information(photo); Check(info.Width == 3 && info.Height == 2 && info.Frames == 1, "actual raster metadata");
+        string literalName = Path.Combine(root, "literal[3].png"); File.Copy(photo, literalName); Check((await VisualMedia.Information(literalName)).Width == 3, "photo filename is not interpreted as native frame syntax");
         var preview = await VisualMedia.PreviewPhoto(photo); Check(preview.Length > 0, "bounded auto-oriented photo preview");
         string edited = Path.Combine(root, "edited.png"); await VisualMedia.ExportPhoto(photo, edited, new(1, 0, 0, 2, 2, 10), []);
         info = await VisualMedia.Information(edited); Check(info.Width == 2 && info.Height == 2 && Paths.Hash(photo) == photoHash, "actual crop/rotate/brightness export preserves source");
@@ -84,6 +94,7 @@ try
         var updatedTags = AudioMetadata.Read(converted);
         Check(updatedTags.Title == "Generated title" && updatedTags.Year == 2026 && Paths.Hash(backup) == originalMp3, "MP3 tag edit retains exact original backup");
         using (var tags = TagLib.File.Create(converted)) Check(tags.Tag.Comment == "Generated comment retained" && tags.Tag.Pictures.Length == 1, "other MP3 tags retained and explicit cover replacement applied");
+        Check((await AudioMetadata.CoverPreview(converted, default)) is { Length: > 0 }, "recorded MP3 artwork decoded through bounded raster adapter");
         tagReview = AudioMetadata.Review(converted); await File.AppendAllTextAsync(converted, "generated external edit"); string externallyChanged = Paths.Hash(converted);
         await Refuses(() => AudioMetadata.Save(converted, tagReview.Tags, null, reviewedHash: tagReview.Sha256), "tag edits refuse stale reviewed source");
         Check(Paths.Hash(converted) == externallyChanged && !Directory.EnumerateFiles(root, ".fishnet-tags-*").Any(), "stale tag conflict preserves source and cleans temporary copy");

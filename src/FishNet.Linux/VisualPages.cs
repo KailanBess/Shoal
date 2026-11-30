@@ -13,18 +13,31 @@ public sealed partial class FishNetWindow
 {
     private string albumFilter = "";
     private bool screenshotFilter;
+    private Section<PhotoAlbum>? photoAlbums;
+    private sealed record AlbumChoice(string Id, string Name) { public override string ToString() => Name; }
     private void PhotoCatalogTools(MediaRecord[] rows, ListBox list)
     {
-        var albums = new ComboBox { ItemsSource = new[] { "All albums" }.Concat(library.Records.Where(m => m.Kind == "Photos" && m.Album.Length > 0).Select(m => m.Album).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)).ToArray(), MinWidth = 180 };
-        albums.SelectedItem = albumFilter.Length == 0 ? "All albums" : albumFilter;
-        var screenshots = new CheckBox { Content = "Screenshot filenames/folders only", IsChecked = screenshotFilter }; var album = Input("Album label for selected photo (blank clears)", 100);
-        body.Children.Add(Actions(albums, screenshots, Action("Apply photo filters", () => Do(() => { albumFilter = albums.SelectedItem is string selected && selected != "All albums" ? selected : ""; screenshotFilter = screenshots.IsChecked == true; Render(); }))));
+        photoAlbums ??= Open<PhotoAlbum>("albums-v1.json", PhotoAlbum.Valid, 200);
+        var choices = new[] { new AlbumChoice("", "All photos") }.Concat(photoAlbums.Records.OrderBy(a => a.Name, StringComparer.Ordinal).Select(a => new AlbumChoice(a.Id, a.Name))).ToArray();
+        var albums = new ComboBox { ItemsSource = choices, SelectedItem = choices.FirstOrDefault(a => a.Id == albumFilter) ?? choices[0], MinWidth = 180 };
+        var screenshots = new CheckBox { Content = "Screenshot filenames/folders only", IsChecked = screenshotFilter }; var album = Input("Album name", 100);
+        body.Children.Add(Text(photoAlbums.Warning ?? "A photo can belong to more than one album; removing an album keeps catalog records and files."));
+        body.Children.Add(Actions(albums, screenshots, Action("Apply photo filters", () => Do(() => { albumFilter = (albums.SelectedItem as AlbumChoice)?.Id ?? ""; screenshotFilter = screenshots.IsChecked == true; Render(); }))));
         body.Children.Add(album);
-        body.Children.Add(Actions(Action("Save selected photo's album label", () => Do(() => { if (list.SelectedIndex < 0) throw new IOException("Select a photo."); string id = rows[list.SelectedIndex].Id; library.Save(library.Records.Select(m => m.Id == id ? m with { Album = album.Text?.Trim() ?? "" } : m)); Render(); })),
+        PhotoAlbum SelectedAlbum() => albums.SelectedItem is AlbumChoice { Id.Length: > 0 } chosen ? photoAlbums.Records.First(a => a.Id == chosen.Id) : throw new IOException("Select a named album.");
+        string[] SelectedIds() { var ids = list.SelectedItems!.Cast<MediaRow>().Select(r => r.Record.Id).ToArray(); return ids.Length > 0 ? ids : throw new IOException("Select one or more photos."); }
+        body.Children.Add(Actions(Action("Create album", () => Do(() =>
+            { string name = album.Text?.Trim() ?? ""; if (photoAlbums.Records.Any(a => a.Name == name)) throw new IOException("Choose a unique album name."); photoAlbums.Save(photoAlbums.Records.Append(new(Guid.NewGuid().ToString("N"), name, []))); Render(); })),
+            Action("Rename selected album", () => Do(() => { var selected = SelectedAlbum(); string name = album.Text?.Trim() ?? ""; if (photoAlbums.Records.Any(a => a.Id != selected.Id && a.Name == name)) throw new IOException("Choose a unique album name."); photoAlbums.Save(photoAlbums.Records.Select(a => a.Id == selected.Id ? a with { Name = name } : a)); Render(); })),
+            Action("Add selected photos to album", () => Do(() => { var selected = SelectedAlbum(); var ids = SelectedIds(); photoAlbums.Save(photoAlbums.Records.Select(a => a.Id == selected.Id ? a with { MediaIds = a.MediaIds.Concat(ids).Distinct(StringComparer.Ordinal).ToArray() } : a)); Render(); })),
+            Action("Remove selected photos from album", () => Do(() => { var selected = SelectedAlbum(); var ids = SelectedIds().ToHashSet(StringComparer.Ordinal); photoAlbums.Save(photoAlbums.Records.Select(a => a.Id == selected.Id ? a with { MediaIds = a.MediaIds.Where(id => !ids.Contains(id)).ToArray() } : a)); Render(); })),
+            Action("Remove selected album…", async () => { var selected = SelectedAlbum(); if (!await Confirm("Remove album record?", selected.Name + "\nCatalog records and original files will be kept.")) return; photoAlbums.Save(photoAlbums.Records.Where(a => a.Id != selected.Id)); if (albumFilter == selected.Id) albumFilter = ""; Render(); }),
+            Action("Slideshow matching photos", () => Slideshow(rows.Select(m => m.Path).ToArray())),
             Action("Compare matching photo contents", async () =>
             {
                 var report = await FileComparison.CompareAsync(rows.Select(m => m.Path), operation!.Token, limits: new ComparisonLimits(10000, 64L * 1024 * 1024, 2L * 1024 * 1024 * 1024));
                 var dialog = new Window { Title = "Photo content comparison", Width = 860, Height = 600, MinWidth = 480, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+                DialogKeys(dialog);
                 var panel = new DockPanel { Margin = new Thickness(20), LastChildFill = true }; var export = new Button { Content = "Save new comparison JSON…" }; var result = Text(""); bool exporting = false, closeAfterExport = false;
                 using var exportWork = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
                 export.Click += async (_, _) =>
@@ -45,6 +58,37 @@ public sealed partial class FishNetWindow
                 using var cancel = operation.Token.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => dialog.Close())); await dialog.ShowDialog(this);
             })));
     }
+    private async Task Slideshow(string[] paths)
+    {
+        if (paths.Length == 0) throw new IOException("No matching photos.");
+        var dialog = new Window { Title = "FishNet slideshow", Width = 1000, Height = 760, MinWidth = 580, MinHeight = 400, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        DialogKeys(dialog);
+        var image = new Image { Stretch = Stretch.Uniform }; var label = Text(""); var status = Text(""); Bitmap? bitmap = null;
+        using var work = CancellationTokenSource.CreateLinkedTokenSource(operation!.Token); bool busy = false, closeAfter = false, paused = false; int index = 0;
+        var timer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        async Task Show(int direction)
+        {
+            if (busy) return; busy = true; index = (index + direction + paths.Length) % paths.Length;
+            try
+            {
+                byte[] png = await Task.Run(() => VisualMedia.PreviewPhoto(paths[index], work.Token), work.Token); work.Token.ThrowIfCancellationRequested();
+                using var stream = new MemoryStream(png); var next = new Bitmap(stream); var old = bitmap; bitmap = next; image.Source = bitmap; old?.Dispose();
+                label.Text = $"{index + 1}/{paths.Length} · {Path.GetFileName(paths[index])}"; status.Text = paused ? "Paused" : "Advancing about every five seconds while this window is open.";
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { status.Text = "Photo unavailable: " + e.Message; }
+            finally { busy = false; if (closeAfter) dialog.Close(); }
+        }
+        var previous = new Button { Content = "Previous" }; previous.Click += async (_, _) => await Show(-1);
+        var next = new Button { Content = "Next" }; next.Click += async (_, _) => await Show(1);
+        var pause = new Button { Content = "Pause / resume" }; pause.Click += (_, _) => { paused = !paused; status.Text = paused ? "Paused" : "Slideshow resumed."; };
+        var root = new DockPanel { Margin = new Thickness(16), LastChildFill = true }; var controls = new StackPanel { Spacing = 8 }; controls.Children.Add(label); controls.Children.Add(Actions(previous, next, pause)); controls.Children.Add(status); DockPanel.SetDock(controls, Dock.Bottom); root.Children.Add(controls); root.Children.Add(image); dialog.Content = root;
+        timer.Tick += async (_, _) => { if (!paused && dialog.IsVisible) await Show(1); };
+        dialog.Closing += (_, e) => { timer.Stop(); if (busy) { e.Cancel = true; closeAfter = true; work.Cancel(); } };
+        using var cancellation = operation.Token.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (dialog.IsVisible) dialog.Close(); else work.Cancel(); }));
+        try { await Show(0); work.Token.ThrowIfCancellationRequested(); timer.Start(); await dialog.ShowDialog(this); }
+        finally { timer.Stop(); image.Source = null; bitmap?.Dispose(); }
+    }
     private async Task Viewer(string path, bool pdf)
     {
         notice.Text = "Loading a bounded local preview…"; var token = operation!.Token;
@@ -55,6 +99,7 @@ public sealed partial class FishNetWindow
             catch (PdfPasswordRequiredException)
             {
                 var prompt = new Window { Title = "Open protected PDF", Width = 560, Height = 260, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+                DialogKeys(prompt);
                 var password = new TextBox { PasswordChar = '●', MaxLength = 1024, Watermark = "PDF opening password" }; Avalonia.Automation.AutomationProperties.SetName(password, "PDF opening password");
                 var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 }; panel.Children.Add(Text("Password is used for this open operation only. It is not put in process arguments, profile records or password files.")); panel.Children.Add(password);
                 var open = new Button { Content = "Open" }; var cancel = new Button { Content = "Cancel" }; open.Click += (_, _) => prompt.Close(true); cancel.Click += (_, _) => prompt.Close(false); panel.Children.Add(Actions(open, cancel)); prompt.Content = panel;
@@ -67,6 +112,7 @@ public sealed partial class FishNetWindow
         using var protectedLifetime = protectedPdf;
         PhotoInformation? information = pdf ? null : await Task.Run(() => VisualMedia.Information(path, token), token);
         var dialog = new Window { Title = Path.GetFileName(path), Width = 1000, Height = 800, MinWidth = 580, MinHeight = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        DialogKeys(dialog);
         using var work = CancellationTokenSource.CreateLinkedTokenSource(token); bool busy = false, closeAfter = false; Bitmap? bitmap = null;
         var image = new Image { Stretch = Stretch.Uniform }; var imageScroll = new ScrollViewer { Content = image, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
         var detail = Text(pdf ? $"{pages} PDF pages. Opening passwords are not saved. Decrypted PDF buffers are cleared on close; rendered page previews use private temporary files." : $"Oriented dimensions: {information!.Width} × {information.Height}; frames: {information.Frames}; bytes: {information.Bytes}. Preview shows the first frame, scaled to at most 2048 pixels.");
@@ -120,12 +166,17 @@ public sealed partial class FishNetWindow
     private void TagsControls(Func<string> selected)
     {
         var titleField = Input("MP3 title", 2000); var artist = Input("Artist", 2000); var album = Input("Album", 2000); var year = Input("Year (0 clears)", 4); var track = Input("Track (0 clears)", 5); var cover = Input("Optional replacement PNG/JPEG cover"); cover.IsReadOnly = true;
+        var artwork = new Image { Height = 160, MaxWidth = 260, Stretch = Stretch.Uniform };
         TagReview? review = null; string? reviewedPath = null;
-        body.Children.Add(Text("MP3 metadata", 22)); foreach (var c in new Control[] { titleField, artist, album, year, track, cover }) body.Children.Add(c);
+        body.Children.Add(Text("MP3 metadata", 22)); body.Children.Add(artwork); foreach (var c in new Control[] { titleField, artist, album, year, track, cover }) body.Children.Add(c);
         body.Children.Add(Actions(Action("Load selected MP3 tags", async () =>
         {
             string path = selected(); review = await Task.Run(() => AudioMetadata.Review(path), operation!.Token); reviewedPath = path;
             titleField.Text = review.Tags.Title; artist.Text = review.Tags.Artist; album.Text = review.Tags.Album; year.Text = review.Tags.Year.ToString(CultureInfo.InvariantCulture); track.Text = review.Tags.Track.ToString(CultureInfo.InvariantCulture); cover.Text = "";
+            byte[]? png = await Task.Run(() => AudioMetadata.CoverPreview(path, operation!.Token), operation.Token);
+            artwork.Source = null; artworkBitmap?.Dispose(); artworkBitmap = null;
+            if (png != null) { using var stream = new MemoryStream(png); artworkBitmap = new Bitmap(stream); artwork.Source = artworkBitmap; }
+            notice.Text = png == null ? "Tags loaded; no supported recorded PNG/JPEG artwork." : "Tags and bounded recorded artwork loaded.";
         }), Action("Choose replacement cover…", async () => { var paths = await PickFiles("Choose PNG/JPEG cover up to 8 MiB"); if (paths.Length > 0) cover.Text = paths[0]; }),
             Action("Save tags with original backup…", async () =>
             {

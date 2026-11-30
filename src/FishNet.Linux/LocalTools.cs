@@ -56,6 +56,7 @@ public sealed partial class FishNetWindow
     private async Task ReviewActivity()
     {
         var snapshot = activity.Records.ToArray(); var dialog = new Window { Title = "FishNet local activity", Width = 850, Height = 600, MinWidth = 480, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        DialogKeys(dialog);
         var panel = new DockPanel { Margin = new Avalonia.Thickness(20), LastChildFill = true }; var status = Text(""); var export = new Button { Content = "Export reviewed snapshot to a new JSON file…" };
         bool busy = false, closeAfter = false; using var work = CancellationTokenSource.CreateLinkedTokenSource(operation!.Token);
         export.Click += async (_, _) =>

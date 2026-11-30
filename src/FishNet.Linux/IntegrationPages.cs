@@ -11,32 +11,67 @@ public sealed partial class FishNetWindow
     private Section<ConversionJob>? jobs;
     private Section<PodcastFeed>? feeds;
     private Section<PodcastEpisode>? episodes;
+    private void RecordJob(ConversionJob value)
+    {
+        if (jobs == null) throw new IOException("Conversion history is unavailable.");
+        jobs.Save(jobs.Records.Any(j => j.Id == value.Id) ? jobs.Records.Select(j => j.Id == value.Id ? value : j) : jobs.Records.Append(value));
+    }
+    private async Task<ConversionResult> RunJob(ConversionJob job)
+    {
+        RecordJob(job with { State = "Running" });
+        try
+        {
+            var converted = await MediaConversion.Convert(job.Source, job.Destination, Enum.Parse<MediaFormat>(job.Format), [profile, AppContext.BaseDirectory], operation!.Token);
+            RecordJob(job with { State = "Completed", Sha256 = converted.Sha256 }); return converted;
+        }
+        catch (Exception) { RecordJob(job with { State = operation!.IsCancellationRequested ? "Canceled" : "Failed" }); throw; }
+    }
     private void ConverterPage()
     {
         jobs ??= Open<ConversionJob>("conversion-v1.json", ConversionJob.Valid, 1000);
         var source = Input("Source audio/video file"); source.IsReadOnly = true; var output = Input("New output file"); output.IsReadOnly = true;
-        var format = new ComboBox { ItemsSource = new[] { "Wav", "Mp3", "Mp4" }, SelectedIndex = 0, MinWidth = 180 };
+        var format = new ComboBox { ItemsSource = Enum.GetNames<MediaFormat>(), SelectedIndex = 0, MinWidth = 180 };
         var prior = jobs.Records.ToArray(); var history = new ListBox { Height = 170, ItemsSource = prior.Select(j => j.State + " · " + Path.GetFileName(j.Destination)).ToArray() };
         body.Children.Add(Text("Source files are read only. A new output is published after native conversion and stream verification. Existing outputs are never overwritten. Limits: 512 MiB source, 1 GiB output and 30 minutes per attempt."));
-        body.Children.Add(Text(jobs.Warning ?? "Recorded Running/Queued attempts from an earlier session have no verified completion. Review both paths before retrying; nothing resumes automatically."));
+        body.Children.Add(Text(jobs.Warning ?? "Recorded Running attempts from an earlier session have no verified completion. Review both paths before retrying; nothing resumes automatically. Cancel stops the current batch and retains remaining Queued items for explicit review."));
         foreach (var control in new Control[] { source, format, output, history }) body.Children.Add(control);
         body.Children.Add(Actions(Action("Choose source…", async () => { var chosen = await PickFiles("Choose local audio/video source"); if (chosen.Length > 0) source.Text = Paths.Regular(chosen[0]); }),
             Action("Choose new output…", async () => { var selected = Enum.Parse<MediaFormat>(format.SelectedItem as string ?? "Wav"); var path = await SavePath("Choose a new conversion output", "converted" + MediaConversion.Extension(selected), MediaConversion.Extension(selected).TrimStart('.')); if (path != null) output.Text = path; }),
             Action("Load recorded paths for review", () => Do(() => { if (history.SelectedIndex < 0) throw new IOException("Select a recorded attempt."); var selected = prior[history.SelectedIndex]; source.Text = selected.Source; output.Text = selected.Destination; format.SelectedItem = selected.Format; notice.Text = "Recorded paths loaded. Inspect existing files and choose a new output before retrying."; })),
+            Action("Add reviewed job to queue", () => Do(() =>
+            {
+                if (jobs.Records.Count(j => j.State == "Queued") >= 100) throw new IOException("At most 100 pending jobs are supported.");
+                var selected = Enum.Parse<MediaFormat>(format.SelectedItem as string ?? "Wav"); var paths = MediaConversion.Review(source.Text ?? "", output.Text ?? "", selected, [profile, AppContext.BaseDirectory]);
+                if (jobs.Records.Any(j => j.State is "Queued" or "Running" && j.Destination == paths.Destination)) throw new IOException("A pending attempt already targets that destination.");
+                RecordJob(new(Guid.NewGuid().ToString("N"), paths.Source, paths.Destination, selected.ToString(), "Queued", DateTimeOffset.UtcNow)); Render(); notice.Text = "Job queued without opening the converter. Choose Run pending queue to start.";
+            })),
+            Action("Run pending queue…", async () =>
+            {
+                var pending = jobs.Records.Where(j => j.State == "Queued").ToArray(); if (pending.Length == 0) throw new IOException("No pending queued jobs.");
+                if (!await Confirm("Run these queued conversions?", string.Join("\n\n", pending.Select(j => j.Source + "\n→ " + j.Destination + " · " + j.Format)) + "\nSources are preserved. Existing destinations are refused. Cancel leaves later jobs Queued.")) return;
+                int completed = 0; var failures = new List<string>();
+                try
+                {
+                    foreach (var job in pending)
+                    {
+                        operation!.Token.ThrowIfCancellationRequested();
+                        try { await RunJob(job); completed++; }
+                        catch (Exception e) when (!operation.IsCancellationRequested) { failures.Add(Path.GetFileName(job.Destination) + ": " + e.Message); }
+                    }
+                    notice.Text = $"Batch completed {completed}/{pending.Length}; failed attempts: {failures.Count}.\n" + string.Join("\n", failures);
+                }
+                finally { Render(); }
+            }),
+            Action("Remove recorded attempt…", async () => { if (history.SelectedIndex < 0) throw new IOException("Select a recorded attempt."); var selected = prior[history.SelectedIndex]; if (!await Confirm("Remove this record?", selected.Source + "\n" + selected.Destination + "\nOnly the attempt record is removed. Files and any unrelated processes are kept.")) return; jobs.Save(jobs.Records.Where(j => j.Id != selected.Id)); Render(); }),
             Action("Convert to new file…", async () =>
             {
                 string input = source.Text ?? "", target = output.Text ?? ""; var selected = Enum.Parse<MediaFormat>(format.SelectedItem as string ?? "Wav");
                 if (!await Confirm("Convert this media to a new file?", input + "\n→ " + target + "\nFormat: " + selected + "\nOriginal and prior destination bytes are preserved.")) return;
-                var job = new ConversionJob(Guid.NewGuid().ToString("N"), input, target, selected.ToString(), "Running", DateTimeOffset.UtcNow);
-                void Record(ConversionJob value) => jobs.Save(jobs.Records.Any(j => j.Id == value.Id) ? jobs.Records.Select(j => j.Id == value.Id ? value : j) : jobs.Records.Append(value));
-                Record(job);
+                var job = new ConversionJob(Guid.NewGuid().ToString("N"), input, target, selected.ToString(), "Queued", DateTimeOffset.UtcNow);
                 try
                 {
-                    var converted = await MediaConversion.Convert(input, target, selected, [profile, AppContext.BaseDirectory], operation!.Token);
-                    Record(job with { State = "Completed", Sha256 = converted.Sha256 }); notice.Text = $"Converted output verified: {converted.Bytes} bytes, duration {Time(converted.Duration)}. Source kept.";
+                    var converted = await RunJob(job); notice.Text = $"Converted output verified: {converted.Bytes} bytes, duration {Time(converted.Duration)}. Source kept.";
                 }
-                catch (Exception)
-                { Record(job with { State = operation!.IsCancellationRequested ? "Canceled" : "Failed" }); throw; }
                 finally { Render(); }
             })));
     }

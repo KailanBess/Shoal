@@ -82,6 +82,7 @@ public sealed partial class FishNetWindow : Window
     private readonly Avalonia.Threading.DispatcherTimer watchTimer = new() { Interval = TimeSpan.FromSeconds(90) };
     private long? sleepDeadline;
     private DateTimeOffset lastHistorySave;
+    private Avalonia.Media.Imaging.Bitmap? artworkBitmap;
     private Section<T> Open<T>(string file, Func<T, bool> valid, int max = 10000)
     { var section = new Section<T>(Path.Combine(profile, file), valid, max); stores.Add(section); return section; }
     public FishNetWindow()
@@ -136,11 +137,13 @@ public sealed partial class FishNetWindow : Window
                 if (operation != null) { closeAfterOperation = true; operation.Cancel(); notice.Text = "Stopping the current operation before closing…"; return; }
                 await FinishClose();
             };
-            Closed += (_, _) => { lifetime.Dispose(); foreach (var store in stores) store.Dispose(); lease.Dispose(); };
+            Closed += (_, _) => { artworkBitmap?.Dispose(); lifetime.Dispose(); foreach (var store in stores) store.Dispose(); lease.Dispose(); };
         }
         catch { foreach (var store in stores) store.Dispose(); lease.Dispose(); throw; }
     }
     private static TextBlock Text(string text, double size = 14) => new() { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
+    private static void DialogKeys(Window dialog)
+    { dialog.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(); e.Handled = true; } }; }
     private static TextBox Input(string hint, int max = 4096)
     { var input = new TextBox { Watermark = hint, MaxLength = max, HorizontalAlignment = HorizontalAlignment.Stretch }; Avalonia.Automation.AutomationProperties.SetName(input, hint); return input; }
     private static WrapPanel Actions(params Control[] controls)
@@ -183,6 +186,7 @@ public sealed partial class FishNetWindow : Window
     private async Task<bool> Confirm(string caption, string message)
     {
         var dialog = new Window { Title = caption, Width = 680, Height = 440, MinWidth = 420, MinHeight = 280, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        DialogKeys(dialog);
         var panel = new DockPanel { Margin = new Thickness(20), LastChildFill = true }; var yes = new Button { Content = "Continue" }; var no = new Button { Content = "Cancel" };
         yes.Click += (_, _) => dialog.Close(true); no.Click += (_, _) => dialog.Close(false); var controls = Actions(yes, no); DockPanel.SetDock(controls, Dock.Bottom); panel.Children.Add(controls); panel.Children.Add(new ScrollViewer { Content = Text(message) }); dialog.Content = panel;
         return await dialog.ShowDialog<bool>(this);

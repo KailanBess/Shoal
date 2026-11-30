@@ -62,8 +62,10 @@ public sealed partial class FishNetWindow
     private void RenderLibrary()
     {
         string kind = page == "PDF documents" ? "Documents" : page;
+        if (kind == "Photos") photoAlbums ??= Open<PhotoAlbum>("albums-v1.json", PhotoAlbum.Valid, 200);
+        var members = kind == "Photos" && albumFilter.Length > 0 ? photoAlbums!.Records.FirstOrDefault(a => a.Id == albumFilter)?.MediaIds.ToHashSet(StringComparer.Ordinal) ?? [] : null;
         var rows = library.Records.Where(m => m.Kind == kind && (m.Name.Contains(search.Text ?? "", StringComparison.OrdinalIgnoreCase) || m.Path.Contains(search.Text ?? "", StringComparison.OrdinalIgnoreCase)) &&
-            (kind != "Photos" || (albumFilter.Length == 0 || m.Album == albumFilter) && (!screenshotFilter || m.Path.Contains("screenshot", StringComparison.OrdinalIgnoreCase) || m.Path.Contains("screen shot", StringComparison.OrdinalIgnoreCase)))).ToArray();
+            (kind != "Photos" || (members == null || members.Contains(m.Id)) && (!screenshotFilter || m.Path.Contains("screenshot", StringComparison.OrdinalIgnoreCase) || m.Path.Contains("screen shot", StringComparison.OrdinalIgnoreCase)))).ToArray();
         var list = new ListBox { Height = 300, SelectionMode = SelectionMode.Multiple, ItemsSource = rows.Select(m => new MediaRow(m, m.Name + (File.Exists(m.Path) ? "" : " · missing") + (m.Album.Length == 0 ? "" : " · " + m.Album))).ToArray() };
         MediaRecord Selected() => list.SelectedIndex >= 0 ? rows[list.SelectedIndex] : throw new InvalidOperationException("Select a catalog record.");
         body.Children.Add(Text(rows.Length + " matching catalog records")); body.Children.Add(list);

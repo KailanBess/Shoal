@@ -38,7 +38,7 @@ public static class MediaFiles
 {
     private static readonly string[] Audio = [".mp3", ".m4a", ".wav", ".flac", ".wma", ".aac", ".ogg", ".opus"];
     private static readonly string[] Video = [".mp4", ".mkv", ".avi", ".mov", ".webm", ".m4v", ".wmv", ".mpeg", ".mpg"];
-    private static readonly string[] Photos = [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"];
+    private static readonly string[] Photos = [".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".heic"];
     public static string? Kind(string path)
     { string e = Path.GetExtension(path).ToLowerInvariant(); return Audio.Contains(e) ? "Music" : Video.Contains(e) ? "Videos" : Photos.Contains(e) ? "Photos" : e == ".pdf" ? "Documents" : null; }
     public static Uri Https(string value)

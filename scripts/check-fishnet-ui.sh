@@ -57,6 +57,22 @@ for page in 'Home' 'Music' 'Videos' 'Photos' 'PDF documents' 'Services & apps' '
   xdotool key --window "$window" ctrl+Next
 done
 [[ $(xdotool getwindowname "$window") == 'FishNet — Home' ]] || exit 1
+photo_before=$(sha256sum "$fixture/media/generated.png")
+xdotool mousemove --window "$window" 300 95 click 1
+picker=$(timeout 20s xdotool search --sync --onlyvisible --name '^Open local audio')
+[[ $picker =~ ^[0-9]+$ ]] || { echo 'Expected one actual local-media picker.'; exit 1; }
+import -window "$picker" reports/fishnet-ui/local-file-picker.png
+xdotool windowfocus --sync "$picker"
+xdotool key ctrl+l
+xdotool type --clearmodifiers --delay 2 "$fixture/media/generated.png"
+xdotool key Return
+viewer=$(timeout 30s xdotool search --sync --onlyvisible --name '^generated.png$')
+[[ $viewer =~ ^[0-9]+$ ]] || { echo 'Expected the actual selected-photo viewer.'; exit 1; }
+sleep 1
+import -window "$viewer" reports/fishnet-ui/selected-photo-viewer.png
+xdotool key --window "$viewer" Escape
+sleep 0.5
+[[ $photo_before == "$(sha256sum "$fixture/media/generated.png")" ]] || { echo 'Viewing changed source bytes.'; exit 1; }
 xdotool windowsize "$window" 760 560
 sleep 0.5
 import -window "$window" reports/fishnet-ui/Home-small.png
@@ -70,4 +86,4 @@ for _ in {1..30}; do
   sleep 0.1
 done
 if xdotool getwindowname "$window" >/dev/null 2>&1; then echo 'Window survived process shutdown.'; exit 1; fi
-printf 'Actual native FishNet: 14 user-visible sections navigated via keyboard, title/state and rendered frames checked; compact window observed. Isolated generated media/profile only. No network, account, physical output or installed-system acceptance claimed.\n' > reports/fishnet-ui/result.txt
+printf 'Actual native FishNet: 14 user-visible sections navigated via keyboard, title/state and rendered frames checked; actual local-media picker opened generated photo in real viewer, Escape closed it, original bytes preserved; compact window observed. Isolated generated media/profile only. No network, account, physical output or installed-system acceptance claimed.\n' > reports/fishnet-ui/result.txt

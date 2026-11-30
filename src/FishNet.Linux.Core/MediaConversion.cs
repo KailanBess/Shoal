@@ -39,26 +39,36 @@ public static class NativeProcess
         return new(process.ExitCode, await stdout, await stderr, truncated);
     }
 }
-public enum MediaFormat { Wav, Mp3, Mp4 }
+public enum MediaFormat { Wav, Mp3, Mp4, M4a, Flac, Wmv }
 public sealed record ConversionResult(string Path, long Bytes, string Sha256, double? Duration);
 public static class MediaConversion
 {
-    public static string Extension(MediaFormat format) => format switch { MediaFormat.Wav => ".wav", MediaFormat.Mp3 => ".mp3", MediaFormat.Mp4 => ".mp4", _ => throw new ArgumentOutOfRangeException(nameof(format)) };
-    public static async Task<ConversionResult> Convert(string source, string destination, MediaFormat format, IEnumerable<string> protectedRoots, CancellationToken token = default)
+    public static string Extension(MediaFormat format) => format switch { MediaFormat.Wav => ".wav", MediaFormat.Mp3 => ".mp3", MediaFormat.Mp4 => ".mp4", MediaFormat.M4a => ".m4a", MediaFormat.Flac => ".flac", MediaFormat.Wmv => ".wmv", _ => throw new ArgumentOutOfRangeException(nameof(format)) };
+    public static (string Source, string Destination) Review(string source, string destination, MediaFormat format, IEnumerable<string> protectedRoots)
     {
-        token.ThrowIfCancellationRequested(); source = Paths.Regular(source); destination = Path.GetFullPath(destination); Paths.RefuseLinks(destination);
+        source = Paths.Regular(source); destination = Path.GetFullPath(destination); Paths.RefuseLinks(destination);
         if (MediaFiles.Kind(source) is not ("Music" or "Videos") || new FileInfo(source).Length > 512L * 1024 * 1024) throw new IOException("Choose local audio/video media up to 512 MiB.");
         if (!Path.GetExtension(destination).Equals(Extension(format), StringComparison.OrdinalIgnoreCase)) throw new IOException("Choose the output extension matching the selected format.");
         if (source == destination || File.Exists(destination) || Directory.Exists(destination) || protectedRoots.Any(r => destination == Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)) || destination.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)) + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
             throw new IOException("Choose a new output outside source, program and profile files. Existing files are preserved.");
+        return (source, destination);
+    }
+    public static async Task<ConversionResult> Convert(string source, string destination, MediaFormat format, IEnumerable<string> protectedRoots, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested(); (source, destination) = Review(source, destination, format, protectedRoots);
         string temporary = Path.Combine(Path.GetDirectoryName(destination)!, ".fishnet-convert-" + Guid.NewGuid().ToString("N") + Extension(format));
         try
         {
             using (var reserve = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             var args = new List<string> { "--fsize=1073741824", "--cpu=1800", "--", "/usr/bin/ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file,pipe", "-i", source };
-            if (format is MediaFormat.Mp3 or MediaFormat.Wav)
-                args.AddRange(["-map", "0:a:0", "-vn", "-c:a", format == MediaFormat.Wav ? "pcm_s16le" : "libmp3lame", "-f", format == MediaFormat.Wav ? "wav" : "mp3"]);
+            if (format is MediaFormat.Mp3 or MediaFormat.Wav or MediaFormat.M4a or MediaFormat.Flac)
+            {
+                string encoder = format switch { MediaFormat.Wav => "pcm_s16le", MediaFormat.Mp3 => "libmp3lame", MediaFormat.M4a => "aac", _ => "flac" };
+                string muxer = format switch { MediaFormat.Wav => "wav", MediaFormat.Mp3 => "mp3", MediaFormat.M4a => "ipod", _ => "flac" };
+                args.AddRange(["-map", "0:a:0", "-vn", "-c:a", encoder, "-f", muxer]);
+            }
+            else if (format == MediaFormat.Wmv) args.AddRange(["-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "wmv2", "-c:a", "wmav2", "-ar", "44100", "-b:a", "128k", "-f", "asf"]);
             else args.AddRange(["-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", "-f", "mp4"]);
             args.AddRange(["-y", temporary]); // only our uniquely reserved temporary output
             var conversion = await NativeProcess.Run("/usr/bin/prlimit", args, TimeSpan.FromMinutes(30), token);

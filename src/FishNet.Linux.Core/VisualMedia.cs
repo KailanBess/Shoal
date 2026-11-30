@@ -16,7 +16,7 @@ public static class VisualMedia
         if (input.ReadByte() != -1) throw new IOException("The file changed while reading."); return bytes;
     }
     private static string Coder(string path) => Path.GetExtension(path).ToLowerInvariant() switch
-    { ".png" => "png", ".jpg" or ".jpeg" => "jpeg", ".webp" => "webp", ".bmp" => "bmp", ".gif" => "gif", _ => throw new IOException("Choose a supported photo format.") };
+    { ".png" => "png", ".jpg" or ".jpeg" => "jpeg", ".webp" => "webp", ".bmp" => "bmp", ".gif" => "gif", ".tif" or ".tiff" => "tiff", ".heic" => "heic", _ => throw new IOException("Choose a supported photo format.") };
     private static string TemporaryDirectory()
     {
         string path = Path.Combine(Path.GetTempPath(), "fishnet-view-" + Guid.NewGuid().ToString("N"));
@@ -47,7 +47,16 @@ public static class VisualMedia
     public static Task<PhotoInformation> Information(string path, CancellationToken token = default) => Information(Snapshot(path, 64 * 1024 * 1024), Coder(path), token);
     public static async Task<byte[]> PreviewPhoto(string path, CancellationToken token = default)
     {
-        byte[] bytes = Snapshot(path, 64 * 1024 * 1024); string coder = Coder(path); _ = await Information(bytes, coder, token); string folder = TemporaryDirectory();
+        return await PreviewBytes(Snapshot(path, 64 * 1024 * 1024), Coder(path), token);
+    }
+    public static Task<byte[]> PreviewCover(byte[] bytes, string mime, CancellationToken token = default)
+    {
+        if (bytes.Length > 8 * 1024 * 1024) throw new IOException("Cover exceeds 8 MiB.");
+        return PreviewBytes(bytes, mime == "image/png" ? "png" : mime == "image/jpeg" ? "jpeg" : throw new IOException("Only PNG/JPEG covers are supported."), token);
+    }
+    private static async Task<byte[]> PreviewBytes(byte[] bytes, string coder, CancellationToken token)
+    {
+        _ = await Information(bytes, coder, token); string folder = TemporaryDirectory();
         try
         {
             string output = Path.Combine(folder, "preview.png");

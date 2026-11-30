@@ -23,7 +23,7 @@ public sealed record ConversionJob(string Id, string Source, string Destination,
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(ConversionJob j) => Guid.TryParseExact(j.Id, "N", out _) && j.Source != null && j.Destination != null && Path.IsPathFullyQualified(j.Source) && Path.IsPathFullyQualified(j.Destination) &&
-        j.Source.Length <= 4096 && j.Destination.Length <= 4096 && j.Format is "Wav" or "Mp3" or "Mp4" && j.State is "Queued" or "Running" or "Completed" or "Failed" or "Canceled" && (j.Sha256 == null || System.Text.RegularExpressions.Regex.IsMatch(j.Sha256, "^[A-F0-9]{64}$"));
+        j.Source.Length <= 4096 && j.Destination.Length <= 4096 && j.Format is "Wav" or "Mp3" or "Mp4" or "M4a" or "Flac" or "Wmv" && j.State is "Queued" or "Running" or "Completed" or "Failed" or "Canceled" && (j.Sha256 == null || System.Text.RegularExpressions.Regex.IsMatch(j.Sha256, "^[A-F0-9]{64}$"));
 }
 public sealed record PodcastFeed(string Id, string Name, string Url) : IIdentifiedRecord
 {
