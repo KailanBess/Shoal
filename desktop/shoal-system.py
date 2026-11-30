@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Installed-system observations and reviewed full upgrades with recovery evidence.
 
-Does not restore snapshots, modify firmware, reboot, install an OS or back up home.
+Does not modify firmware, reboot, install an OS or back up home. Paired offline
+recovery is a separate explicit shoal-recovery command from a live image.
 """
 import argparse
 from contextlib import contextmanager
@@ -27,7 +28,7 @@ def command(arguments, timeout=60):
 
 def mount_info(path):
     values = json.loads(command(["/usr/bin/findmnt", "--json", "--target", path,
-                                 "--output", "SOURCE,FSTYPE,FSROOT,TARGET"]))["filesystems"]
+                                 "--output", "SOURCE,FSTYPE,FSROOT,TARGET,UUID,PARTUUID"]))["filesystems"]
     if len(values) != 1:
         raise ValueError("Ambiguous mount observation")
     return values[0]
@@ -133,10 +134,15 @@ def checkpoint(observation):
         if observation[key].get("target") != "/" or observation[key].get("source") != observation["root"].get("source"):
             raise ValueError("Package database, system programs and configuration must be covered by the same root snapshot")
     # An EFI backup that silently includes the whole root is not meaningful.
-    if observation["boot"].get("target") != "/boot":
-        raise ValueError("This checkpoint edition requires a separately mounted /boot")
+    if observation["boot"].get("target") != "/boot" or observation["boot"].get("fstype") != "vfat":
+        raise ValueError("This checkpoint edition requires a separately mounted FAT EFI /boot")
     if observation["home"].get("target") != "/home":
         raise ValueError("This checkpoint edition requires a separately mounted /home")
+    for mount in (observation["root"], observation["boot"]):
+        if not re.fullmatch(r"[A-Za-z0-9-]{4,64}", mount.get("uuid") or ""):
+            raise ValueError("Stable root and EFI filesystem UUIDs are required")
+    if not re.fullmatch(r"/@[A-Za-z0-9_-]{0,47}", observation["root"].get("fsroot") or ""):
+        raise ValueError("This checkpoint edition requires a single named root subvolume")
     identifier = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
     with mounted_top(source) as top:
         observed = mount_info(str(top))
@@ -146,10 +152,10 @@ def checkpoint(observation):
         protected_directory(storage)
         destination = storage / identifier
         destination.mkdir(mode=0o700)
-        record = {"schemaVersion": 1, "id": identifier, "state": "incomplete",
+        record = {"schemaVersion": 2, "id": identifier, "state": "incomplete",
                   "createdUtc": datetime.now(timezone.utc).isoformat(), "mounts": observation,
                   "rootSnapshot": "root", "bootArchive": "boot.tar", "userDataIncluded": False,
-                  "restore": "manual-offline-review-required"}
+                  "restore": "explicit-shoal-recovery-review-and-restore-from-live-image"}
         record_path = destination / "checkpoint.json"
         write_record(record_path, record)
         with package_database_lock():

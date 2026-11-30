@@ -20,6 +20,16 @@ Successful guest checks alone are not GUI acceptance. Retained serial logs, per-
 
 The helper does not restore a snapshot automatically. A kernel update requires matching the saved root/package database and EFI/boot archive during a separately reviewed offline recovery; booting an old root with arbitrary newer EFI files is not a qualified rollback. `/home`, other mounted filesystems, firmware state and external game libraries require their own backup. This source implementation must pass installed-guest checks before the checkpoint/update path is called accepted.
 
+## Explicit paired offline recovery
+
+The next source version records filesystem UUIDs in version 2 checkpoints and adds `shoal-recovery`. It accepts only an unmounted Btrfs partition with a single named root subvolume and its unmounted dedicated FAT `/boot` partition, from an authorized Shoal live session. Encrypted/mapped volumes, shared EFI vendor trees, roots addressed by subvolume ID and old version 1 checkpoints are refused by this initial edition. Existing checkpoints remain available for manual inspection.
+
+First run `sudo shoal-recovery review --root-device /dev/SELECTED_ROOT --efi-device /dev/SELECTED_EFI --checkpoint SAVED_ID` with the actual explicitly selected devices and saved checkpoint ID. Review mounts are read-only. The command validates both filesystem UUIDs, the completed private checkpoint, read-only root snapshot, Shoal metadata, root/EFI fstab pairing, archive SHA-256, bounded regular archive members and systemd-boot kernel/initramfs references. Linked/special/traversal/case-colliding archive members and shared Microsoft/vendor boot directories are refused before mutation. The archive digest detects corruption; local root-owned checkpoint storage is the trust boundary, not an externally signed backup.
+
+The matching `restore` action additionally requires `--confirm` with the exact ID/root-UUID/EFI-UUID value printed by review. It preserves the current EFI contents and root under new names, forks the checkpoint to the original root name, restores and verifies the matching EFI files, and retains an operation journal. It never deletes the previous root or touches `/home`, firmware or partition tables. It does not reboot. Review and restore can still refuse unsupported layouts or insufficient spare EFI space.
+
+Interruption is deliberately explicit: a power loss or I/O failure can leave a partially applied boot/root pair. Both prior contents and the persistent journal are retained for manual live-session repair; this edition does not promise automatic resumption or power-failure atomicity. Generated source tests exercise refusal and file-restore boundaries, but actual paired kernel/EFI recovery and interruption acceptance on a disposable disk remain required before this path is described as verified.
+
 ## Native offline installer integration
 
 The next image includes a separate `shoal-installer` package. Its launcher is live-UEFI-only and uses normal visible terminal/sudo authorization before opening Calamares. All seven suite packages, the system helper and installer must be observed as present first. Disk selection, the summary and final installation confirmation remain in Calamares; no disk is automatically selected or erased.
