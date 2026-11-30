@@ -8,6 +8,12 @@ async Task Refuses(Func<Task> run, string name)
 { bool refused = false; try { await run(); } catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or OperationCanceledException or System.Xml.XmlException) { refused = true; } Check(refused, name); }
 try
 {
+    foreach (string icon in new[] { "src/FishNet.Linux/Assets/FishNet.ico", "src/Aquarium.Linux/Assets/Aquarium.ico" })
+    {
+        using var sourceIcon = File.OpenRead(icon); using var png = IconArtwork.Png(sourceIcon);
+        Check(png.Length > 24 && png.ToArray().AsSpan(0, 8).SequenceEqual(new byte[] {137,80,78,71,13,10,26,10}), "original icon PNG frame extracted without transforming artwork");
+    }
+    await Refuses(() => Task.Run(() => { using var bad = new MemoryStream(new byte[] {0,0,1,0,255,255}); using var png = IconArtwork.Png(bad); }), "invalid icon frame table refused");
     string audio = Path.Combine(root, "generated.wav");
     using (var file = File.Create(audio)) using (var writer = new BinaryWriter(file))
     {

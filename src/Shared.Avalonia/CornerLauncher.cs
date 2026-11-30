@@ -38,8 +38,8 @@ public sealed class CornerLauncher : IDisposable
     public CornerLauncher(Window owner, string appName, string preferenceFile, Stream artwork, int slot, Action<string> report, Func<Task>? restore = null)
     {
         this.owner = owner; this.appName = appName; this.slot = slot; this.report = report; this.restore = restore;
-        try { bitmap = new Bitmap(artwork); }
-        catch (Exception e) when (e is IOException or ArgumentException or NotSupportedException or InvalidOperationException)
+        try { using var png = IconArtwork.Png(artwork); bitmap = new Bitmap(png); }
+        catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or NotSupportedException or InvalidOperationException)
         { Warning = "Corner artwork could not be decoded; the launcher stays unavailable. " + e.Message; }
         icon = new Image { Source = bitmap, Width = 30, Height = 30, Stretch = Stretch.Uniform };
         try
