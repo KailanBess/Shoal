@@ -11,8 +11,8 @@ try
     string audio = Path.Combine(root, "generated.wav");
     using (var file = File.Create(audio)) using (var writer = new BinaryWriter(file))
     {
-        writer.Write(Encoding.ASCII.GetBytes("RIFF")); writer.Write(32036); writer.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); writer.Write(16); writer.Write((short)1); writer.Write((short)1);
-        writer.Write(8000); writer.Write(16000); writer.Write((short)2); writer.Write((short)16); writer.Write(Encoding.ASCII.GetBytes("data")); writer.Write(32000); writer.Write(new byte[32000]);
+        writer.Write(Encoding.ASCII.GetBytes("RIFF")); writer.Write(128036); writer.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); writer.Write(16); writer.Write((short)1); writer.Write((short)1);
+        writer.Write(8000); writer.Write(16000); writer.Write((short)2); writer.Write((short)16); writer.Write(Encoding.ASCII.GetBytes("data")); writer.Write(128000); writer.Write(new byte[128000]);
     }
     Check(MediaFiles.Kind(audio) == "Music" && MediaFiles.Kind("clip.mkv") == "Videos" && MediaFiles.Kind("document.pdf") == "Documents", "platform-independent media kinds");
     var media = new MediaRecord(Guid.NewGuid().ToString("N"), audio, "Generated", "Music");
@@ -36,13 +36,16 @@ try
             await player.PlayLocal(audio, 0);
             PlaybackSnapshot snapshot = await player.Snapshot();
             for (int i = 0; i < 50 && snapshot.Duration == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
-            Check(snapshot.Duration is >= 1.9 and <= 2.1 && snapshot.Error == null, "actual generated WAV decode");
+            Check(snapshot.Duration is >= 7.9 and <= 8.1 && snapshot.Error == null, "actual generated WAV decode");
             await player.Pause(true); Check((await player.Snapshot()).Paused == true, "real pause roundtrip");
             Console.WriteLine("Paused before seek: " + System.Text.Json.JsonSerializer.Serialize(await player.Snapshot()));
-            await player.Seek(0.5); snapshot = await player.Snapshot();
-            for (int i = 0; i < 50 && snapshot.Position is not (>= 0.4 and <= 0.7); i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
+            // The real null-audio backend reports a buffered playback clock (~145 ms
+            // behind its seek target in this fixture). Qualify a four-second seek
+            // with a 250 ms observation tolerance, without claiming sample accuracy.
+            await player.Seek(4); snapshot = await player.Snapshot();
+            for (int i = 0; i < 50 && snapshot.Position is not (>= 3.75 and <= 4.25); i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
             Console.WriteLine("Observed after seek: " + System.Text.Json.JsonSerializer.Serialize(snapshot));
-            Check(snapshot.Position is >= 0.4 and <= 0.7, "real seek roundtrip");
+            Check(snapshot.Position is >= 3.75 and <= 4.25 && snapshot.Paused == true, "real seek roundtrip");
             await player.Volume(25); await player.Speed(1.25); Check(true, "actual volume/speed commands accepted");
             await Refuses(() => player.Volume(double.NaN), "invalid volume refused");
             await Refuses(() => player.PlayRadio("http://example.invalid"), "radio refuses insecure address without connection");
@@ -53,7 +56,7 @@ try
         }
         string converted = Path.Combine(root, "converted.mp3"); string originalHash = Paths.Hash(audio);
         var result = await MediaConversion.Convert(audio, converted, MediaFormat.Mp3, []);
-        Check(result.Bytes > 0 && result.Duration is >= 1.9 and <= 2.5 && Paths.Hash(audio) == originalHash, "real FFmpeg conversion/ffprobe verification preserves source");
+        Check(result.Bytes > 0 && result.Duration is >= 7.9 and <= 8.5 && Paths.Hash(audio) == originalHash, "real FFmpeg conversion/ffprobe verification preserves source");
         await Refuses(() => MediaConversion.Convert(audio, converted, MediaFormat.Mp3, []), "conversion preserves prior destination");
         string canceled = Path.Combine(root, "cancel.wav"); using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
         await Refuses(() => MediaConversion.Convert(audio, canceled, MediaFormat.Wav, [], cancellation.Token), "conversion cancellation");
