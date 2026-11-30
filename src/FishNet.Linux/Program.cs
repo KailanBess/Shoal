@@ -41,8 +41,9 @@ public sealed partial class FishNetWindow : Window
         public string? Warning { get; }
         public IReadOnlyList<T> Records => store?.Records ?? Array.Empty<T>();
         public bool Writable => store != null;
-        public Section(string path, Func<T, bool> valid, int maximum)
+        public Section(string path, Func<T, bool> valid, int maximum, string? blocked = null)
         {
+            if (blocked != null) { Warning = blocked; return; }
             try { store = new(path, valid, maximum); Unique(store.Records); }
             catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
             { store?.Dispose(); store = null; Warning = Path.GetFileName(path) + " could not be read; existing bytes were preserved. " + e.Message; }
@@ -59,6 +60,7 @@ public sealed partial class FishNetWindow : Window
     }
     private readonly string profile;
     private readonly FileStream lease;
+    private readonly bool pendingRepair;
     private readonly List<IDisposable> stores = [];
     private readonly Section<MediaRecord> library;
     private readonly Section<PlaylistRecord> playlists;
@@ -74,7 +76,7 @@ public sealed partial class FishNetWindow : Window
     private readonly TextBlock title = Text("Home", 34), notice = Text(""), playback = Text("Nothing playing");
     private readonly TextBox search = Input("Search your media");
     private CancellationTokenSource? operation;
-    private bool closeAfterOperation, finishingClose, canClose, polling, playbackAction, watching, activityIncomplete;
+    private bool closeAfterOperation, finishingClose, canClose, polling, playbackAction, watching, activityIncomplete, recordRepairRunning, skipSaveOnClose;
     private string page = "Home";
     private string? playingPath;
     private PlaybackSnapshot? observed;
@@ -84,7 +86,7 @@ public sealed partial class FishNetWindow : Window
     private DateTimeOffset lastHistorySave;
     private Avalonia.Media.Imaging.Bitmap? artworkBitmap;
     private Section<T> Open<T>(string file, Func<T, bool> valid, int max = 10000)
-    { var section = new Section<T>(Path.Combine(profile, file), valid, max); stores.Add(section); return section; }
+    { var section = new Section<T>(Path.Combine(profile, file), valid, max, pendingRepair && ProfileRepair.Affected(file) ? file + ": interrupted record repair requires review. Local playback remains available; record edits wait for recovery and reopening." : null); stores.Add(section); return section; }
     public FishNetWindow()
     {
         string? configured = Environment.GetEnvironmentVariable("FISHNET_DATA_ROOT");
@@ -103,6 +105,7 @@ public sealed partial class FishNetWindow : Window
         lease = new(Path.Combine(profile, "profile.lease"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         try
         {
+            pendingRepair = ProfileRepair.Pending(profile);
             library = Open<MediaRecord>("media-v1.json", MediaRecord.Valid); playlists = Open<PlaylistRecord>("playlists-v1.json", PlaylistRecord.Valid, 200);
             radios = Open<RadioRecord>("radio-v1.json", RadioRecord.Valid, 200); preferences = Open<PlayerSettings>("settings-v1.json", PlayerSettings.Valid, 1);
             watches = Open<WatchRecord>("watches-v1.json", WatchRecord.Valid, 20); activity = Open<ActivityRecord>("activity-v1.json", ActivityRecord.Valid, 500);
@@ -156,7 +159,7 @@ public sealed partial class FishNetWindow : Window
         var button = new Button { Content = label, Padding = new Thickness(12, 8) };
         button.Click += async (_, _) =>
         {
-            if (playbackAction || finishingClose) return; playbackAction = true; button.IsEnabled = false;
+            if (playbackAction || finishingClose || recordRepairRunning) return; playbackAction = true; button.IsEnabled = false;
             try { await action(lifetime.Token); }
             catch (Exception e) { if (!finishingClose) { notice.Text = e.Message; Log("playback-action-failed", "Error"); } }
             finally { playbackAction = false; button.IsEnabled = true; }

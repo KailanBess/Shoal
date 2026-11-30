@@ -52,7 +52,7 @@ for page in 'Home' 'Music' 'Videos' 'Photos' 'PDF documents' 'Services & apps' '
   import -window "$window" "reports/fishnet-ui/$slug.png"
   colors=$(identify -format '%k' "reports/fishnet-ui/$slug.png")
   [[ $colors =~ ^[0-9]+$ && $colors -gt 16 ]] || exit 1
-  xdotool mousemove --window "$window" 1175 400 click --repeat 25 --delay 15 5
+  xdotool mousemove --window "$window" 1150 400 click --repeat 25 --delay 15 5
   import -window "$window" "reports/fishnet-ui/$slug-bottom.png"
   xdotool key --window "$window" ctrl+Next
 done
@@ -64,8 +64,18 @@ picker=$(timeout 20s xdotool search --sync --onlyvisible --name '^Open local aud
 import -window "$picker" reports/fishnet-ui/local-file-picker.png
 xdotool windowfocus --sync "$picker"
 xdotool key ctrl+l
+sleep 0.3
 xdotool type --clearmodifiers --delay 2 "$fixture/media/generated.png"
+sleep 1
 xdotool key Return
+sleep 0.6
+still=$(xdotool search --onlyvisible --name '^Open local audio' 2>/dev/null || true)
+if [[ $still == "$picker" ]]; then
+  import -window "$picker" reports/fishnet-ui/local-file-picker-selected.png
+  geometry=$(xdotool getwindowgeometry "$picker")
+  [[ $geometry =~ Geometry:\ ([0-9]+)x([0-9]+) ]] || exit 1
+  xdotool mousemove --window "$picker" "$((BASH_REMATCH[1]-140))" "$((BASH_REMATCH[2]-23))" click 1
+fi
 viewer=$(timeout 30s xdotool search --sync --onlyvisible --name '^generated.png$')
 [[ $viewer =~ ^[0-9]+$ ]] || { echo 'Expected the actual selected-photo viewer.'; exit 1; }
 sleep 1

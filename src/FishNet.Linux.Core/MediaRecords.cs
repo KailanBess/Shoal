@@ -10,7 +10,7 @@ public sealed record MediaRecord(string Id, string Path, string Name, string Kin
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(MediaRecord m) => Guid.TryParseExact(m.Id, "N", out _) && m.Path != null && System.IO.Path.IsPathFullyQualified(m.Path) && m.Path.Length <= 4096 && !string.IsNullOrWhiteSpace(m.Name) && m.Name.Length <= 512 &&
-        m.Kind is "Music" or "Videos" or "Photos" or "Documents" && double.IsFinite(m.Position) && m.Position is >= 0 and <= 864000 && m.Album != null && m.Album.Length <= 100;
+        m.Kind is "Music" or "Videos" or "Photos" or "Documents" && MediaFiles.Kind(m.Path) == m.Kind && double.IsFinite(m.Position) && m.Position is >= 0 and <= 864000 && m.Album != null && m.Album.Length <= 100;
 }
 public sealed record PlaylistRecord(string Id, string Name, string[] Tracks, string NameContains = "", string Folder = "", string History = "Any", bool Smart = false) : IIdentifiedRecord
 {

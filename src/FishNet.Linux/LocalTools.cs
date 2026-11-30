@@ -39,7 +39,7 @@ public sealed partial class FishNetWindow
                 try
                 {
                     var observed = await Task.Run(() => MediaFiles.Scan(watch.Path, lifetime.Token), lifetime.Token);
-                    if (finishingClose) return; skipped += observed.Skipped.Length;
+                    if (finishingClose || recordRepairRunning) return; skipped += observed.Skipped.Length;
                     // Never rebuild an editor or replace its unsaved fields in the background.
                     Import(observed.Paths, false);
                 }

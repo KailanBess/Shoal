@@ -18,6 +18,7 @@ public sealed partial class FishNetWindow
                 body.Children.Add(Text($"{library.Records.Count} catalog records · {playlists.Records.Count} playlists · {radios.Records.Count} radio stations"));
                 body.Children.Add(Text("Open or import local media to begin. Playback starts only when you choose Play. Video uses FishNet’s separate native player window, with its own fullscreen controls."));
                 WatchControls();
+                RepairControls();
                 body.Children.Add(Text("Continue watching", 22));
                 foreach (var record in library.Records.Where(m => m.Kind == "Videos" && m.Position > 0).OrderByDescending(m => m.LastPlayed).Take(20))
                     body.Children.Add(Action(record.Name + " · " + Time(record.Position), () => Play(record.Path, true)));
@@ -101,13 +102,13 @@ public sealed partial class FishNetWindow
         if (settings.Output != "auto")
         { try { await player.Output(settings.Output, token); } catch (IOException) { await player.Output("auto", token); notice.Text = "Saved audio output unavailable; using the system default for this session."; } }
         playingPath = path; observed = await player.Snapshot(token);
-        if (library.Writable && media != null && observed.Position != null && observed.Error == null)
+        if (!skipSaveOnClose && library.Writable && media != null && observed.Position != null && observed.Error == null)
             library.Save(library.Records.Select(m => m.Id == media.Id ? m with { LastPlayed = DateTimeOffset.UtcNow } : m));
         playback.Text = "Playback requested: " + Path.GetFileName(path) + "\nDecoder observations appear below; codecs and output availability depend on the system.";
     }
     private Task RememberPosition()
     {
-        if (library.Writable && playingPath != null && observed?.Position is double position && double.IsFinite(position) && position >= 0)
+        if (!skipSaveOnClose && library.Writable && playingPath != null && observed?.Position is double position && double.IsFinite(position) && position >= 0)
             library.Save(library.Records.Select(m => m.Path == playingPath ? m with { Position = Math.Min(position, 864000) } : m));
         return Task.CompletedTask;
     }
@@ -118,7 +119,7 @@ public sealed partial class FishNetWindow
         {
             if (sleepDeadline is long deadline && System.Diagnostics.Stopwatch.GetTimestamp() >= deadline)
             { sleepDeadline = null; await player.Stop(lifetime.Token); notice.Text = "Sleep timer requested playback stop."; }
-            if (operation != null || playbackAction) return;
+            if (operation != null || playbackAction || recordRepairRunning) return;
             var snapshot = await player.Snapshot(lifetime.Token); if (finishingClose) return; observed = snapshot;
             playback.Text = (playingPath == null ? "Native player" : Path.GetFileName(playingPath)) + $" · {Time(snapshot.Position)} / {Time(snapshot.Duration)} · " + (snapshot.Idle == true ? "idle" : snapshot.Ended == true ? "end reached" : snapshot.Paused == true ? "paused" : snapshot.Paused == false ? "unpaused" : "state unknown") + (snapshot.Error == null ? "" : "\nDecoder error: " + snapshot.Error);
             if (operation == null && !playbackAction && DateTimeOffset.UtcNow - lastHistorySave > TimeSpan.FromSeconds(15)) { await RememberPosition(); lastHistorySave = DateTimeOffset.UtcNow; }

@@ -35,6 +35,35 @@ try
     var parsedFeed = Podcasts.Parse(feedBytes, feedId); Check(parsedFeed.Length == 1 && PodcastEpisode.Valid(parsedFeed[0]) && parsedFeed[0].LocalPath == null, "offline RSS parsing with explicit enclosure records");
     Check(Podcasts.Parse(Encoding.UTF8.GetBytes("<rss><channel><item><title>Bad URL</title><enclosure url=\"file:///etc/passwd\"/></item></channel></rss>"), feedId).Length == 0, "RSS rejects non-HTTPS enclosure");
     await Refuses(() => Task.Run(() => Podcasts.Parse(Encoding.UTF8.GetBytes("<!DOCTYPE rss [<!ENTITY x SYSTEM 'file:///etc/passwd'>]><rss>&x;</rss>"), feedId)), "RSS DTD/external entities refused");
+    string repairRoot = Path.Combine(root, "repair-profile"), oldRoot = Path.Combine(root, "old-media"), newRoot = Path.Combine(root, "new-media");
+    Directory.CreateDirectory(repairRoot); Directory.CreateDirectory(newRoot); string oldTrack = Path.Combine(oldRoot, "clip.wav"), newTrack = Path.Combine(newRoot, "clip.wav"); File.Copy(audio, newTrack);
+    var repairedMedia = media with { Path = oldTrack, Extra = new() { ["FuturePath"] = System.Text.Json.JsonSerializer.SerializeToElement(oldTrack) } };
+    void Seed<T>(string name, params T[] items) => File.WriteAllBytes(Path.Combine(repairRoot, name), System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new RecordDocument<T> { Records = items.ToList(), Extra = new() { ["UnrelatedPath"] = System.Text.Json.JsonSerializer.SerializeToElement(oldTrack) } }));
+    void SeedRepair()
+    {
+        Seed("media-v1.json", repairedMedia); Seed("playlists-v1.json", new PlaylistRecord(Guid.NewGuid().ToString("N"), "Generated", [oldTrack], Folder: oldRoot));
+        Seed("settings-v1.json", new PlayerSettings(Queue: [oldTrack], QueueIndex: 0)); Seed("watches-v1.json", new WatchRecord(oldRoot));
+        Seed("episodes-v1.json", new PodcastEpisode(new string('A', 64), feedId, "Generated", "https://example.invalid/fixture.mp3", null, oldTrack));
+    }
+    SeedRepair(); var repair = ProfileRepair.Prepare(repairRoot, oldRoot, newRoot);
+    Check(repair.After.Count == 5 && repair.Changes.Any(c => c.Previous == oldTrack && c.Replacement == newTrack), "reviewed folder repair covers known record families");
+    await Refuses(() => Task.Run(() => ProfileRepair.Apply(repairRoot, repair, n => { if (n == 1) throw new IOException("Generated publication failure"); })), "interrupted multi-record publication");
+    Check(!ProfileRepair.Pending(repairRoot) && repair.Before.All(p => File.ReadAllBytes(Path.Combine(repairRoot, p.Key)).SequenceEqual(p.Value)), "failed publication restores exact original record bytes");
+    string backups = ProfileRepair.Apply(repairRoot, repair);
+    using (var repaired = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repairRoot, "media-v1.json"))))
+    {
+        Check(repaired.RootElement.GetProperty("Records")[0].GetProperty("Path").GetString() == newTrack, "known media reference repaired");
+        Check(repaired.RootElement.GetProperty("Records")[0].GetProperty("FuturePath").GetString() == oldTrack && repaired.RootElement.GetProperty("UnrelatedPath").GetString() == oldTrack, "unknown record/envelope fields remain untouched by path repair");
+    }
+    Check(File.ReadAllBytes(Path.Combine(backups, "media-v1.json")).SequenceEqual(repair.Before["media-v1.json"]) && File.ReadAllBytes(newTrack).SequenceEqual(File.ReadAllBytes(audio)), "repair retains original record backup and changes no media bytes");
+    SeedRepair(); repair = ProfileRepair.Prepare(repairRoot, oldRoot, newRoot); File.AppendAllText(Path.Combine(repairRoot, "media-v1.json"), "\n"); string intervening = File.ReadAllText(Path.Combine(repairRoot, "media-v1.json"));
+    await Refuses(() => Task.Run(() => ProfileRepair.Apply(repairRoot, repair)), "record changes after repair preview refused");
+    Check(File.ReadAllText(Path.Combine(repairRoot, "media-v1.json")) == intervening && !ProfileRepair.Pending(repairRoot), "intervening records preserved before publication");
+    SeedRepair(); repair = ProfileRepair.Prepare(repairRoot, oldRoot, newRoot);
+    await Refuses(() => Task.Run(() => ProfileRepair.Apply(repairRoot, repair, n => { if (n == 1) { File.WriteAllText(Path.Combine(repairRoot, "media-v1.json"), "Generated intervening edit"); throw new IOException("Generated interruption"); } })), "rollback refuses unrecognized intervening edit");
+    Check(ProfileRepair.Pending(repairRoot) && File.ReadAllText(Path.Combine(repairRoot, "media-v1.json")) == "Generated intervening edit", "unfinished marker retained and external edit not overwritten");
+    File.WriteAllBytes(Path.Combine(repairRoot, "media-v1.json"), repair.After["media-v1.json"]); ProfileRepair.Recover(repairRoot);
+    Check(!ProfileRepair.Pending(repairRoot) && repair.Before.All(p => File.ReadAllBytes(Path.Combine(repairRoot, p.Key)).SequenceEqual(p.Value)), "explicit recognized-state recovery restores exact originals");
     if (OperatingSystem.IsLinux())
     {
         await using (var player = new MpvSession(true))
