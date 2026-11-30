@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 export function validateReleaseRequest(request) {
   if (request.schemaVersion !== 1 || typeof request.enabled !== 'boolean' || !/^v\d+\.\d+\.\d+-preview\.\d+$/.test(request.tag ?? '') || !/^[a-f0-9]{40}$/.test(request.buildSource ?? '') || !Number.isSafeInteger(request.buildRun) || request.buildRun <= 0) throw Error('Invalid release request');
+  if (request.tagSourcePolicy !== 'main-ancestor-with-identical-runtime-inputs') throw Error('Invalid release tag source policy');
   if (!request.reviewed || ['desktop', 'aquarium', 'fishbowl'].some(key => typeof request.reviewed[key] !== 'boolean')) throw Error('Invalid desktop review record');
   for (const key of ['observationRun', 'preparedRun']) if (!Number.isSafeInteger(request[key]) || request[key] < 0) throw Error('Invalid evidence run');
   if (request.enabled && (request.observationRun === 0 || request.preparedRun === 0 || !Object.values(request.reviewed).every(value => value === true))) throw Error('Publication requires reviewed desktop and app evidence');

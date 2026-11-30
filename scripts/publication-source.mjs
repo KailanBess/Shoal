@@ -1,0 +1,13 @@
+export const IMAGE_INPUTS = Object.freeze([
+  'config/source-lock.json', 'config/preview.json', 'desktop', 'src', 'packages',
+  'scripts/bootstrap-builder.sh', 'scripts/build-preview.sh', 'scripts/stage-preview.mjs',
+  'scripts/prepare-profile.sh', 'scripts/validate-foundation.mjs',
+  'scripts/collect-dependency-notices.py', 'tests/Aquarium.Linux.Checks'
+]);
+
+export function verifyImageSource(buildSource, tagSource, mainSource, git) {
+  if (![buildSource, tagSource, mainSource].every(value => /^[a-f0-9]{40}$/.test(value))) throw Error('Invalid source object');
+  git(['merge-base', '--is-ancestor', buildSource, mainSource]);
+  git(['merge-base', '--is-ancestor', tagSource, mainSource]);
+  git(['diff', '--quiet', buildSource, tagSource, '--', ...IMAGE_INPUTS]);
+}

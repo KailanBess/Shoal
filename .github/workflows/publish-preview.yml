@@ -3,7 +3,7 @@ name: Publish reviewed development preview
 on:
   push:
     branches: [main]
-    paths: [config/release-request.json]
+    paths: [config/release-request.json, scripts/publish-preview.mjs, scripts/verify-public-download.mjs, .github/workflows/publish-preview.yml]
   workflow_dispatch:
 
 permissions:
