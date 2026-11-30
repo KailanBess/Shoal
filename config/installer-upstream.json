@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "referenceImageSha256": "3b250dfc96d337f2c85abdf419f2bf7e7251c5ad777f5991f93ab221c2114be8",
+  "files": {
+    "usr/share/calamares/settings_offline.conf": "780b4af8a33fbe7d8a32ba23780b912767d0f1c45011d43b3fc6e31b163cd521",
+    "etc/calamares/modules/partition.conf": "c6853fd8d42fd907c4250ae96c54a45cc7a3d4a324f1ed9df76583d182eb73ab",
+    "etc/calamares/modules/bootloader.conf": "564d4c248b8d1278696afeca871458e681551bf78f915226d92e376bb7779add",
+    "etc/calamares/modules/mount.conf": "b804274c0e036aa77d0bcffb2f3d8afdf96074d6921374d1a89ffdb69fe1ce15",
+    "etc/calamares/modules/unpackfs.conf": "7043c5a845845100f460e77207b0af955857c36b476090c7f432d9870e835de9",
+    "etc/calamares/modules/packages_offline.conf": "ef0ef2185422f00e8fcceee027c557df060b563dc49443b637201b831d938071",
+    "etc/calamares/modules/locale.conf": "52ef7f2d464150ae9efcbbb6fd58af05b1ff773cfe78779ff529906b8b23932c",
+    "etc/calamares/modules/displaymanager.conf": "e6eb9789ef1ad74c16c6bbb3ee57f5ae5bf3aae0fd3cd2ca16d8cf248efa7e38",
+    "etc/calamares/modules/users.conf": "43d16e3d186c498a563fbe81209a946f964127daa3c8ea7cf5cebd1f34372f49"
+  }
+}

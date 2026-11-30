@@ -1,0 +1,43 @@
+name: Native FishTank Linux
+on:
+  push:
+    paths: ['src/FishTank.Linux*/**', 'tests/FishTank.Linux.Checks/**', 'src/Shoal.Utilities.Core/**', 'scripts/check-fishtank-ui.sh', 'packages/fishtank/**', 'desktop/fishtank*', '.github/workflows/fishtank.yml']
+  pull_request:
+    paths: ['src/FishTank.Linux*/**', 'tests/FishTank.Linux.Checks/**', 'src/Shoal.Utilities.Core/**', 'scripts/check-fishtank-ui.sh', 'packages/fishtank/**', 'desktop/fishtank*', '.github/workflows/fishtank.yml']
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare native display and scanner fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav xvfb xauth xdotool imagemagick desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+      - name: Check actual recovery, permission and signature-engine behavior
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+        run: |
+          dotnet run --project tests/FishTank.Linux.Checks -c Release
+          dotnet build src/FishTank.Linux -c Release --nologo
+          bash -n packages/fishtank/PKGBUILD
+          bash -n scripts/check-fishtank-ui.sh
+          desktop-file-validate desktop/fishtank.desktop desktop/fishtank-recovery.desktop
+      - name: Observe six native routes and authenticated recovery actions
+        run: xvfb-run -a -s '-screen 0 1280x900x24' bash scripts/check-fishtank-ui.sh
+      - name: Retain actual native UI evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fishtank-linux-ui-${{ github.run_id }}
+          path: reports/fishtank-ui/
+          if-no-files-found: warn
+          retention-days: 14

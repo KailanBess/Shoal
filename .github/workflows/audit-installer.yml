@@ -1,0 +1,54 @@
+name: Audit installer from exact published image
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-audit-installer')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out reviewed audit source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install filesystem readers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xorriso squashfs-tools
+      - name: Download and verify exact public image bytes
+        run: python3 scripts/download-published-fixture.py
+      - name: Extract installer configuration without executing it
+        run: |
+          test ! -e reports/installer
+          mkdir -p reports/installer
+          xorriso -osirrox on -indev out/shoal-2026.11.30-x86_64.iso -extract /arch/x86_64/airootfs.sfs reports/installer/filesystem.sfs
+          unsquashfs -no-progress -d reports/installer/root reports/installer/filesystem.sfs \
+            'etc/calamares/*' 'usr/share/calamares/*' \
+            'usr/local/bin/calamares-online.sh' 'usr/local/bin/removeun' \
+            'etc/mkinitcpio.conf.d/*' 'etc/mkinitcpio.d/*'
+          find reports/installer/root -type f -printf '%P\n' | sort > reports/installer/files.txt
+          for file in reports/installer/root/usr/share/calamares/settings_offline.conf reports/installer/root/etc/calamares/modules/unpackfs.conf reports/installer/root/etc/calamares/modules/packages_offline.conf; do
+            if [[ -f $file ]]; then echo "$file"; cat "$file"; fi
+          done
+          tar -C reports/installer -czf reports/installer/installer-source.tar.gz root files.txt
+      - name: Retain bounded configuration evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-installer-audit-${{ github.run_id }}
+          path: |
+            reports/installer/installer-source.tar.gz
+            reports/installer/files.txt
+          if-no-files-found: warn
+          retention-days: 14

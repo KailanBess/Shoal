@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0-preview.2",
+  "version": "0.1.0-preview.3",
   "architecture": "x86_64",
   "edition": "desktop-live",
   "compression": { "algorithm": "zstd", "level": 6, "blockSize": "1M" },

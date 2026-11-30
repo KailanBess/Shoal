@@ -24,4 +24,9 @@ fi
 if [[ ${1:-} == --check && $# == 1 ]]; then
     exit 0
 fi
-exec "${observer[@]}" scripts/observe-vm.py "$@"
+script=scripts/observe-vm.py
+if [[ ${1:-} == --installed ]]; then
+    script=scripts/observe-installed.py
+    shift
+fi
+exec "${observer[@]}" "$script" "$@"
