@@ -90,12 +90,21 @@ import -window "$viewer" reports/fishnet-ui/selected-photo-viewer.png
 xdotool windowactivate --sync "$viewer"
 xdotool key --clearmodifiers Escape
 for _ in {1..50}; do
-  if ! xdotool getwindowname "$viewer" >/dev/null 2>&1; then break; fi
+  if ! xdotool search --onlyvisible --name '^generated.png$' >/dev/null 2>&1; then break; fi
   sleep 0.1
 done
-if xdotool getwindowname "$viewer" >/dev/null 2>&1; then echo 'Escape did not close the actual selected-photo viewer.'; exit 1; fi
+if xdotool search --onlyvisible --name '^generated.png$' >/dev/null 2>&1; then
+  import -window root reports/fishnet-ui/escape-failure.png
+  cat reports/fishnet-ui/runtime.log
+  echo 'Escape did not close the actual selected-photo viewer.'; exit 1
+fi
 [[ $photo_before == "$(sha256sum "$fixture/media/generated.png")" ]] || { echo 'Viewing changed source bytes.'; exit 1; }
-xdotool windowfocus --sync "$window"
+xdotool windowactivate --sync "$window"
+xdotool key --clearmodifiers ctrl+Prior
+sleep 0.5
+[[ $(xdotool getwindowname "$window") == 'FishNet — Customize' ]] || { import -window "$window" reports/fishnet-ui/navigation-failure.png; cat reports/fishnet-ui/runtime.log; echo 'Navigation remained blocked after viewer closure.'; exit 1; }
+xdotool key --clearmodifiers ctrl+Next
+sleep 0.3
 xdotool key --window "$window" ctrl+shift+m
 sleep 0.3
 node --input-type=module - "$XDG_DATA_HOME/FishNet/corner-v1.json" <<'NODE'
