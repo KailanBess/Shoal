@@ -30,8 +30,38 @@ def main():
     style.configure("TFrame", background="#102630")
     style.configure("TLabel", background="#102630", foreground="#e6f4f6", font=("Sans", 11))
     style.configure("TButton", padding=10, font=("Sans", 11))
-    body = ttk.Frame(root, padding=24)
-    body.pack(fill="both", expand=True)
+    outer = ttk.Frame(root)
+    outer.pack(fill="both", expand=True)
+    canvas = tk.Canvas(outer, background="#102630", highlightthickness=0)
+    scrollbar = ttk.Scrollbar(outer, orient="vertical", command=canvas.yview)
+    scrollbar.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+    canvas.configure(yscrollcommand=scrollbar.set)
+    body = ttk.Frame(canvas, padding=24)
+    body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+    body.bind("<Configure>", lambda _: canvas.configure(scrollregion=canvas.bbox("all")))
+
+    def resize(event):
+        canvas.itemconfigure(body_window, width=event.width)
+        for child in body.winfo_children():
+            if isinstance(child, ttk.Label):
+                child.configure(wraplength=max(240, event.width - 48))
+
+    def reveal_focus(event):
+        if event.widget not in body.winfo_children():
+            return
+        y = event.widget.winfo_rooty() - body.winfo_rooty()
+        top = canvas.canvasy(0)
+        if y < top or y + event.widget.winfo_height() > top + canvas.winfo_height():
+            canvas.yview_moveto(max(0, y - 20) / max(1, body.winfo_height()))
+
+    canvas.bind("<Configure>", resize)
+    root.bind_all("<FocusIn>", reveal_focus)
+    root.bind("<Button-4>", lambda _: canvas.yview_scroll(-1, "units"))
+    root.bind("<Button-5>", lambda _: canvas.yview_scroll(1, "units"))
+    root.bind("<MouseWheel>", lambda event: canvas.yview_scroll(-int(event.delta / 120), "units"))
+    root.bind("<Prior>", lambda _: canvas.yview_scroll(-1, "pages"))
+    root.bind("<Next>", lambda _: canvas.yview_scroll(1, "pages"))
     ttk.Label(body, text="Shoal OS", font=("Sans", 26, "bold")).pack(anchor="w")
     ttk.Label(body, text="Your games. One current.").pack(anchor="w", pady=(3, 14))
     try:
