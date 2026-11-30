@@ -2,7 +2,22 @@
 
 Updated 2026-11-30. Evidence here distinguishes generated artifacts, observed application rendering and a usable booted desktop.
 
-## Completed ISO build
+## Current preview.2 image
+
+- Exact build source: `002a9c68b542e9e5d229f10e7a2b473c7d15919b`.
+- [Successful ISO build job](https://github.com/KailanBess/Shoal/actions/runs/46483327300/job/142076184763), with [ISO artifact](https://github.com/KailanBess/Shoal/actions/runs/46483327300/artifacts/15407694037) and [build reports](https://github.com/KailanBess/Shoal/actions/runs/46483327300/artifacts/15409083946).
+- ISO: `shoal-2026.11.30-x86_64.iso`, 3,668,344,832 bytes; SHA-256 `3b250dfc96d337f2c85abdf419f2bf7e7251c5ad777f5991f93ab221c2114be8`.
+- Actual package versions: `aquarium-shoal 0.1.0pre1-2` and `fishbowl-shoal 1.34.0-1`. App build checks passed, and package-owned notices/attribution were retained from 28/29 exact restored NuGet packages after verifying their SHA-512 hashes.
+- [Download preparation](https://github.com/KailanBess/Shoal/actions/runs/46484925072) verified the original ISO, split it into three 1 GiB parts plus a 447,119,360-byte final part, and extracted 1,016 package records / 977 notice files. Of those, 119 are the added app dependency records. Joining requires [both per-part and final image verification](DOWNLOAD.md).
+- Reviewed initial frames show Shoal Welcome at startup, Aquarium reporting its installed version and FishBowl 1.34.0 correctly with actual launch buttons, absent FishNet reported as not installed, and a rendered FishBowl setup/library window.
+
+The original downstream observer captured those frames but stopped on an extra console diagnostic using an unsupported uppercase key. It is not counted as a successful observer run. [The corrected replay](https://github.com/KailanBess/Shoal/actions/runs/46484906014) completed successfully on the same checksum-verified image with independent observer source `5ec3f47854fd401d8695bbcb3eea5a4f435634ee`. Its [reviewed frames and logs](https://github.com/KailanBess/Shoal/actions/runs/46484906014/artifacts/15410896660) show Shoal Welcome through 300 seconds, correct installed/missing package states in Aquarium and a rendered FishBowl window. Console output confirms that the old global package query produced missing remote sync-database warnings alongside valid local results; the new local-only query avoids those unrelated warnings. The deliberately networkless fixture reports a time-synchronization failure and nonfatal virtual-display/VT-switch messages; no blanket system-health or physical-display acceptance is claimed.
+
+Publication requires the successful actual build job, successful matching-image replay/preparation, reviewed desktop/app frames and merged source ancestry. The explicit request in `config/release-request.json` targets only the unsigned development prerelease `v0.1.0-preview.2`; it does not publish a stable/production OS.
+
+The ISO's live package manager requires repository signatures, while Aquarium's status queries use an explicit no-color configuration that reads only the local package database. The upstream welcome remains installed, with its duplicate live-user autostart masked. No package-owned skeleton file is overwritten before package installation.
+
+## First measured ISO (historical)
 
 - Build source: `34dd8a10c6e97009a7397902a02c5a1b5283a95d` (tree `8b3da57ac657f6a9ac6fc8e31c2c03ea27fdfad3`).
 - [Successful isolated build and initial observation](https://github.com/KailanBess/Shoal/actions/runs/46471779438).
@@ -27,7 +42,7 @@ The initial observation job's success means screenshots and logs were captured; 
 
 The [completed retained-ISO replay](https://github.com/KailanBess/Shoal/actions/runs/46479679148) used KVM, virtio graphics, 8 GiB RAM and two virtual CPUs. Reviewed frames show a normal KDE desktop by 60 seconds, persistent through 300 seconds. Aquarium and FishBowl both opened through normal KRunner launch routes and rendered their actual interfaces. The journal records successful liveuser authentication and Wayland session startup. This establishes the observed diskless live desktop and initial application launch milestone on this fixture. It does not establish installed-system or physical-device acceptance.
 
-The same frames found two integration defects: Aquarium's installed-package responses were unrecognized, and CachyOS Hello covered the first desktop instead of making Shoal Welcome prominent. Preview.2 source uses an explicit no-color, local-only package query configuration and masks the duplicate upstream welcome. It also pins FishBowl 1.34 and retains hash-verified restored dependency notices. Those fixes require their own rebuilt ISO and reviewed captures before publication.
+The same frames found two integration defects: Aquarium's installed-package responses were unrecognized, and CachyOS Hello covered the first desktop instead of making Shoal Welcome prominent. Preview.2's rebuilt image and reviewed initial captures verify the corrected package observations and welcome behavior, as recorded above.
 
 ## Limits and publication
 

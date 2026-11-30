@@ -36,7 +36,8 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [ ] Implement full-system update ownership and privileged transaction handling.
 - [ ] Test configured snapshots, boot/kernel recovery and separate user backups.
 - [ ] Create feature-parity ledgers for all seven Linux editions.
-- [ ] Implement/package Aquarium Linux.
+- [x] Implement/package and render the initial native Aquarium Linux subset; [feature ledger](AQUARIUM-LINUX.md).
+- [ ] Complete Aquarium Linux feature parity.
 - [ ] Implement/package FishNet Linux.
 - [ ] Implement/package FishTank Linux with Linux-specific security review.
 - [ ] Implement/package File Organizer Linux.
@@ -46,9 +47,9 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [x] Add read-only PR/source checks and a manual development live-ISO workflow; no automatic publication.
 - [x] Complete a real Shoal build run and verify downloaded artifact checksums; [measured evidence](BUILD-EVIDENCE.md).
 
-## Preview acceptance — all pending
+## Preview acceptance
 
-- [ ] VM UEFI boot/live session.
+- [x] Diskless UEFI/KVM live desktop and initial Aquarium/FishBowl launches; [measured scope](BUILD-EVIDENCE.md).
 - [ ] Install to disposable virtual disk and boot installed system.
 - [ ] Legal game fixture launch/exit/input/save restoration.
 - [ ] Update/interruption/profile corruption/recovery tests.
@@ -68,4 +69,4 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - Supplying personal access tokens or signing keys in chat.
 - Choosing a specific device merely to continue hardware-neutral design.
 
-The development ISO built successfully. Initial UEFI captures did not establish a usable desktop; boot acceptance and the remaining release gates stay open. Update acceptance using actual per-run evidence.
+The development ISO built and booted in the documented fixture; reviewed live app launches/package observations are established. Installed-system, physical-device, full-suite and remaining release gates stay open. Update acceptance using actual per-run evidence.

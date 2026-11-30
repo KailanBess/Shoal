@@ -1,6 +1,6 @@
 # Development live ISO
 
-Status: a development ISO built successfully; initial UEFI observations reached a black graphical cursor rather than an accepted desktop. See the [actual build and observation record](BUILD-EVIDENCE.md). Installation and physical-device acceptance remain separate evidence gates.
+Status: a development ISO built successfully and boots a KDE desktop in the documented diskless UEFI/KVM fixture. Shoal Welcome, native Aquarium package observations and FishBowl launch/render are observed in preview.2. See the [actual build and observation record](BUILD-EVIDENCE.md), including initial failed/partial captures. Installation, full-suite and physical-device acceptance remain separate evidence gates.
 
 ## What this increment implements
 

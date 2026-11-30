@@ -6,6 +6,9 @@ import { checkPublicationRuns, validateReleaseRequest } from '../scripts/validat
 test('publication refuses unreviewed captures, mismatched image evidence and unsuccessful runs', () => {
   const request = JSON.parse(readFileSync(new URL('../config/release-request.json', import.meta.url)));
   request.enabled = false;
+  request.observationRun = 0;
+  request.preparedRun = 0;
+  request.reviewed = {desktop: false, aquarium: false, fishbowl: false};
   assert.equal(validateReleaseRequest(request).enabled, false);
   request.enabled = true;
   assert.throws(() => validateReleaseRequest(request), /reviewed/);
