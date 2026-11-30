@@ -61,7 +61,7 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     put('grub/grub.cfg', grub);
   }
   const packages = readFileSync(resolve(target, 'packages_desktop.x86_64'), 'utf8').trim().split(/\r?\n/);
-  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'pacman-contrib', 'fishbowl-shoal'])].join('\n') + '\n');
+  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal'])].join('\n') + '\n');
   // Signed upstream repositories remain required. Only the package made inside this
   // isolated build is unsigned, and it has a dedicated file:// repository.
   let pacman = readFileSync(resolve(target, 'pacman.conf'), 'utf8');

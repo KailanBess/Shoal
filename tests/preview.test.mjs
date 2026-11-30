@@ -47,6 +47,7 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     assert.match(readFileSync(join(f.target, 'profiledef.sh'), 'utf8'), /iso_name="shoal"/);
     const packages = readFileSync(join(f.target, 'packages.x86_64'), 'utf8').trim().split('\n');
     assert.ok(packages.includes('fishbowl-shoal'));
+    assert.ok(packages.includes('xorg-xwayland'));
     assert.equal(packages.filter(p => p === 'python').length, 1);
     const pacman = readFileSync(join(f.target, 'pacman.conf'), 'utf8');
     assert.match(pacman, /SigLevel = Required DatabaseOptional/);
