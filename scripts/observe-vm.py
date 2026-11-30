@@ -5,6 +5,7 @@ Captured frames are evidence for review, never an automatic boot/readiness verdi
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -77,8 +78,10 @@ def observe(image, output, duration):
         raise ValueError("Requires QEMU and OVMF on the disposable Linux observer")
     shutil.copyfile(variables, output / "uefi-vars.fd")
     socket_path = output / "qmp.sock"
-    arguments = [qemu, "-machine", "q35", "-accel", "tcg,thread=multi", "-cpu", "max",
-                 "-smp", "2", "-m", "4096", "-display", "none", "-device", "VGA",
+    accelerated = os.access("/dev/kvm", os.R_OK | os.W_OK)
+    accelerator = "kvm" if accelerated else "tcg,thread=multi"
+    arguments = [qemu, "-machine", "q35", "-accel", accelerator, "-cpu", "host" if accelerated else "max",
+                 "-smp", "2", "-m", "8192", "-display", "none", "-device", "virtio-vga",
                  "-monitor", "none", "-serial", "file:" + str(output / "serial.log"),
                  "-qmp", "unix:" + str(socket_path) + ",server=on,wait=off", "-nic", "none",
                  "-no-reboot", "-boot", "order=d", "-cdrom", str(image),
@@ -87,6 +90,8 @@ def observe(image, output, duration):
     result = {"observation": "incomplete", "bootQualification": "manual-review-required",
               "installedSystem": "not-tested", "physicalHardware": "not-tested",
               "network": "disabled", "writableSystemDisk": "none", "frames": []}
+    result["fixture"] = {"accelerator": accelerator, "memoryMiB": 8192,
+                         "graphics": "virtio-vga", "processors": 2}
     process = None
     connection = None
     qmp = None
