@@ -87,8 +87,13 @@ viewer=$(timeout 30s xdotool search --sync --onlyvisible --name '^generated.png$
 [[ $viewer =~ ^[0-9]+$ ]] || { echo 'Expected the actual selected-photo viewer.'; exit 1; }
 sleep 1
 import -window "$viewer" reports/fishnet-ui/selected-photo-viewer.png
-xdotool key --window "$viewer" Escape
-sleep 0.5
+xdotool windowfocus --sync "$viewer"
+xdotool key Escape
+for _ in {1..50}; do
+  if ! xdotool getwindowname "$viewer" >/dev/null 2>&1; then break; fi
+  sleep 0.1
+done
+if xdotool getwindowname "$viewer" >/dev/null 2>&1; then echo 'Escape did not close the actual selected-photo viewer.'; exit 1; fi
 [[ $photo_before == "$(sha256sum "$fixture/media/generated.png")" ]] || { echo 'Viewing changed source bytes.'; exit 1; }
 xdotool windowfocus --sync "$window"
 xdotool key --window "$window" ctrl+shift+m
@@ -118,6 +123,7 @@ sleep 0.5
 import -window "$window" reports/fishnet-ui/Home-small.png
 xdotool key --window "$window" ctrl+Prior
 sleep 0.5
+[[ $(xdotool getwindowname "$window") == 'FishNet — Customize' ]] || { echo 'Navigation did not resume after closing the viewer.'; exit 1; }
 import -window "$window" reports/fishnet-ui/Customize-small.png
 kill -0 "$app_pid"
 xdotool key --window "$window" ctrl+q
@@ -129,4 +135,4 @@ for _ in {1..30}; do
   sleep 0.1
 done
 if xdotool getwindowname "$window" >/dev/null 2>&1; then echo 'Window survived process shutdown.'; exit 1; fi
-printf 'Actual native FishNet: 14 user-visible sections navigated via keyboard, title/state and rendered frames checked; actual local-media picker opened generated photo in real viewer, Escape closed it, original bytes preserved; compact window observed. Isolated generated media/profile only. No network, account, physical output or installed-system acceptance claimed.\n' > reports/fishnet-ui/result.txt
+printf 'Actual native FishNet: 14 user-visible sections navigated via keyboard, title/state and rendered frames checked; actual local-media picker opened generated photo in real viewer, Escape closure and resumed navigation verified, original bytes preserved; persisted optional 40px corner restored the same existing window after real WM minimization; compact window and graceful process shutdown observed. Isolated generated media/profile only. No network, account, physical output or installed-system acceptance claimed.\n' > reports/fishnet-ui/result.txt
