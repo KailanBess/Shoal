@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=File Organizer
+Comment=Review file operations and compare contents
+Exec=fileorganizer
+Icon=aquarium-utilities
+Terminal=false
+Categories=Utility;FileTools;

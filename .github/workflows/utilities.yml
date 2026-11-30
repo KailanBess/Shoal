@@ -1,0 +1,41 @@
+name: Native Linux utilities
+on:
+  push:
+    paths: ['src/Shoal.Utilities*/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
+  pull_request:
+    paths: ['src/Shoal.Utilities*/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
+permissions:
+  contents: read
+jobs:
+  native-utilities:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Generated-record and filesystem acceptance
+        run: dotnet run --project tests/Shoal.Utilities.Checks -c Release
+      - name: Build actual native utilities
+        run: |
+          dotnet build src/Shoal.Utilities -c Release --nologo
+          bash -n packages/utilities/PKGBUILD
+          bash -n scripts/check-utilities-ui.sh
+      - name: Install disposable display dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+          desktop-file-validate desktop/fileorganizer.desktop desktop/deviceinventory.desktop desktop/workspacelauncher.desktop
+      - name: Observe three native application windows
+        run: xvfb-run -a -s '-screen 0 1280x900x24' bash scripts/check-utilities-ui.sh
+      - name: Retain actual utility frames and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-utilities-${{ github.run_id }}
+          path: reports/utilities-ui/
+          if-no-files-found: warn
+          retention-days: 14

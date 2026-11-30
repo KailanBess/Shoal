@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Workspace Launcher
+Comment=Review and launch local Linux application groups
+Exec=workspacelauncher
+Icon=aquarium-utilities
+Terminal=false
+Categories=Utility;
