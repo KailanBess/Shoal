@@ -2,9 +2,8 @@
 # Executed in the pinned disposable Arch container, never on the host.
 set -Eeuo pipefail
 [[ ${SHOAL_EPHEMERAL_BUILDER:-} == yes && -f /.dockerenv && $EUID == 0 && $(pwd -P) == /work ]] || exit 1
-git config --global --add safe.directory /work
-git config --global --add safe.directory /work/.cache/cachyos-live-iso
-git config --global --add safe.directory /work/.cache/fishbowl
+mkdir -p reports
+exec > >(tee reports/bootstrap.log) 2>&1
 fingerprint=882DCFE48E2051D48E2562ABF3B607488DB35A47
 pacman-key --init
 pacman-key --populate archlinux
@@ -16,4 +15,7 @@ printf '\n[cachyos]\nServer = https://mirror.cachyos.org/repo/$arch/$repo\n' >> 
 # Complete upgrade, retaining signature checks. No partial -Sy package upgrade.
 pacman -Syu --noconfirm --needed archiso cachyos-keyring mkinitcpio-archiso squashfs-tools grub \
   nodejs git dotnet-sdk fontconfig libx11 libice libsm zlib icu python tk pacman-contrib sudo
+git config --global --add safe.directory /work
+git config --global --add safe.directory /work/.cache/cachyos-live-iso
+git config --global --add safe.directory /work/.cache/fishbowl
 exec bash scripts/build-preview.sh
