@@ -91,12 +91,42 @@ jobs:
             reports/bootstrap.log
           if-no-files-found: warn
           retention-days: 14
+      - name: Prepare same-run disposable installation acceptance
+        if: success() && env.BUILD_KIND == 'shoal'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil
+          bash scripts/run-observer.sh --check
+      - name: Test installed boots against this exact local ISO
+        id: installed
+        if: success() && env.BUILD_KIND == 'shoal'
+        continue-on-error: true
+        run: |
+          (cd out && sha256sum -c SHA256SUMS)
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          bash scripts/run-observer.sh --installed "${images[0]}" reports/installed
+      - name: Retain same-run installed evidence separately
+        if: always() && env.BUILD_KIND == 'shoal'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-built-installed-${{ github.run_id }}
+          path: |
+            reports/installed/installed-observation.json
+            reports/installed/*/serial.log
+            reports/installed/*/qemu.log
+            reports/installed/*/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Record the independent installed check outcome
+        if: always() && env.BUILD_KIND == 'shoal'
+        run: echo 'Installed fixture step outcome = ${{ steps.installed.outcome }}. This is separate from ISO build success; manually review serial checks and displays before qualification/publication.' >> "$GITHUB_STEP_SUMMARY"
       - name: Summarize scope
         if: always()
         run: |
           {
             echo '## Shoal development build'
-            echo 'Manual source build; no public release, installation or host-disk changes.'
+            echo 'Manual source build; no public release or personal/host-disk changes. Shoal builds also exercise only a new private QEMU disk.'
             echo 'A successful ISO job does not establish boot, installer, hardware, Secure Boot or full-suite readiness.'
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -66,7 +66,8 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     put('grub/grub.cfg', grub);
   }
   const packages = readFileSync(resolve(target, 'packages_desktop.x86_64'), 'utf8').trim().split(/\r?\n/);
-  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal', 'aquarium-shoal'])].join('\n') + '\n');
+  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal', 'aquarium-shoal',
+    'shoal-system', 'shoal-installer', 'fishtank-shoal', 'clamav', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal'])].join('\n') + '\n');
   // Signed upstream repositories remain required. Only the package made inside this
   // isolated build is unsigned, and it has a dedicated file:// repository.
   let pacman = readFileSync(resolve(target, 'pacman.conf'), 'utf8');
@@ -85,6 +86,10 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
   put('airootfs/etc/shoal-release', JSON.stringify({ name: 'Shoal OS', ...config, upstreamCommit: lock.upstream.commit }, null, 2) + '\n');
   put('airootfs/etc/motd', 'Shoal OS development live environment — Your games. One current.\nCachyOS/Arch derivative. No qualified hardware or installed-system support yet.\nThis live session has local autologin and passwordless local sudo for recovery.\nSSH is disabled. Do not use this development session for secrets.\n');
   put('airootfs/usr/bin/shoal-welcome', readFileSync(resolve(project, 'desktop/shoal-welcome.py')));
+  // Existing upstream welcome/menu routes use this profile-owned helper. Keep
+  // those routes on the same reviewed offline Shoal flow instead of reinstalling
+  // a moving upstream online package set.
+  put('airootfs/usr/local/bin/calamares-online.sh', '#!/usr/bin/env bash\nexec /usr/bin/shoal-installer "$@"\n');
   put('airootfs/usr/share/applications/shoal-welcome.desktop', readFileSync(resolve(project, 'desktop/shoal-welcome.desktop')));
   // Desktop autostart runs once per session and never starts a game or privileged task.
   put('airootfs/etc/xdg/autostart/shoal-welcome.desktop', readFileSync(resolve(project, 'desktop/shoal-welcome.desktop')));

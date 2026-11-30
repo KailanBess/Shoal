@@ -51,7 +51,7 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 ## Preview acceptance
 
 - [x] Diskless UEFI/KVM live desktop and initial Aquarium/FishBowl launches; [measured scope](BUILD-EVIDENCE.md).
-- [ ] Install to disposable virtual disk and boot installed system.
+- [x] Install to disposable virtual disk and boot installed system; [bounded offline lab and recovery evidence](BUILD-EVIDENCE.md).
 - [ ] Legal game fixture launch/exit/input/save restoration.
 - [ ] Update/interruption/profile corruption/recovery tests.
 - [ ] All screens/dialogs/scaling/controller focus reviewed.

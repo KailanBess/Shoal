@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Shoal OS
+Comment=Review the offline UEFI installation and select its target disk
+Exec=shoal-installer
+Icon=/usr/share/pixmaps/aquarium.ico
+Terminal=false
+Categories=System;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FishTank
+Comment=Local Linux security observations and authenticated record recovery
+Exec=fishtank
+Icon=/usr/share/pixmaps/fishtank.ico
+Terminal=false
+Categories=System;Security;

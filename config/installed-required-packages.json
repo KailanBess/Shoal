@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    "aquarium-shoal", "fishbowl-shoal", "fishnet-shoal", "fishtank-shoal",
+    "fileorganizer-shoal", "deviceinventory-shoal", "workspacelauncher-shoal",
+    "shoal-system", "shoal-installer"
+  ]
+}

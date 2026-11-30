@@ -51,6 +51,7 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     const packages = readFileSync(join(f.target, 'packages.x86_64'), 'utf8').trim().split('\n');
     assert.ok(packages.includes('fishbowl-shoal'));
     assert.ok(packages.includes('aquarium-shoal'));
+    for (const name of ['shoal-system', 'shoal-installer', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal']) assert.ok(packages.includes(name));
     assert.ok(packages.includes('xorg-xwayland'));
     assert.equal(packages.filter(p => p === 'python').length, 1);
     const pacman = readFileSync(join(f.target, 'pacman.conf'), 'utf8');
@@ -64,6 +65,7 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     assert.match(readFileSync(join(f.target, 'airootfs/home/liveuser/.config/autostart/cachyos-hello.desktop'), 'utf8'), /Hidden=true/);
     assert.equal(existsSync(join(f.target, 'airootfs/etc/skel/.config/autostart/cachyos-hello.desktop')), false, 'avoid colliding with the upstream package-owned skeleton file');
     assert.ok(existsSync(join(f.target, 'airootfs/usr/bin/shoal-welcome')));
+    assert.match(readFileSync(join(f.target, 'airootfs/usr/local/bin/calamares-online.sh'), 'utf8'), /exec \/usr\/bin\/shoal-installer/);
     assert.throws(() => stagePreview(f.upstream, f.target, f.app), /new directory/);
     assert.equal(readFileSync(join(f.upstream, 'archiso/profiledef.sh'), 'utf8').includes('iso_name="cachyos"'), true);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
