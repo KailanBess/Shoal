@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+[[ $(uname -s) == Linux && -n ${DISPLAY:-} ]] || exit 1
+mkdir -p reports/fishnet-ui
+fixture=$(mktemp -d -t fishnet-ui.XXXXXXXX)
+app_pid=
+cleanup() {
+  if [[ -n $app_pid ]]; then kill "$app_pid" 2>/dev/null || true; wait "$app_pid" 2>/dev/null || true; fi
+  [[ $fixture == /tmp/fishnet-ui.* && -d $fixture ]] && rm -rf -- "$fixture"
+}
+trap cleanup EXIT
+export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1
+unset FISHNET_DATA_ROOT
+mkdir -p "$fixture/media" "$XDG_DATA_HOME/FishNet"
+convert -size 32x24 gradient:blue-cyan "$fixture/media/generated.png"
+ffmpeg -nostdin -v error -f lavfi -i anullsrc=r=8000:cl=mono -t 2 "$fixture/media/generated.wav"
+ffmpeg -nostdin -v error -f lavfi -i color=c=blue:s=80x64:r=10 -t 1 -c:v libx264 -threads 1 -pix_fmt yuv420p "$fixture/media/generated.mp4"
+python - "$fixture" <<'PY'
+import json, pathlib, sys, uuid
+root = pathlib.Path(sys.argv[1])
+content = b'0 0 1 rg 0 0 100 100 re f\n'
+objects = [b'<< /Type /Catalog /Pages 2 0 R >>', b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>', b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>', b'<< /Length '+str(len(content)).encode()+b' >>\nstream\n'+content+b'endstream']
+pdf = bytearray(b'%PDF-1.4\n'); offsets=[]
+for index, obj in enumerate(objects, 1):
+    offsets.append(len(pdf)); pdf += f'{index} 0 obj\n'.encode()+obj+b'\nendobj\n'
+xref=len(pdf); pdf += b'xref\n0 5\n0000000000 65535 f \n'
+for offset in offsets: pdf += f'{offset:010} 00000 n \n'.encode()
+pdf += f'trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode()
+(root/'media/generated.pdf').write_bytes(pdf)
+records=[]
+for extension, kind in [('wav','Music'),('mp4','Videos'),('png','Photos'),('pdf','Documents')]:
+    records.append(dict(Id=uuid.uuid4().hex, Path=str(root/f'media/generated.{extension}'), Name=f'Generated {kind}', Kind=kind, Position=0, Album=''))
+(root/'data/FishNet/media-v1.json').write_text(json.dumps(dict(Version=1, Records=records)))
+PY
+before=$(xdotool search --onlyvisible --name '^FishNet — Home$' 2>/dev/null || true)
+[[ -z $before ]] || exit 1
+dotnet src/FishNet.Linux/bin/Release/net10.0/FishNet.Linux.dll > reports/fishnet-ui/runtime.log 2>&1 &
+app_pid=$!
+windows=$(timeout 45s xdotool search --sync --onlyvisible --name '^FishNet — Home$')
+window=${windows%%$'\n'*}
+[[ $window =~ ^[0-9]+$ && $windows == "$window" ]] || exit 1
+pid=$(xdotool getwindowpid "$window" 2>/dev/null || true)
+[[ -z $pid || $pid == "$app_pid" ]] || exit 1
+xdotool windowfocus --sync "$window"
+for page in 'Home' 'Music' 'Videos' 'Photos' 'PDF documents' 'Services & apps' 'Podcasts' 'Internet radio' 'Playlists' 'Play queue' 'Converter' 'Playback tools' 'Now playing' 'Customize'; do
+  sleep 0.4
+  [[ $(xdotool getwindowname "$window") == "FishNet — $page" ]] || { echo "Wrong visible section: $page"; exit 1; }
+  slug=${page// /-}; slug=${slug//&/and}
+  import -window "$window" "reports/fishnet-ui/$slug.png"
+  colors=$(identify -format '%k' "reports/fishnet-ui/$slug.png")
+  [[ $colors =~ ^[0-9]+$ && $colors -gt 16 ]] || exit 1
+  xdotool mousemove --window "$window" 1175 400 click --repeat 25 --delay 15 5
+  import -window "$window" "reports/fishnet-ui/$slug-bottom.png"
+  xdotool key --window "$window" ctrl+Next
+done
+[[ $(xdotool getwindowname "$window") == 'FishNet — Home' ]] || exit 1
+xdotool windowsize "$window" 760 560
+sleep 0.5
+import -window "$window" reports/fishnet-ui/Home-small.png
+xdotool key --window "$window" ctrl+Prior
+sleep 0.5
+import -window "$window" reports/fishnet-ui/Customize-small.png
+kill -0 "$app_pid"
+kill "$app_pid"; wait "$app_pid" 2>/dev/null || true; app_pid=
+for _ in {1..30}; do
+  if ! xdotool getwindowname "$window" >/dev/null 2>&1; then break; fi
+  sleep 0.1
+done
+if xdotool getwindowname "$window" >/dev/null 2>&1; then echo 'Window survived process shutdown.'; exit 1; fi
+printf 'Actual native FishNet: 14 user-visible sections navigated via keyboard, title/state and rendered frames checked; compact window observed. Isolated generated media/profile only. No network, account, physical output or installed-system acceptance claimed.\n' > reports/fishnet-ui/result.txt

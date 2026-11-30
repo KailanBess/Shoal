@@ -1,9 +1,9 @@
 name: Native FishNet Linux
 on:
   push:
-    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', '.github/workflows/fishnet-linux.yml']
+    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
   pull_request:
-    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', '.github/workflows/fishnet-linux.yml']
+    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,22 @@ jobs:
       - name: Install native system media tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mpv ffmpeg imagemagick poppler-utils
+          sudo apt-get install -y --no-install-recommends mpv ffmpeg imagemagick poppler-utils qpdf xvfb xauth xdotool desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
       - name: Test real decoder and conversion with generated local media
         run: dotnet run --project tests/FishNet.Linux.Checks -c Release
+      - name: Build native player and validate package source
+        run: |
+          dotnet build src/FishNet.Linux -c Release --nologo
+          bash -n packages/fishnet/PKGBUILD
+          bash -n scripts/check-fishnet-ui.sh
+          desktop-file-validate desktop/fishnet.desktop
+      - name: Observe every native section with generated local media
+        run: xvfb-run -a -s '-screen 0 1280x960x24' bash scripts/check-fishnet-ui.sh
+      - name: Retain actual native media UI frames and log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fishnet-linux-ui-${{ github.run_id }}
+          path: reports/fishnet-ui/
+          if-no-files-found: warn
+          retention-days: 14

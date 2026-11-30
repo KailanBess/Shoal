@@ -1,0 +1,39 @@
+pkgname=fishnet-shoal
+pkgver=0.1.0pre1
+pkgrel=1
+pkgdesc='Native FishNet Linux media player and library'
+arch=('x86_64')
+url='https://github.com/KailanBess/Shoal'
+license=('LicenseRef-Shoal-owner-review-pending')
+depends=('fontconfig' 'libx11' 'libice' 'libsm' 'libxcb' 'zlib' 'icu' 'mpv' 'ffmpeg' 'imagemagick' 'poppler' 'qpdf' 'util-linux')
+makedepends=('dotnet-sdk>=10')
+provides=('fishnet')
+options=('!strip' '!debug')
+source=('taglib-sharp-2.3.0.tar.gz::https://codeload.github.com/mono/taglib-sharp/tar.gz/b5ae84f2e84087bf160bb0471420200dd2b5d809')
+sha256sums=('2e54eb7382991caeafd2ac414ca5ab6ca2a4d2b5fe9bba4d8abff3fc1b308195')
+build() {
+  cd "$startdir/source"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+  export DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  # Keep managed dependencies as replaceable assemblies, including LGPL TagLib.
+  dotnet publish src/FishNet.Linux -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -o "$srcdir/publish" --nologo
+  python "$startdir/collect-dependency-notices.py" "$srcdir/nuget" "$srcdir/dependency-notices" "$startdir/MIT-permission.txt"
+}
+check() {
+  cd "$startdir/source"
+  export DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet run --project tests/FishNet.Linux.Checks -c Release
+}
+package() {
+  install -d "$pkgdir/usr/lib/fishnet" "$pkgdir/usr/bin"
+  cp -a "$srcdir/publish/." "$pkgdir/usr/lib/fishnet/"
+  ln -s /usr/lib/fishnet/FishNet.Linux "$pkgdir/usr/bin/fishnet"
+  install -Dm644 "$startdir/source/src/FishNet.Linux/Assets/FishNet.ico" "$pkgdir/usr/share/pixmaps/fishnet.ico"
+  install -Dm644 "$startdir/source/desktop/fishnet.desktop" "$pkgdir/usr/share/applications/fishnet.desktop"
+  install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -Dm644 "$startdir/source/packages/fishnet/notices/LGPL-2.1.txt" "$pkgdir/usr/share/licenses/$pkgname/LGPL-2.1.txt"
+  install -Dm644 "$startdir/source/packages/fishnet/REBUILDING.md" "$pkgdir/usr/share/doc/$pkgname/REBUILDING.md"
+  install -Dm644 "$srcdir/taglib-sharp-2.3.0.tar.gz" "$pkgdir/usr/share/doc/$pkgname/third-party-source/taglib-sharp-2.3.0.tar.gz"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
+  cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
+}

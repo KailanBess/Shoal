@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FishNet
+Comment=Music, video, photos, PDFs and local media libraries
+Exec=fishnet
+Icon=fishnet
+Terminal=false
+Categories=AudioVideo;Player;

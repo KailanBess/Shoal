@@ -5,7 +5,7 @@ using System.Text;
 string root = Path.Combine(Path.GetTempPath(), "fishnet-linux-check-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root); int checks = 0;
 void Check(bool value, string name) { if (!value) throw new Exception("FAILED: " + name); checks++; }
 async Task Refuses(Func<Task> run, string name)
-{ bool refused = false; try { await run(); } catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or OperationCanceledException) { refused = true; } Check(refused, name); }
+{ bool refused = false; try { await run(); } catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or OperationCanceledException or System.Xml.XmlException) { refused = true; } Check(refused, name); }
 try
 {
     string audio = Path.Combine(root, "generated.wav");
@@ -28,6 +28,11 @@ try
     string exported = Path.Combine(root, "export.json"); await MediaFiles.ExportNew(exported, Encoding.UTF8.GetBytes("generated"), [], default);
     await Refuses(() => MediaFiles.ExportNew(exported, [], [], default), "new-file export refuses overwrite");
     await Refuses(() => MediaFiles.ExportNew(Path.Combine(root, "protected.json"), [], [root], default), "export protects profiles");
+    string feedId = Guid.NewGuid().ToString("N");
+    var feedBytes = Encoding.UTF8.GetBytes("<rss><channel><item><title>Generated episode</title><enclosure url=\"https://example.invalid/generated.mp3\"/><pubDate>Sun, 29 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>");
+    var parsedFeed = Podcasts.Parse(feedBytes, feedId); Check(parsedFeed.Length == 1 && PodcastEpisode.Valid(parsedFeed[0]) && parsedFeed[0].LocalPath == null, "offline RSS parsing with explicit enclosure records");
+    Check(Podcasts.Parse(Encoding.UTF8.GetBytes("<rss><channel><item><title>Bad URL</title><enclosure url=\"file:///etc/passwd\"/></item></channel></rss>"), feedId).Length == 0, "RSS rejects non-HTTPS enclosure");
+    await Refuses(() => Task.Run(() => Podcasts.Parse(Encoding.UTF8.GetBytes("<!DOCTYPE rss [<!ENTITY x SYSTEM 'file:///etc/passwd'>]><rss>&x;</rss>"), feedId)), "RSS DTD/external entities refused");
     if (OperatingSystem.IsLinux())
     {
         await using (var player = new MpvSession(true))
@@ -73,6 +78,15 @@ try
         info = await VisualMedia.Information(edited); Check(info.Width == 2 && info.Height == 2 && Paths.Hash(photo) == photoHash, "actual crop/rotate/brightness export preserves source");
         var metadata = await NativeProcess.Run("/usr/bin/identify", ["-verbose", edited], TimeSpan.FromSeconds(10), default);
         Check(!metadata.Output.Contains("Generated metadata fixture", StringComparison.Ordinal), "photo copy strips source metadata");
+        using (var tags = TagLib.File.Create(converted)) { tags.Tag.Comment = "Generated comment retained"; tags.Save(); }
+        string originalMp3 = Paths.Hash(converted); var tagReview = AudioMetadata.Review(converted);
+        string backup = await AudioMetadata.Save(converted, new("Generated title", "Fixture artist", "Fixture album", 2026, 1), photo, reviewedHash: tagReview.Sha256);
+        var updatedTags = AudioMetadata.Read(converted);
+        Check(updatedTags.Title == "Generated title" && updatedTags.Year == 2026 && Paths.Hash(backup) == originalMp3, "MP3 tag edit retains exact original backup");
+        using (var tags = TagLib.File.Create(converted)) Check(tags.Tag.Comment == "Generated comment retained" && tags.Tag.Pictures.Length == 1, "other MP3 tags retained and explicit cover replacement applied");
+        tagReview = AudioMetadata.Review(converted); await File.AppendAllTextAsync(converted, "generated external edit"); string externallyChanged = Paths.Hash(converted);
+        await Refuses(() => AudioMetadata.Save(converted, tagReview.Tags, null, reviewedHash: tagReview.Sha256), "tag edits refuse stale reviewed source");
+        Check(Paths.Hash(converted) == externallyChanged && !Directory.EnumerateFiles(root, ".fishnet-tags-*").Any(), "stale tag conflict preserves source and cleans temporary copy");
         await Refuses(() => VisualMedia.ExportPhoto(photo, photo, new(), []), "photo source overwrite refused");
         await Refuses(() => VisualMedia.ExportPhoto(photo, Path.Combine(root, "outside.png"), new(0, 10), []), "out-of-bounds crop refused");
         string pdf = Path.Combine(root, "generated.pdf");

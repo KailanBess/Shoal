@@ -1,0 +1,124 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
+using FishNet.Linux.Core;
+using FileOrganizer;
+using System.Globalization;
+
+namespace FishNet.Linux;
+
+public sealed partial class FishNetWindow
+{
+    private string albumFilter = "";
+    private bool screenshotFilter;
+    private void PhotoCatalogTools(MediaRecord[] rows, ListBox list)
+    {
+        var albums = new ComboBox { ItemsSource = new[] { "All albums" }.Concat(library.Records.Where(m => m.Kind == "Photos" && m.Album.Length > 0).Select(m => m.Album).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)).ToArray(), MinWidth = 180 };
+        albums.SelectedItem = albumFilter.Length == 0 ? "All albums" : albumFilter;
+        var screenshots = new CheckBox { Content = "Screenshot filenames/folders only", IsChecked = screenshotFilter }; var album = Input("Album label for selected photo (blank clears)", 100);
+        body.Children.Add(Actions(albums, screenshots, Action("Apply photo filters", () => Do(() => { albumFilter = albums.SelectedItem is string selected && selected != "All albums" ? selected : ""; screenshotFilter = screenshots.IsChecked == true; Render(); }))));
+        body.Children.Add(album);
+        body.Children.Add(Actions(Action("Save selected photo's album label", () => Do(() => { if (list.SelectedIndex < 0) throw new IOException("Select a photo."); string id = rows[list.SelectedIndex].Id; library.Save(library.Records.Select(m => m.Id == id ? m with { Album = album.Text?.Trim() ?? "" } : m)); Render(); })),
+            Action("Compare matching photo contents", async () =>
+            {
+                var report = await FileComparison.CompareAsync(rows.Select(m => m.Path), operation!.Token, limits: new ComparisonLimits(10000, 64L * 1024 * 1024, 2L * 1024 * 1024 * 1024));
+                var dialog = new Window { Title = "Photo content comparison", Width = 860, Height = 600, MinWidth = 480, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+                var panel = new DockPanel { Margin = new Thickness(20), LastChildFill = true }; var export = new Button { Content = "Save new comparison JSON…" }; var result = Text(""); bool exporting = false, closeAfterExport = false;
+                using var exportWork = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
+                export.Click += async (_, _) =>
+                {
+                    if (exporting) return; exporting = true; export.IsEnabled = false;
+                    try
+                    {
+                        var file = await dialog.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Save a new comparison report", SuggestedFileName = "photo-comparison.json", DefaultExtension = "json" });
+                        if (file == null) return; string path = file.TryGetLocalPath() ?? throw new IOException("Choose a local path.");
+                        await FileComparison.ExportNewAsync(path, report, [profile, AppContext.BaseDirectory], exportWork.Token); result.Text = "New report saved. It includes local paths; review before sharing.";
+                    }
+                    catch (Exception e) { result.Text = e.Message; }
+                    finally { exporting = false; export.IsEnabled = true; if (closeAfterExport) dialog.Close(); }
+                };
+                var footer = new StackPanel { Spacing = 8 }; footer.Children.Add(export); footer.Children.Add(result); DockPanel.SetDock(footer, Dock.Bottom); panel.Children.Add(footer);
+                panel.Children.Add(new ScrollViewer { Content = Text($"Matching groups: {report.Groups.Length}; skipped paths: {report.SkippedPaths}; complete: {report.Complete}\n{report.Coverage}\n\n" + string.Join("\n\n", report.Groups.Take(50).Select(g => string.Join("\n", g.Paths.Take(8)))) + "\nThe new-file export contains full details. No files are deleted or uploaded.") }); dialog.Content = panel;
+                dialog.Closing += (_, e) => { if (exporting) { e.Cancel = true; closeAfterExport = true; exportWork.Cancel(); } };
+                using var cancel = operation.Token.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => dialog.Close())); await dialog.ShowDialog(this);
+            })));
+    }
+    private async Task Viewer(string path, bool pdf)
+    {
+        notice.Text = "Loading a bounded local preview…"; var token = operation!.Token;
+        int pages = pdf ? await VisualMedia.PdfPages(path, token) : 1;
+        PhotoInformation? information = pdf ? null : await Task.Run(() => VisualMedia.Information(path, token), token);
+        var dialog = new Window { Title = Path.GetFileName(path), Width = 1000, Height = 800, MinWidth = 580, MinHeight = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        using var work = CancellationTokenSource.CreateLinkedTokenSource(token); bool busy = false, closeAfter = false; Bitmap? bitmap = null;
+        var image = new Image { Stretch = Stretch.Uniform }; var imageScroll = new ScrollViewer { Content = image, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+        var detail = Text(pdf ? $"{pages} PDF pages. Encrypted PDF opening is unavailable in this adapter." : $"Oriented dimensions: {information!.Width} × {information.Height}; frames: {information.Frames}; bytes: {information.Bytes}. Preview shows the first frame, scaled to at most 2048 pixels.");
+        var status = Text(""); var zoom = new Slider { Minimum = 0.25, Maximum = 3, Value = 1, MinWidth = 180, MaxWidth = 320 }; var pageNumber = new NumericUpDown { Minimum = 1, Maximum = pages, Value = 1, Increment = 1, MinWidth = 90 };
+        var controls = new StackPanel { Spacing = 8 }; var root = new DockPanel { Margin = new Thickness(16), LastChildFill = true };
+        async Task Local(Func<Task> run)
+        {
+            if (busy) return; busy = true; controls.IsEnabled = false;
+            try { await run(); }
+            catch (OperationCanceledException) { status.Text = "Canceled."; }
+            catch (Exception e) { status.Text = e.Message; }
+            finally { busy = false; controls.IsEnabled = true; if (closeAfter) dialog.Close(); }
+        }
+        Button Button(string label, Func<Task> run) { var b = new Button { Content = label }; b.Click += async (_, _) => await Local(run); return b; }
+        void SizeImage()
+        { if (bitmap != null) { double width = Math.Min(760, bitmap.Size.Width) * zoom.Value; image.Width = width; image.Height = width * bitmap.Size.Height / bitmap.Size.Width; } }
+        async Task RenderImage()
+        {
+            byte[] png = pdf ? await VisualMedia.PreviewPdf(path, (int)(pageNumber.Value ?? 1), work.Token) : await Task.Run(() => VisualMedia.PreviewPhoto(path, work.Token), work.Token);
+            work.Token.ThrowIfCancellationRequested(); using var bytes = new MemoryStream(png); var next = new Bitmap(bytes); var previous = bitmap; bitmap = next; image.Source = bitmap; previous?.Dispose(); SizeImage();
+            status.Text = pdf ? "Rendered page " + pageNumber.Value + " of " + pages : "Local preview rendered.";
+        }
+        zoom.ValueChanged += (_, _) => SizeImage(); controls.Children.Add(detail); controls.Children.Add(Actions(Text("Zoom relative to fit preview"), zoom));
+        if (pdf)
+            controls.Children.Add(Actions(pageNumber, Button("Render page", RenderImage), Button("Previous page", async () => { pageNumber.Value = Math.Max(1, (pageNumber.Value ?? 1) - 1); await RenderImage(); }), Button("Next page", async () => { pageNumber.Value = Math.Min(pages, (pageNumber.Value ?? 1) + 1); await RenderImage(); })));
+        else
+        {
+            var x = Input("Crop X", 10); x.Text = "0"; var y = Input("Crop Y", 10); y.Text = "0"; var width = Input("Crop width (0 = full)", 10); width.Text = "0"; var height = Input("Crop height (0 = full)", 10); height.Text = "0";
+            var turns = new ComboBox { ItemsSource = new[] { "0°", "90°", "180°", "270°" }, SelectedIndex = 0, MinWidth = 100 }; var brightness = new Slider { Minimum = -100, Maximum = 100, Value = 0, MinWidth = 160, MaxWidth = 300 };
+            var format = new ComboBox { ItemsSource = new[] { "PNG", "JPEG" }, SelectedIndex = 0, MinWidth = 100 };
+            controls.Children.Add(Text("Export edits a new copy and omits source EXIF/GPS metadata. Editing supports up to 16 megapixels."));
+            var fields = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*"), ColumnSpacing = 8 }; foreach (var (control, i) in new[] { x, y, width, height }.Select((c, i) => (c, i))) { Grid.SetColumn(control, i); fields.Children.Add(control); } controls.Children.Add(fields);
+            controls.Children.Add(Actions(turns, Text("Brightness"), brightness, format, Button("Export new edited copy…", async () =>
+            {
+                int Read(TextBox field) => int.TryParse(field.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : throw new IOException("Enter nonnegative integer crop values.");
+                string extension = format.SelectedIndex == 0 ? "png" : "jpg";
+                var file = await dialog.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Export a new photo copy", SuggestedFileName = "photo-copy." + extension, DefaultExtension = extension }); if (file == null) return;
+                string target = file.TryGetLocalPath() ?? throw new IOException("Choose a local destination.");
+                var edit = new PhotoEdit(turns.SelectedIndex, Read(x), Read(y), Read(width), Read(height), (int)brightness.Value);
+                await Task.Run(() => VisualMedia.ExportPhoto(path, target, edit, [profile, AppContext.BaseDirectory], work.Token), work.Token);
+                status.Text = "New photo copy exported; original retained and source metadata omitted.";
+            })));
+        }
+        controls.Children.Add(status); var controlScroll = new ScrollViewer { Content = controls, MaxHeight = 340 }; DockPanel.SetDock(controlScroll, Dock.Top); root.Children.Add(controlScroll); root.Children.Add(imageScroll); dialog.Content = root;
+        dialog.Closing += (_, e) => { if (busy) { e.Cancel = true; closeAfter = true; work.Cancel(); } };
+        dialog.Closed += (_, _) => { image.Source = null; bitmap?.Dispose(); bitmap = null; };
+        using var cancellation = token.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (dialog.IsVisible) dialog.Close(); else work.Cancel(); }));
+        try { await RenderImage(); await dialog.ShowDialog(this); notice.Text = "Local preview closed."; }
+        finally { image.Source = null; bitmap?.Dispose(); bitmap = null; }
+    }
+    private void TagsControls(Func<string> selected)
+    {
+        var titleField = Input("MP3 title", 2000); var artist = Input("Artist", 2000); var album = Input("Album", 2000); var year = Input("Year (0 clears)", 4); var track = Input("Track (0 clears)", 5); var cover = Input("Optional replacement PNG/JPEG cover"); cover.IsReadOnly = true;
+        TagReview? review = null; string? reviewedPath = null;
+        body.Children.Add(Text("MP3 metadata", 22)); foreach (var c in new Control[] { titleField, artist, album, year, track, cover }) body.Children.Add(c);
+        body.Children.Add(Actions(Action("Load selected MP3 tags", async () =>
+        {
+            string path = selected(); review = await Task.Run(() => AudioMetadata.Review(path), operation!.Token); reviewedPath = path;
+            titleField.Text = review.Tags.Title; artist.Text = review.Tags.Artist; album.Text = review.Tags.Album; year.Text = review.Tags.Year.ToString(CultureInfo.InvariantCulture); track.Text = review.Tags.Track.ToString(CultureInfo.InvariantCulture); cover.Text = "";
+        }), Action("Choose replacement cover…", async () => { var paths = await PickFiles("Choose PNG/JPEG cover up to 8 MiB"); if (paths.Length > 0) cover.Text = paths[0]; }),
+            Action("Save tags with original backup…", async () =>
+            {
+                if (review == null || reviewedPath == null || selected() != reviewedPath) throw new IOException("Load tags for the currently selected MP3 before editing.");
+                if (playingPath == reviewedPath) throw new IOException("Close this media before replacing its metadata.");
+                if (!uint.TryParse(year.Text, out uint yearValue) || !uint.TryParse(track.Text, out uint trackValue)) throw new IOException("Enter numeric year and track values; 0 clears them.");
+                if (!await Confirm("Replace MP3 tags and retain the original?", reviewedPath + "\nA unique untouched-original backup is retained beside the file. Selected cover replaces existing pictures. Other tag fields are handled by the existing TagLib adapter.")) return;
+                string backup = await AudioMetadata.Save(reviewedPath, new(titleField.Text ?? "", artist.Text ?? "", album.Text ?? "", yearValue, trackValue), string.IsNullOrEmpty(cover.Text) ? null : cover.Text, operation!.Token, review.Sha256);
+                notice.Text = "Tags saved. Untouched-original backup: " + backup; review = null;
+            })));
+    }
+}

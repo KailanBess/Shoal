@@ -89,8 +89,12 @@ public sealed class MpvSession : IAsyncDisposable
             {
                 byte[] line = await Line(stream, timeout.Token);
                 using var response = JsonDocument.Parse(line);
-                if (response.RootElement.TryGetProperty("event", out var kind) && kind.GetString() == "end-file" && response.RootElement.TryGetProperty("error", out var error))
-                    playbackError = error.GetString();
+                if (response.RootElement.TryGetProperty("event", out var kind))
+                {
+                    if (kind.GetString() == "start-file") playbackError = null;
+                    if (kind.GetString() == "end-file" && response.RootElement.TryGetProperty("reason", out var reason) && reason.GetString() == "error")
+                        playbackError = response.RootElement.TryGetProperty("file_error", out var detail) ? detail.GetString() : response.RootElement.TryGetProperty("error", out detail) ? detail.GetString() : "Decoder failed; error detail unavailable.";
+                }
                 if (!response.RootElement.TryGetProperty("request_id", out var observed) || !observed.TryGetInt64(out long got) || got != id) continue;
                 if (!response.RootElement.TryGetProperty("error", out var result) || result.GetString() != "success")
                     throw new CommandError("Native player command failed: " + (result.ValueKind == JsonValueKind.String ? result.GetString() : "unknown response"));
@@ -123,6 +127,7 @@ public sealed class MpvSession : IAsyncDisposable
         path = Shoal.Utilities.Core.Paths.Regular(path);
         if (MediaFiles.Kind(path) is not ("Music" or "Videos") || !double.IsFinite(position) || position is < 0 or > 864000) throw new InvalidDataException("Choose supported local audio/video media and a valid resume position.");
         await Start(token); playbackError = null;
+        await Command(["set_property", "force-window", "immediate"], token);
         await Command(["loadfile", path, "replace"], token);
         await Command(["set_property", "pause", false], token);
         // Media loading is asynchronous. A saved resume offset is applied only after duration is observed.
@@ -138,9 +143,9 @@ public sealed class MpvSession : IAsyncDisposable
         }
     }
     public async Task PlayRadio(string address, CancellationToken token = default)
-    { string url = MediaFiles.Https(address).AbsoluteUri; await Start(token); playbackError = null; await Command(["loadfile", url, "replace"], token); await Command(["set_property", "pause", false], token); }
+    { string url = MediaFiles.Https(address).AbsoluteUri; await Start(token); playbackError = null; await Command(["set_property", "force-window", "immediate"], token); await Command(["loadfile", url, "replace"], token); await Command(["set_property", "pause", false], token); }
     public async Task Pause(bool value, CancellationToken token = default) => _ = await Command(["set_property", "pause", value], token);
-    public async Task Stop(CancellationToken token = default) { if (Started) _ = await Command(["stop"], token); }
+    public async Task Stop(CancellationToken token = default) { if (Started) { _ = await Command(["stop"], token); _ = await Command(["set_property", "force-window", "no"], token); } }
     public async Task Volume(double value, CancellationToken token = default)
     { if (!double.IsFinite(value) || value is < 0 or > 100) throw new ArgumentOutOfRangeException(nameof(value)); _ = await Command(["set_property", "volume", value], token); }
     public async Task Speed(double value, CancellationToken token = default)

@@ -4,14 +4,15 @@ using System.Text.Json.Serialization;
 using Shoal.Utilities.Core;
 
 namespace FishNet.Linux.Core;
+public interface IIdentifiedRecord { string Id { get; } }
 
-public sealed record MediaRecord(string Id, string Path, string Name, string Kind, DateTimeOffset? LastPlayed = null, double Position = 0, string Album = "")
+public sealed record MediaRecord(string Id, string Path, string Name, string Kind, DateTimeOffset? LastPlayed = null, double Position = 0, string Album = "") : IIdentifiedRecord
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(MediaRecord m) => Guid.TryParseExact(m.Id, "N", out _) && m.Path != null && System.IO.Path.IsPathFullyQualified(m.Path) && m.Path.Length <= 4096 && !string.IsNullOrWhiteSpace(m.Name) && m.Name.Length <= 512 &&
         m.Kind is "Music" or "Videos" or "Photos" or "Documents" && double.IsFinite(m.Position) && m.Position is >= 0 and <= 864000 && m.Album != null && m.Album.Length <= 100;
 }
-public sealed record PlaylistRecord(string Id, string Name, string[] Tracks, string NameContains = "", string Folder = "", string History = "Any", bool Smart = false)
+public sealed record PlaylistRecord(string Id, string Name, string[] Tracks, string NameContains = "", string Folder = "", string History = "Any", bool Smart = false) : IIdentifiedRecord
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(PlaylistRecord p) => Guid.TryParseExact(p.Id, "N", out _) && !string.IsNullOrWhiteSpace(p.Name) && p.Name.Length <= 100 && p.Tracks != null && p.Tracks.Length <= 10000 &&
@@ -20,7 +21,7 @@ public sealed record PlaylistRecord(string Id, string Name, string[] Tracks, str
         (Folder.Length == 0 || m.Path.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(Folder)) + Path.DirectorySeparatorChar, StringComparison.Ordinal)) &&
         (History == "Any" || m.LastPlayed.HasValue == (History == "Played"))).Select(m => m.Path).ToArray();
 }
-public sealed record RadioRecord(string Id, string Name, string Url)
+public sealed record RadioRecord(string Id, string Name, string Url) : IIdentifiedRecord
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(RadioRecord r)
