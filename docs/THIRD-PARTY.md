@@ -8,9 +8,9 @@ The development image retains package-owned `/usr/share/licenses`, the local pac
 
 - Shoal build source: the exact commit in the per-run `shoal-source.txt` and release build record.
 - CachyOS profile/build source: [`b0ebcae291b104765a60e330a5d25a26a69a2234`](https://github.com/CachyOS/CachyOS-Live-ISO/tree/b0ebcae291b104765a60e330a5d25a26a69a2234). Its root license and individual shell headers are retained; Shoal staging operates on this separate checkout.
-- FishBowl source: [`b8d406ae1c4a598696d5ab7c0b6a071d8e179a98`](https://github.com/KailanBess/FishBowl/tree/b8d406ae1c4a598696d5ab7c0b6a071d8e179a98), including project/dependency references. This is the built version, independently of subsequent Windows releases.
+- First measured ISO's FishBowl source: [`b8d406ae1c4a598696d5ab7c0b6a071d8e179a98`](https://github.com/KailanBess/FishBowl/tree/b8d406ae1c4a598696d5ab7c0b6a071d8e179a98). The next preview pins verified released version 1.34.0 at [`bbb634c9f781db5999b8a2d1e31ad5c22dde45f4`](https://github.com/KailanBess/FishBowl/tree/bbb634c9f781db5999b8a2d1e31ad5c22dde45f4); actual per-run metadata identifies which source was built.
 - Aquarium icon reference: exact source and hash in `config/preview.json`; native Linux code is in this Shoal repository.
-- .NET/Avalonia/runtime package versions and package-content hashes are retained in `nuget-package-hashes.txt`; runtime/app payload notices remain package owned.
+- .NET/Avalonia/runtime package versions and package-content hashes are retained in `nuget-package-hashes.txt`. The first ISO exposed a concrete gap: app directories did not contain dependency notice text. Subsequent packages explicitly retain license/notice entries and original `.nuspec` attribution/repository metadata from each restored NuGet archive after verifying its SHA-512 content hash. These records live under each app's package-owned `/usr/share/licenses/.../dependencies` directory and are also retained as build reports. Shared MIT permission text accompanies packages declaring MIT; no license is selected for owner-written code.
 
 ## System package source metadata
 

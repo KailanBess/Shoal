@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0-preview.1",
+  "version": "0.1.0-preview.2",
   "architecture": "x86_64",
   "edition": "desktop-live",
   "compression": { "algorithm": "zstd", "level": 6, "blockSize": "1M" },
@@ -13,8 +13,8 @@
   },
   "fishbowl": {
     "repository": "https://github.com/KailanBess/FishBowl.git",
-    "commit": "b8d406ae1c4a598696d5ab7c0b6a071d8e179a98",
-    "version": "1.33.0",
+    "commit": "bbb634c9f781db5999b8a2d1e31ad5c22dde45f4",
+    "version": "1.34.0",
     "redistributionReview": "pending-owner-license-and-dependency-review"
   },
   "qualification": {

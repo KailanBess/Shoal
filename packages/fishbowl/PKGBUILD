@@ -1,7 +1,7 @@
 # Shoal integration of the owner's pinned FishBowl Linux source.
 # Public binary redistribution is gated on owner/dependency license review.
 pkgname=fishbowl-shoal
-pkgver=1.33.0
+pkgver=1.34.0
 pkgrel=1
 pkgdesc='FishBowl game library for the Shoal development live environment'
 arch=('x86_64')
@@ -24,6 +24,7 @@ build() {
   dotnet publish FishBowl.Avalonia/FishBowl.Avalonia.csproj -c Release -r linux-x64 --self-contained true \
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
     -o "$srcdir/publish" --nologo
+  python "$startdir/collect-dependency-notices.py" "$srcdir/nuget" "$srcdir/dependency-notices" "$startdir/MIT-permission.txt"
 }
 
 check() {
@@ -42,4 +43,6 @@ package() {
   sed 's|@EXEC@|/usr/bin/fishbowl|g' linux/fishbowl.desktop > "$srcdir/fishbowl.desktop"
   install -Dm644 "$srcdir/fishbowl.desktop" "$pkgdir/usr/share/applications/fishbowl.desktop"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
+  cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
 }

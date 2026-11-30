@@ -1,7 +1,7 @@
 # Native Shoal Linux subset; the Windows application is not modified or required.
 pkgname=aquarium-shoal
 pkgver=0.1.0pre1
-pkgrel=1
+pkgrel=2
 pkgdesc='Aquarium Linux preview: suite package observations and update delegation'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
@@ -20,6 +20,7 @@ build() {
   dotnet publish src/Aquarium.Linux/Aquarium.Linux.csproj -c Release -r linux-x64 --self-contained true \
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
     -o "$srcdir/publish" --nologo
+  python "$startdir/collect-dependency-notices.py" "$srcdir/nuget" "$srcdir/dependency-notices" "$startdir/MIT-permission.txt"
 }
 
 check() {
@@ -35,4 +36,6 @@ package() {
   install -Dm644 "$startdir/source/src/Aquarium.Linux/Assets/Aquarium.ico" "$pkgdir/usr/share/pixmaps/aquarium.ico"
   install -Dm644 "$startdir/aquarium.desktop" "$pkgdir/usr/share/applications/aquarium.desktop"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
+  cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
 }

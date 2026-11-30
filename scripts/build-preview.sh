@@ -65,6 +65,7 @@ unsquashfs -s build/compression-probe/probe.sqfs >> build/reports/squashfs-capab
 useradd --create-home --user-group shoal-build
 mkdir -p build/fishbowl build/packages
 cp packages/fishbowl/PKGBUILD build/fishbowl/
+cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishbowl/
 cp -a .cache/fishbowl build/fishbowl/source
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/fishbowl/SOURCE-NOTICE.txt",`FishBowl source: ${c.fishbowl.repository}\nCommit: ${c.fishbowl.commit}\nDevelopment build for the source owner. Redistribution/license review remains open.\nThird-party runtime and Avalonia notices remain in the published payload.\n`);'
 chown -R shoal-build:shoal-build build/fishbowl
@@ -77,6 +78,7 @@ cp "${packages[0]}" build/packages/
 # mutable working tree or the independent Windows app repository.
 mkdir -p build/aquarium/source
 cp packages/aquarium/PKGBUILD desktop/aquarium.desktop build/aquarium/
+cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/aquarium/
 git archive HEAD src tests/Aquarium.Linux.Checks | tar -x -C build/aquarium/source
 node -e 'const fs=require("fs");const cp=require("child_process");const sha=cp.execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();fs.writeFileSync("build/aquarium/SOURCE-NOTICE.txt",`Shoal source: https://github.com/KailanBess/Shoal\nCommit: ${sha}\nAquarium Linux is an initial native subset, not Windows feature parity.\nOriginal icon reference is recorded in config/preview.json.\nOwner and dependency redistribution review remains open.\n`);'
 chown -R shoal-build:shoal-build build/aquarium
@@ -89,6 +91,10 @@ sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
 cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
 find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; > build/reports/nuget-package-hashes.txt
 find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
+tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-dependency-notices.tar.gz .
+tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
+cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
+cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH

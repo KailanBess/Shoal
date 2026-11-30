@@ -43,6 +43,7 @@ jobs:
         run: |
           dotnet run --project tests/Aquarium.Linux.Checks -c Release
           dotnet build src/Aquarium.Linux/Aquarium.Linux.csproj -c Release --nologo
+          python scripts/collect-dependency-notices.py "$HOME/.nuget/packages" reports/aquarium-dependency-notices packages/common/MIT-permission.txt
       - name: Read locked upstream commit
         id: lock
         run: |
