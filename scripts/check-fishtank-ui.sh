@@ -32,6 +32,7 @@ import -window "$window" reports/fishtank-ui/recovery-verified.png
 for number in 1 2 3 4 5 6; do
   xdotool key --window "$window" "alt+$number"
   sleep 1
+  if [[ $number == 1 ]]; then xdotool key --window "$window" ctrl+r; sleep 3; fi
   kill -0 "$app_pid"
   import -window "$window" "reports/fishtank-ui/page-$number.png"
   colors=$(identify -format '%k' "reports/fishtank-ui/page-$number.png")

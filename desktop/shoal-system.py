@@ -110,6 +110,23 @@ def remove_captured_lock(snapshot):
     captured.unlink()
 
 
+@contextmanager
+def mounted_top(source, parent="/run"):
+    # Never use a recursively cleaned TemporaryDirectory for a mount point:
+    # failed unmount must preserve the mount and its data for manual review.
+    top = Path(tempfile.mkdtemp(prefix="shoal-checkpoint-", dir=parent))
+    mounted = False
+    try:
+        command(["/usr/bin/mount", "--source", source, "--target", str(top), "--options", "subvolid=5"])
+        mounted = True
+        yield top
+    finally:
+        if mounted or top.is_mount():
+            command(["/usr/bin/umount", str(top)])
+        # Nonrecursive removal can never traverse an unexpected mounted tree.
+        top.rmdir()
+
+
 def checkpoint(observation):
     source = installed_root(observation["root"], observation["liveSession"])
     for key in ("packageDatabase", "systemPrograms", "systemConfiguration"):
@@ -121,44 +138,39 @@ def checkpoint(observation):
     if observation["home"].get("target") != "/home":
         raise ValueError("This checkpoint edition requires a separately mounted /home")
     identifier = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
-    with tempfile.TemporaryDirectory(prefix="shoal-checkpoint-", dir="/run") as directory:
-        top = Path(directory)
-        command(["/usr/bin/mount", "--source", source, "--target", str(top), "--options", "subvolid=5"])
-        try:
-            observed = mount_info(str(top))
-            if observed.get("fstype") != "btrfs" or observed.get("fsroot") != "/":
-                raise ValueError("Cannot verify Btrfs top-level recovery mount")
-            storage = top / "@shoal-recovery"
-            protected_directory(storage)
-            destination = storage / identifier
-            destination.mkdir(mode=0o700)
-            record = {"schemaVersion": 1, "id": identifier, "state": "incomplete",
-                      "createdUtc": datetime.now(timezone.utc).isoformat(), "mounts": observation,
-                      "rootSnapshot": "root", "bootArchive": "boot.tar", "userDataIncluded": False,
-                      "restore": "manual-offline-review-required"}
-            record_path = destination / "checkpoint.json"
-            write_record(record_path, record)
-            with package_database_lock():
-                snapshot = destination / "root"
-                command(["/usr/bin/btrfs", "subvolume", "snapshot", "/", str(snapshot)], 180)
-                # The live lock protects consistency, but a stale captured copy
-                # must not block all future updates after recovery. Remove only
-                # our exact checkpoint PID lock, then seal the snapshot read-only.
-                remove_captured_lock(snapshot)
-                command(["/usr/bin/btrfs", "property", "set", "-t", "s", str(snapshot), "ro", "true"])
-                command(["/usr/bin/tar", "--create", "--file", str(destination / "boot.tar"),
-                         "--one-file-system", "--directory", "/boot", "."], 180)
-                packages = command(["/usr/bin/pacman", "--config", "/etc/aquarium/pacman-query.conf", "--color", "never", "--query"])
-                (destination / "packages.txt").write_text(packages, encoding="utf-8")
-            with (destination / "boot.tar").open("rb") as archive:
-                digest = hashlib.file_digest(archive, "sha256").hexdigest()
-            record.update(state="complete", bootSha256=digest, upgrade="not-started")
-            write_record(record_path, record)
-            command(["/usr/bin/sync", "-f", str(destination)])
-            return {"id": identifier, "device": source, "pathFromBtrfsTop": "@shoal-recovery/" + identifier,
-                    "state": "complete", "bootSha256": digest}
-        finally:
-            command(["/usr/bin/umount", str(top)])
+    with mounted_top(source) as top:
+        observed = mount_info(str(top))
+        if observed.get("fstype") != "btrfs" or observed.get("fsroot") != "/":
+            raise ValueError("Cannot verify Btrfs top-level recovery mount")
+        storage = top / "@shoal-recovery"
+        protected_directory(storage)
+        destination = storage / identifier
+        destination.mkdir(mode=0o700)
+        record = {"schemaVersion": 1, "id": identifier, "state": "incomplete",
+                  "createdUtc": datetime.now(timezone.utc).isoformat(), "mounts": observation,
+                  "rootSnapshot": "root", "bootArchive": "boot.tar", "userDataIncluded": False,
+                  "restore": "manual-offline-review-required"}
+        record_path = destination / "checkpoint.json"
+        write_record(record_path, record)
+        with package_database_lock():
+            snapshot = destination / "root"
+            command(["/usr/bin/btrfs", "subvolume", "snapshot", "/", str(snapshot)], 180)
+            # The live lock protects consistency, but a stale captured copy
+            # must not block all future updates after recovery. Remove only
+            # our exact checkpoint PID lock, then seal the snapshot read-only.
+            remove_captured_lock(snapshot)
+            command(["/usr/bin/btrfs", "property", "set", "-t", "s", str(snapshot), "ro", "true"])
+            command(["/usr/bin/tar", "--create", "--file", str(destination / "boot.tar"),
+                     "--one-file-system", "--directory", "/boot", "."], 180)
+            packages = command(["/usr/bin/pacman", "--config", "/etc/aquarium/pacman-query.conf", "--color", "never", "--query"])
+            (destination / "packages.txt").write_text(packages, encoding="utf-8")
+        with (destination / "boot.tar").open("rb") as archive:
+            digest = hashlib.file_digest(archive, "sha256").hexdigest()
+        record.update(state="complete", bootSha256=digest, upgrade="not-started")
+        write_record(record_path, record)
+        command(["/usr/bin/sync", "-f", str(destination)])
+        return {"id": identifier, "device": source, "pathFromBtrfsTop": "@shoal-recovery/" + identifier,
+                "state": "complete", "bootSha256": digest}
 
 
 def main():

@@ -64,6 +64,12 @@ try
     Check(FileScanner.Parse(new(1, "fixture FOUND", "")).State == "Detection reported", "Engine detection exit recognized");
     if (OperatingSystem.IsLinux())
     {
+        var local = LocalFiles.Read(source);
+        Check(local.Owner == LocalFiles.geteuid(), "Descriptor owner is the actual unprivileged writer");
+        CryptographicOperations.ZeroMemory(local.Bytes);
+        var snapshot = await LinuxHealth.Collect(CancellationToken.None);
+        Check(snapshot.Checks.Any(c => c.Name == "Memory" && c.State == "Observed"), "Actual Linux memory collector");
+        Check(snapshot.Checks.Any(c => c.Name == "Application permissions" && c.State == "Unprivileged"), "Actual Linux privilege collector");
         Check((File.GetUnixFileMode(backup) & (UnixFileMode.GroupRead | UnixFileMode.OtherRead | UnixFileMode.GroupWrite | UnixFileMode.OtherWrite)) == 0, "Encrypted output is private");
         string link = Path.Combine(directory, "linked.json"); File.CreateSymbolicLink(link, source);
         Refused(() => LocalFiles.Read(link), "Linked source");
@@ -85,5 +91,6 @@ finally
 {
     string resolved = Path.GetFullPath(directory), parent = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar);
     if (Path.GetDirectoryName(resolved)?.TrimEnd(Path.DirectorySeparatorChar) != parent || !Path.GetFileName(resolved).StartsWith("fishtank-checks-", StringComparison.Ordinal)) throw new IOException("Refusing unexpected fixture cleanup.");
+    if (new DirectoryInfo(resolved).LinkTarget != null) throw new IOException("Refusing linked fixture cleanup.");
     Directory.Delete(resolved, recursive: true);
 }

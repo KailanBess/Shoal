@@ -91,7 +91,7 @@ public sealed class TankWindow : Window
         if (page == "Overview")
         {
             Note("Read-only Linux observations. Missing, denied or stale evidence stays unknown; no system security setting changes on opening FishTank.");
-            Action("Refresh local checks", async () => { health = await LinuxHealth.Collect(lifetime.Token); Render("Overview"); status.Text = "Local observations refreshed."; });
+            Action("Refresh local checks (Ctrl+R)", async () => { health = await LinuxHealth.Collect(lifetime.Token); Render("Overview"); status.Text = "Local observations refreshed."; }).HotKey = new KeyGesture(Key.R, KeyModifiers.Control);
             if (health != null)
             {
                 Note("Observed " + health.ObservedUtc.ToLocalTime().ToString("g"));
@@ -113,7 +113,7 @@ public sealed class TankWindow : Window
         {
             Note("Explicit local ClamAV signature check of a regular file up to 32 MiB. The engine and readable signature database must be installed. No file is removed, quarantined or uploaded.");
             Action("Choose a file…", async () => { selectedScan = await Open("Select a file for a signature check"); status.Text = selectedScan == null ? "No file selected." : "Selected " + Path.GetFileName(selectedScan); });
-            Action("Scan selected bytes", async () => { if (selectedScan == null) throw new IOException("Choose a file first."); using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); scanner = operation; try { var result = await FileScanner.Scan(selectedScan, operation.Token); Note(result.State + "\n" + result.Detail); status.Text = result.State; } finally { scanner = null; } });
+            Action("Scan selected bytes", async () => { if (selectedScan == null) throw new IOException("Choose a file first."); using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token); scanner = operation; status.Text = "Scanning selected bytes… Cancel stops this FishTank scan."; try { var result = await FileScanner.Scan(selectedScan, operation.Token); Note(result.State + "\n" + result.Detail); status.Text = result.State; } finally { scanner = null; } });
             var cancel = new Button { Content = "Cancel this FishTank scan" }; cancel.Click += (_, _) => scanner?.Cancel(); body.Children.Add(cancel);
         }
         else if (page == "Recovery")

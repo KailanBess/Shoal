@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("shoal_system", Path(__file__).resolve().parents[1] / "desktop/shoal-system.py")
 system = importlib.util.module_from_spec(spec)
@@ -10,6 +11,22 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_failed_unmount_keeps_mount_tree_and_never_recursively_cleans(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            observed = []
+            def command(arguments):
+                if arguments[0].endswith("umount"):
+                    raise subprocess.CalledProcessError(32, arguments)
+                return ""
+            with patch.object(system, "command", side_effect=command):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    with system.mounted_top("/dev/generated-fixture", directory) as top:
+                        observed.append(top)
+                        (top / "keep-generated-data").write_text("preserve after unmount failure")
+            self.assertTrue(observed[0].exists())
+            self.assertEqual((observed[0] / "keep-generated-data").read_text(), "preserve after unmount failure")
+
     def test_separate_package_database_cannot_be_omitted_from_root_checkpoint(self):
         mount = {"fstype": "btrfs", "target": "/", "source": "/dev/vda2[/@]", "fsroot": "/@"}
         observation = {"root": mount, "liveSession": False, "packageDatabase": {**mount, "target": "/var"},
