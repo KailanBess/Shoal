@@ -53,6 +53,13 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     .replace('iso_application="CachyOS Live/Rescue DVD"', 'iso_application="Shoal development live environment"');
   profile += '\nfile_permissions["/usr/bin/shoal-welcome"]="0:0:755"\n';
   put('profiledef.sh', profile);
+  if (existsSync(resolve(target, 'grub/grub.cfg'))) {
+    const grub = readFileSync(resolve(target, 'grub/grub.cfg'), 'utf8')
+      .replace('CACHYOS_VERSION="GIT"', `CACHYOS_VERSION="${config.version}"`)
+      .replace('Welcome to CachyOS', 'Welcome to Shoal OS')
+      .replace('menuentry "CachyOS"', 'menuentry "Shoal OS (CachyOS kernel)"');
+    put('grub/grub.cfg', grub);
+  }
   const packages = readFileSync(resolve(target, 'packages_desktop.x86_64'), 'utf8').trim().split(/\r?\n/);
   put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'pacman-contrib', 'fishbowl-shoal'])].join('\n') + '\n');
   // Signed upstream repositories remain required. Only the package made inside this

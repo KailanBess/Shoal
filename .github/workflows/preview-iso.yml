@@ -99,3 +99,44 @@ jobs:
             echo 'Manual source build; no public release, installation or host-disk changes.'
             echo 'A successful ISO job does not establish boot, installer, hardware, Secure Boot or full-suite readiness.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  observe-uefi:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BUILD_KIND: ${{ github.event_name == 'workflow_dispatch' && inputs.kind || github.event.label.name == 'shoal-build-baseline' && 'baseline' || 'shoal' }}
+    steps:
+      - name: Check out the same reviewed source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Download this run's ISO
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: shoal-${{ env.BUILD_KIND }}-development-live-${{ github.run_id }}
+          path: out/
+      - name: Verify the ISO before observing it
+        run: cd out && sha256sum -c SHA256SUMS
+      - name: Install the disposable VM observer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil
+      - name: Capture diskless networkless UEFI boot observations
+        run: |
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          /usr/bin/python3 scripts/observe-vm.py "${images[0]}" reports/vm --seconds 360
+      - name: Retain VM frames and logs for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-${{ env.BUILD_KIND }}-uefi-observation-${{ github.run_id }}
+          path: reports/vm/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: State observation limits
+        if: always()
+        run: |
+          echo 'VM frames/logs require review. A running QEMU process is not a boot, GUI, controller, installation or physical-device pass.' >> "$GITHUB_STEP_SUMMARY"

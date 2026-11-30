@@ -11,6 +11,7 @@ Status: executable build implementation, not a qualified bootable release. The f
 - Shoal Welcome: real launch routes to FishBowl, KDE settings, files and system information. Its reviewed full-system-upgrade action opens `sudo pacman -Syu` in a terminal; the package manager asks for the final package confirmation. Closing Welcome returns to the desktop. No game, fullscreen loop or privileged operation autostarts.
 - Removal of the upstream SSH enablement/password-login override and broad passwordless polkit rule. The live ISO still deliberately inherits **local autologin and local passwordless sudo for rescue**; it is not a hardened installed OS. This is stated in its welcome/motd documentation.
 - Capacity/mount/loop preflight, build logs, exact package inventory, repository database copies, NuGet hashes, source records and ISO SHA-256 checksums. Failed attempts retain reports where available.
+- After a successful ISO build, a separate diskless/networkless QEMU UEFI observer verifies the artifact checksum, captures screenshots at 60/180/360 seconds and retains serial/QEMU logs. This uses a throwaway firmware-variable file, no installed disk, and no host devices. Frames require review; a running VM process is not automatically a boot or desktop pass.
 
 No games, console firmware, keys, emulators or scraped artwork are bundled by this integration. Upstream system packages and their license obligations still require inventory/review.
 
@@ -21,6 +22,7 @@ node scripts/validate-foundation.mjs
 node --test tests/*.test.mjs
 bash -n scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD
 python -m py_compile desktop/shoal-welcome.py
+python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 The source workflow also stages the real pinned profile and checks package configuration. Fixtures establish staging and refusal behavior, not a bootable image or GUI accessibility.

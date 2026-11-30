@@ -27,6 +27,7 @@ jobs:
           node --test tests/*.test.mjs
           node --check scripts/stage-preview.mjs
           python -m py_compile desktop/shoal-welcome.py
+          python -m unittest discover -s tests -p 'test_*.py'
           for file in scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD; do bash -n "$file"; done
       - name: Read locked upstream commit
         id: lock

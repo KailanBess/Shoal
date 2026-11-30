@@ -2,12 +2,13 @@
 # Executed in the pinned disposable Arch container, never on the host.
 set -Eeuo pipefail
 [[ ${SHOAL_EPHEMERAL_BUILDER:-} == yes && -f /.dockerenv && $EUID == 0 && $(pwd -P) == /work ]] || exit 1
+export USER=root HOME=/root
 mkdir -p reports
 exec > >(tee reports/bootstrap.log) 2>&1
 fingerprint=882DCFE48E2051D48E2562ABF3B607488DB35A47
 pacman-key --init
 pacman-key --populate archlinux
-pacman-key --keyserver hkps://keyserver.ubuntu.com --recv-keys "$fingerprint"
+timeout 120 pacman-key --keyserver hkps://keyserver.ubuntu.com --recv-keys "$fingerprint"
 observed=$(gpg --homedir /etc/pacman.d/gnupg --batch --with-colons --fingerprint "$fingerprint" | awk -F: '$1 == "fpr" {print $10; exit}')
 [[ "$observed" == "$fingerprint" ]] || { echo 'CachyOS key fingerprint mismatch.' >&2; exit 1; }
 pacman-key --lsign-key "$fingerprint"
