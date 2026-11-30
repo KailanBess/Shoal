@@ -12,6 +12,13 @@ download_spec.loader.exec_module(download)
 
 
 class InstalledObserverChecks(unittest.TestCase):
+    def test_guest_fat_label_respects_filesystem_limit(self):
+        import re
+        source = (Path(__file__).resolve().parents[1] / "scripts/install-lab.sh").read_text()
+        labels = re.findall(r"mkfs\.fat[^\n]+ -n ([A-Z0-9_]+) ", source)
+        self.assertEqual(len(labels), 1)
+        self.assertLessEqual(len(labels[0].encode("ascii")), 11)
+
     def test_public_fixture_refuses_unreviewed_release_path_and_hash(self):
         import copy
         import json

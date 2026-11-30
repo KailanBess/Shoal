@@ -20,7 +20,7 @@ source_kernel=/run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux-cachyos
 echo SHOAL_LAB_INSTALL_BEGIN
 printf 'label: gpt\nsize=1GiB,type=U\ntype=L\n' | sfdisk /dev/vda
 udevadm settle
-mkfs.fat -F32 -n SHOAL_LAB_EFI /dev/vda1
+mkfs.fat -F32 -n SHOALLABEFI /dev/vda1
 mkfs.btrfs -L SHOAL_LAB_ROOT /dev/vda2
 mkdir /mnt/shoal-target
 mount /dev/vda2 /mnt/shoal-target
