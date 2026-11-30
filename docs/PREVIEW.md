@@ -56,6 +56,8 @@ The pipeline requires a fresh checkout and refuses any existing `build` tree. It
 
 The unchanged upstream baseline retains its reviewed XZ preset. Shoal's development ISO uses **zstd level 6, 1 MiB blocks**, explicitly recorded in `config/preview.json` and the staged profile. The initial hosted baseline reached only 46% of root-filesystem compression after roughly 23 minutes, so the faster development preset reduces turnaround for artifact/VM checks at the cost of a larger ISO. The builder refuses a missing zstd capability. This is a preview performance choice; successful kernel decompression and boot still require the VM observation, and no byte-for-byte comparison to the XZ baseline is implied.
 
+Profile preparation and a tiny real zstd encode/read probe run before compiling either app package. Source CI exercises the actual locked staged profile, checks the generated display-manager link and refuses to overwrite an existing target. `plasma-login-manager` supplies `usr/lib/systemd/system/plasmalogin.service` in the [official package file list](https://archlinux.org/packages/extra/x86_64/plasma-login-manager/files/); this also matches the pinned upstream desktop preparation. The build records its installed mkarchiso source and checks its `iso/arch/pkglist.x86_64.txt` contract before expensive work, then requires the actual report after building. This catches layout assumptions without presenting source checks as desktop-boot acceptance.
+
 ## Trust references
 
 - CachyOS signing fingerprint: [official download validation](https://wiki.cachyos.org/cachyos_basic/download/), `882DCFE48E2051D48E2562ABF3B607488DB35A47`.

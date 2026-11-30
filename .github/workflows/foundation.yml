@@ -28,7 +28,7 @@ jobs:
           node --check scripts/stage-preview.mjs
           python -m py_compile desktop/shoal-welcome.py
           python -m unittest discover -s tests -p 'test_*.py'
-          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/check-aquarium-ui.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD; do bash -n "$file"; done
+          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD; do bash -n "$file"; done
       - name: Set up the .NET 10 Linux source toolchain
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
@@ -58,6 +58,9 @@ jobs:
             bash -n ".cache/cachyos-live-iso/$file"
           done
           node scripts/stage-preview.mjs .cache/cachyos-live-iso "$GITHUB_WORKSPACE/build/source-check-profile"
+          bash scripts/prepare-profile.sh build/source-check-profile
+          test "$(readlink build/source-check-profile/airootfs/etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/plasmalogin.service
+          if bash scripts/prepare-profile.sh build/source-check-profile; then echo 'Unexpectedly accepted an existing display-manager target'; exit 1; fi
           bash -n build/source-check-profile/profiledef.sh
       - name: Validate the desktop launcher
         run: |

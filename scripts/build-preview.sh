@@ -7,7 +7,7 @@ umask 022
 [[ $(pwd -P) == /work && -f config/preview.json && ! -e build ]] || { echo 'Requires a fresh Shoal checkout mounted at /work; never reuses/deletes build trees.' >&2; exit 1; }
 kind=${SHOAL_BUILD_KIND:-shoal}
 [[ $kind == shoal || $kind == baseline ]] || { echo 'Unknown build kind.' >&2; exit 1; }
-for tool in node git mkarchiso pacman repo-add dotnet runuser mount umount losetup; do command -v "$tool" >/dev/null; done
+for tool in node git mkarchiso mksquashfs unsquashfs pacman repo-add dotnet runuser mount umount losetup; do command -v "$tool" >/dev/null; done
 mkdir -p build/reports out
 exec > >(tee build/reports/build.log) 2>&1
 trap 'result=$?; df -h /work > build/reports/disk-after.txt; du -sh build > build/reports/build-size.txt; exit "$result"' EXIT
@@ -46,6 +46,20 @@ if [[ $kind == baseline ]]; then
     exit 0
 fi
 
+# Fail inexpensive layout/compressor assumptions before compiling app packages.
+node scripts/stage-preview.mjs .cache/cachyos-live-iso /work/build/profile
+bash scripts/prepare-profile.sh build/profile
+cp build/profile/shoal-layout.txt build/reports/profile-layout.txt
+cp "$(command -v mkarchiso)" build/reports/mkarchiso-source.sh
+grep -Fq 'pkglist.${arch}.txt' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso package-list filename contract.'; exit 1; }
+grep -Fq 'isofs_dir="${work_dir}/iso"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso ISO-directory contract.'; exit 1; }
+grep -Fq '"${isofs_dir}/${install_dir}/pkglist.${arch}.txt"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso report-directory contract.'; exit 1; }
+mkdir -p build/compression-probe/root
+printf 'Shoal generated compression fixture\n' > build/compression-probe/root/fixture.txt
+mksquashfs build/compression-probe/root build/compression-probe/probe.sqfs \
+  -noappend -no-progress -comp zstd -Xcompression-level 6 -b 1M -processors 1 > build/reports/squashfs-capabilities.txt 2>&1
+unsquashfs -s build/compression-probe/probe.sqfs >> build/reports/squashfs-capabilities.txt
+
 # Only the source package build runs as an unprivileged account. It has no sudo
 # permission, workflow token or access to host files outside this container mount.
 useradd --create-home --user-group shoal-build
@@ -76,19 +90,13 @@ cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/report
 find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; > build/reports/nuget-package-hashes.txt
 find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
-node scripts/stage-preview.mjs .cache/cachyos-live-iso /work/build/profile
-mksquashfs -help > build/reports/squashfs-capabilities.txt 2>&1 || true
-if ! grep -q '^[[:space:]]*zstd' build/reports/squashfs-capabilities.txt; then echo 'The builder does not support the declared zstd development preset.'; exit 1; fi
-ln -s /usr/lib/systemd/system/plasmalogin.service build/profile/airootfs/etc/systemd/system/display-manager.service
-# Keep the selected mirror explicit; never download a moving external mirrorlist.
-printf 'Server = https://mirror.cachyos.org/repo/$arch/$repo\n' > build/profile/airootfs/etc/pacman.d/cachyos-mirrorlist
-ln -sf /dev/null build/profile/airootfs/etc/systemd/system/cachyos-rate-mirrors.timer
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
 mkarchiso -v -w /work/build/archiso-work -o /work/out /work/build/profile
 mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
 [[ ${#images[@]} == 1 ]] || { echo 'Expected one Shoal ISO.'; exit 1; }
+[[ -s build/archiso-work/iso/arch/pkglist.x86_64.txt ]] || { echo 'mkarchiso did not emit its preflighted package-list report.'; exit 1; }
 cp build/archiso-work/iso/arch/pkglist.x86_64.txt build/reports/iso-packages.txt
 cp build/profile/pacman.conf build/reports/iso-build-pacman.conf
 cp -a /var/lib/pacman/sync build/reports/repository-databases
