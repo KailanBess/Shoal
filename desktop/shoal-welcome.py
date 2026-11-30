@@ -72,6 +72,7 @@ def main():
     ttk.Label(body, text=version).pack(anchor="w")
     ttk.Label(body, text="Development live preview. Hardware, installation and recovery are not yet qualified.", wraplength=660).pack(anchor="w", pady=(8, 16))
     tools = [
+        ("Open Aquarium", ["aquarium"]),
         ("Open FishBowl", ["fishbowl"]),
         ("Open FishBowl Living Room", ["fishbowl", "--living-room"]),
         ("Display, audio, network and input settings", ["systemsettings"]),
@@ -86,7 +87,7 @@ def main():
             run_program(root, ["konsole", "--hold", "-e", "sudo", "pacman", "-Syu"])
 
     ttk.Button(body, text="Review a full system upgrade…", command=update).pack(fill="x", pady=3)
-    ttk.Label(body, text="Aquarium and the other Linux suite ports remain in development. This welcome app is not a replacement for their complete features. Close it to use the KDE desktop; no restart loop is enabled.", wraplength=660).pack(anchor="w", pady=(16, 10))
+    ttk.Label(body, text="Aquarium provides an initial Linux subset; full suite feature parity remains in development. Close this welcome app to use the KDE desktop; no restart loop is enabled.", wraplength=660).pack(anchor="w", pady=(16, 10))
     ttk.Button(body, text="Continue to desktop", command=root.destroy).pack(anchor="e")
     root.mainloop()
 

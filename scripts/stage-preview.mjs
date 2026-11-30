@@ -6,8 +6,10 @@ import { validateLock, verifyReviewedFiles } from './validate-foundation.mjs';
 export function validatePreview(config) {
   if (config.schemaVersion !== 1 || !/^\d+\.\d+\.\d+-preview\.\d+$/.test(config.version ?? '')) throw new Error('Invalid preview version');
   if (config.architecture !== 'x86_64' || config.edition !== 'desktop-live') throw new Error('Unsupported preview target');
+  if (config.compression?.algorithm !== 'zstd' || config.compression.level !== 6 || config.compression.blockSize !== '1M') throw new Error('Unsupported development compression preset');
   if (!/^archlinux@sha256:[a-f0-9]{64}$/.test(config.builderImage ?? '')) throw new Error('Builder must use an immutable digest');
   if (config.cachyosSigningFingerprint !== '882DCFE48E2051D48E2562ABF3B607488DB35A47') throw new Error('Unexpected signing fingerprint');
+  if (config.aquariumReference?.repository !== 'https://github.com/KailanBess/Aquarium.git' || !/^[a-f0-9]{40}$/.test(config.aquariumReference.commit ?? '') || !/^[a-f0-9]{64}$/.test(config.aquariumReference.iconSha256 ?? '')) throw new Error('Invalid Aquarium reference');
   if (config.fishbowl?.repository !== 'https://github.com/KailanBess/FishBowl.git' || !/^[a-f0-9]{40}$/.test(config.fishbowl.commit ?? '') || !/^\d+\.\d+\.\d+$/.test(config.fishbowl.version ?? '')) throw new Error('Invalid FishBowl source');
   if (config.fishbowl.redistributionReview !== 'pending-owner-license-and-dependency-review') throw new Error('Unreviewed redistribution claim');
   const gates = ['isoBuilt', 'vmBooted', 'installedSystem', 'physicalHardware', 'secureBoot', 'reproduciblePackages'];
@@ -47,6 +49,9 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, contents);
   };
   let profile = readFileSync(resolve(target, 'profiledef.sh'), 'utf8');
+  const upstreamCompression = "airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86' '-b' '1M' '-Xdict-size' '1M')";
+  if (!profile.includes(upstreamCompression)) throw new Error('Unrecognized upstream compression declaration');
+  profile = profile.replace(upstreamCompression, "airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '6' '-b' '1M')");
   profile = profile.replace('iso_name="cachyos"', 'iso_name="shoal"')
     .replace('iso_label="COS_', 'iso_label="SHOAL_')
     .replace('iso_publisher="CachyOS <https://cachyos.org>"', 'iso_publisher="Shoal community preview; CachyOS derivative"')
@@ -61,7 +66,7 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     put('grub/grub.cfg', grub);
   }
   const packages = readFileSync(resolve(target, 'packages_desktop.x86_64'), 'utf8').trim().split(/\r?\n/);
-  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal'])].join('\n') + '\n');
+  put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal', 'aquarium-shoal'])].join('\n') + '\n');
   // Signed upstream repositories remain required. Only the package made inside this
   // isolated build is unsigned, and it has a dedicated file:// repository.
   let pacman = readFileSync(resolve(target, 'pacman.conf'), 'utf8');

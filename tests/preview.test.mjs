@@ -27,7 +27,7 @@ function fixture() {
   for (const path of Object.keys(lock.reviewedFiles)) {
     const file = join(upstream, path); mkdirSync(dirname(file), { recursive: true });
     let data = `fixture ${path}\n`;
-    if (path === 'archiso/profiledef.sh') data = 'iso_name="cachyos"\niso_label="COS_test"\niso_publisher="CachyOS <https://cachyos.org>"\niso_application="CachyOS Live/Rescue DVD"\n';
+    if (path === 'archiso/profiledef.sh') data = 'iso_name="cachyos"\niso_label="COS_test"\niso_publisher="CachyOS <https://cachyos.org>"\niso_application="CachyOS Live/Rescue DVD"\nairootfs_image_tool_options=(\'-comp\' \'xz\' \'-Xbcj\' \'x86\' \'-b\' \'1M\' \'-Xdict-size\' \'1M\')\n';
     if (path === 'archiso/packages_desktop.x86_64') data = 'base\npython\n';
     if (path === 'archiso/pacman.conf') data = '[options]\nSigLevel = Required DatabaseOptional\n';
     writeFileSync(file, data); lock.reviewedFiles[path] = createHash('sha256').update(data).digest('hex');
@@ -45,8 +45,10 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     const result = stagePreview(f.upstream, f.target, f.app);
     assert.equal(result.qualification.vmBooted, false);
     assert.match(readFileSync(join(f.target, 'profiledef.sh'), 'utf8'), /iso_name="shoal"/);
+    assert.match(readFileSync(join(f.target, 'profiledef.sh'), 'utf8'), /'-comp' 'zstd' '-Xcompression-level' '6'/);
     const packages = readFileSync(join(f.target, 'packages.x86_64'), 'utf8').trim().split('\n');
     assert.ok(packages.includes('fishbowl-shoal'));
+    assert.ok(packages.includes('aquarium-shoal'));
     assert.ok(packages.includes('xorg-xwayland'));
     assert.equal(packages.filter(p => p === 'python').length, 1);
     const pacman = readFileSync(join(f.target, 'pacman.conf'), 'utf8');
@@ -59,6 +61,11 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     assert.throws(() => stagePreview(f.upstream, f.target, f.app), /new directory/);
     assert.equal(readFileSync(join(f.upstream, 'archiso/profiledef.sh'), 'utf8').includes('iso_name="cachyos"'), true);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test('retains the exact referenced Aquarium icon bytes', () => {
+  const icon = readFileSync(resolve(project, 'src/Aquarium.Linux/Assets/Aquarium.ico'));
+  assert.equal(createHash('sha256').update(icon).digest('hex'), config.aquariumReference.iconSha256);
 });
 
 test('refuses outside/existing/linked destination trees and altered reviewed inputs', () => {

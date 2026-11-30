@@ -7,6 +7,7 @@ Status: executable build implementation, not a qualified bootable release. The f
 - A manually dispatched, read-only-token GitHub workflow on a disposable Ubuntu runner. A digest-pinned privileged Arch container performs the build; no persistent privileged runner or personal disk is involved.
 - Exact CachyOS and FishBowl source commits, reviewed CachyOS file hashes and a full CachyOS signing-key fingerprint check. Arch/CachyOS package signatures remain required.
 - A package-managed FishBowl Linux build with its core/schema tests, a desktop shortcut and explicit Living Room action. The locally built package is unsigned and enters only a separate local repository inside the isolated builder.
+- A native [Aquarium Linux subset](AQUARIUM-LINUX.md), with the existing Aquarium icon/palette/sidebar/card design, actual suite package observations/library, app launch routes and explicit package-update review/delegation. It is independently packaged and has bounded status-parser checks; Windows Store/offline/recovery/appearance parity remains open.
 - A Shoal-named ISO profile retaining upstream KDE, driver and recovery components. The **shoal** build calls `mkarchiso` directly; it does not execute the upstream destructive build wrapper, patch the builder's installed `mkarchiso`, or fetch its moving mirrorlist. The separate **baseline** mode deliberately runs that exact upstream wrapper inside the disposable container to establish a comparison, recording its downloaded mirrorlist.
 - Shoal Welcome: real launch routes to FishBowl, KDE settings, files and system information. Its reviewed full-system-upgrade action opens `sudo pacman -Syu` in a terminal; the package manager asks for the final package confirmation. Closing Welcome returns to the desktop. No game, fullscreen loop or privileged operation autostarts.
 - Removal of the upstream SSH enablement/password-login override and broad passwordless polkit rule. The live ISO still deliberately inherits **local autologin and local passwordless sudo for rescue**; it is not a hardened installed OS. This is stated in its welcome/motd documentation.
@@ -42,12 +43,16 @@ The pipeline requires a fresh checkout and refuses any existing `build` tree. It
 1. Build an unchanged upstream baseline and record its ISO/checksum and measured requirements; run the Shoal build and inspect its exact contents.
 2. Boot in a disposable UEFI VM; test KDE, input, audio, networking, application launch, application crash and desktop fallback. Test controller/touch accessibility and real physical hardware separately.
 3. Build and verify an installed-system integration. **The upstream CachyOS installer does not establish that Shoal's package and customizations survive installation.** Do not use this live preview to install Shoal on a real computer. Retained upstream installer/recovery components are not Shoal installer acceptance.
-4. Port and qualify Aquarium, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher. They are absent here; Shoal Welcome is a new setup surface, not a complete Aquarium port.
+4. Complete and qualify Aquarium's remaining Linux capabilities, and port FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher. The five remaining editions are absent here; Shoal Welcome is a separate setup surface, and Aquarium's initial native subset is not full feature parity.
 5. Review FishBowl's owner license and third-party redistribution/source obligations, upstream per-file GPL notices, bundled package licenses, branding and Shoal's license before a public binary release. FishBowl's pinned source currently has no selected root license. This workflow is development tooling for the source owner, not a declaration of general redistribution rights.
 6. Freeze or retain package inputs for repeatable builds. The builder image/source commits are fixed; rolling pacman repositories and NuGet restore still change. Inventories/hashes are evidence, not a reproducibility guarantee.
 7. Verify system update/interruption, boot recovery/snapshots and user-save backup independently. Updating a live session is not installed-system update acceptance. No signing/Secure Boot or device compatibility is claimed.
 
 `config/preview.json` retains all acceptance booleans as false. Successful workflow output creates a per-run result report rather than silently editing source qualification claims.
+
+## Development compression
+
+The unchanged upstream baseline retains its reviewed XZ preset. Shoal's development ISO uses **zstd level 6, 1 MiB blocks**, explicitly recorded in `config/preview.json` and the staged profile. The initial hosted baseline reached only 46% of root-filesystem compression after roughly 23 minutes, so the faster development preset reduces turnaround for artifact/VM checks at the cost of a larger ISO. The builder refuses a missing zstd capability. This is a preview performance choice; successful kernel decompression and boot still require the VM observation, and no byte-for-byte comparison to the XZ baseline is implied.
 
 ## Trust references
 

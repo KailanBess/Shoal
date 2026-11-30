@@ -6,3 +6,5 @@ node_modules/
 *.iso
 *.img
 __pycache__/
+**/bin/
+**/obj/

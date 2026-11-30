@@ -58,12 +58,27 @@ runuser -u shoal-build -- bash -c 'cd /work/build/fishbowl && makepkg --noconfir
 mapfile -t packages < <(find build/fishbowl -maxdepth 1 -type f -name 'fishbowl-shoal-*.pkg.tar.zst')
 [[ ${#packages[@]} == 1 ]] || { echo 'Expected one FishBowl package.'; exit 1; }
 cp "${packages[0]}" build/packages/
+
+# Build the native Aquarium subset from this exact Shoal commit, not from the
+# mutable working tree or the independent Windows app repository.
+mkdir -p build/aquarium/source
+cp packages/aquarium/PKGBUILD desktop/aquarium.desktop build/aquarium/
+git archive HEAD src tests/Aquarium.Linux.Checks | tar -x -C build/aquarium/source
+node -e 'const fs=require("fs");const cp=require("child_process");const sha=cp.execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();fs.writeFileSync("build/aquarium/SOURCE-NOTICE.txt",`Shoal source: https://github.com/KailanBess/Shoal\nCommit: ${sha}\nAquarium Linux is an initial native subset, not Windows feature parity.\nOriginal icon reference is recorded in config/preview.json.\nOwner and dependency redistribution review remains open.\n`);'
+chown -R shoal-build:shoal-build build/aquarium
+runuser -u shoal-build -- bash -c 'cd /work/build/aquarium && makepkg --noconfirm --nodeps'
+mapfile -t aquarium_packages < <(find build/aquarium -maxdepth 1 -type f -name 'aquarium-shoal-*.pkg.tar.zst')
+[[ ${#aquarium_packages[@]} == 1 ]] || { echo 'Expected one Aquarium package.'; exit 1; }
+cp "${aquarium_packages[0]}" build/packages/
 repo-add build/packages/shoal-local.db.tar.gz build/packages/*.pkg.tar.zst
 sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
 cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
 find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; > build/reports/nuget-package-hashes.txt
+find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
 node scripts/stage-preview.mjs .cache/cachyos-live-iso /work/build/profile
+mksquashfs -help > build/reports/squashfs-capabilities.txt 2>&1 || true
+if ! grep -q '^[[:space:]]*zstd' build/reports/squashfs-capabilities.txt; then echo 'The builder does not support the declared zstd development preset.'; exit 1; fi
 ln -s /usr/lib/systemd/system/plasmalogin.service build/profile/airootfs/etc/systemd/system/display-manager.service
 # Keep the selected mirror explicit; never download a moving external mirrorlist.
 printf 'Server = https://mirror.cachyos.org/repo/$arch/$repo\n' > build/profile/airootfs/etc/pacman.d/cachyos-mirrorlist

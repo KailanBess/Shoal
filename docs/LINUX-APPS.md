@@ -2,7 +2,7 @@
 
 Confirmed product requirement: Shoal includes Linux editions of Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher as OS applications. They are not merely links to Windows downloads.
 
-Status: FishBowl has pinned source packaging and live-preview launch integration in [the development build](PREVIEW.md), pending actual ISO/desktop acceptance. The other editions are not implemented in this repository yet. Shoal Welcome is a separate new setup interface and does not establish Aquarium Linux feature parity.
+Status: FishBowl has pinned source packaging and live-preview launch integration in [the development build](PREVIEW.md). Aquarium has an [initial native Linux subset and parity ledger](AQUARIUM-LINUX.md), independently packaged with real package observations and update delegation. Actual ISO/desktop acceptance and Aquarium's remaining capabilities are pending. The five other editions are not implemented here yet. Shoal Welcome is a separate setup interface.
 
 ## Naming and visual direction
 

@@ -3,8 +3,14 @@
   "version": "0.1.0-preview.1",
   "architecture": "x86_64",
   "edition": "desktop-live",
+  "compression": { "algorithm": "zstd", "level": 6, "blockSize": "1M" },
   "builderImage": "archlinux@sha256:949ecb1661609ab7e8f6854ba03efd62792e7a796313738e94b040c095c20d91",
   "cachyosSigningFingerprint": "882DCFE48E2051D48E2562ABF3B607488DB35A47",
+  "aquariumReference": {
+    "repository": "https://github.com/KailanBess/Aquarium.git",
+    "commit": "036ab36a5b595563b348117bc457c0d6f304fd1e",
+    "iconSha256": "463fac774d118ae07327cfc3ca81cdcbeef44ff55f2230f165d47ff7e92274e4"
+  },
   "fishbowl": {
     "repository": "https://github.com/KailanBess/FishBowl.git",
     "commit": "b8d406ae1c4a598696d5ab7c0b6a071d8e179a98",
