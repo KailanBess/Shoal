@@ -24,7 +24,10 @@ jobs:
       - name: Validate source lock and regression checks
         run: |
           node scripts/validate-foundation.mjs
-          node --test tests/foundation.test.mjs
+          node --test tests/*.test.mjs
+          node --check scripts/stage-preview.mjs
+          python -m py_compile desktop/shoal-welcome.py
+          bash -n scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD
       - name: Read locked upstream commit
         id: lock
         run: |
@@ -42,6 +45,9 @@ jobs:
           for file in buildiso.sh util.sh util-msg.sh util-iso.sh util-iso-mount.sh archiso/profiledef.sh; do
             bash -n ".cache/cachyos-live-iso/$file"
           done
+          node scripts/stage-preview.mjs .cache/cachyos-live-iso "$GITHUB_WORKSPACE/build/source-check-profile"
+          bash -n build/source-check-profile/profiledef.sh
+          desktop-file-validate desktop/shoal-welcome.desktop || test "$?" = 127
       - name: Record hosted builder capacity
         run: |
           {

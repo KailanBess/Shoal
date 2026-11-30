@@ -1,0 +1,52 @@
+# Development live ISO
+
+Status: executable build implementation, not a qualified bootable release. The first successful build, VM boot, installation and physical-device acceptance remain separate evidence gates.
+
+## What this increment implements
+
+- A manually dispatched, read-only-token GitHub workflow on a disposable Ubuntu runner. A digest-pinned privileged Arch container performs the build; no persistent privileged runner or personal disk is involved.
+- Exact CachyOS and FishBowl source commits, reviewed CachyOS file hashes and a full CachyOS signing-key fingerprint check. Arch/CachyOS package signatures remain required.
+- A package-managed FishBowl Linux build with its core/schema tests, a desktop shortcut and explicit Living Room action. The locally built package is unsigned and enters only a separate local repository inside the isolated builder.
+- A Shoal-named ISO profile retaining upstream KDE, driver and recovery components. The **shoal** build calls `mkarchiso` directly; it does not execute the upstream destructive build wrapper, patch the builder's installed `mkarchiso`, or fetch its moving mirrorlist. The separate **baseline** mode deliberately runs that exact upstream wrapper inside the disposable container to establish a comparison, recording its downloaded mirrorlist.
+- Shoal Welcome: real launch routes to FishBowl, KDE settings, files and system information. Its reviewed full-system-upgrade action opens `sudo pacman -Syu` in a terminal; the package manager asks for the final package confirmation. Closing Welcome returns to the desktop. No game, fullscreen loop or privileged operation autostarts.
+- Removal of the upstream SSH enablement/password-login override and broad passwordless polkit rule. The live ISO still deliberately inherits **local autologin and local passwordless sudo for rescue**; it is not a hardened installed OS. This is stated in its welcome/motd documentation.
+- Capacity/mount/loop preflight, build logs, exact package inventory, repository database copies, NuGet hashes, source records and ISO SHA-256 checksums. Failed attempts retain reports where available.
+
+No games, console firmware, keys, emulators or scraped artwork are bundled by this integration. Upstream system packages and their license obligations still require inventory/review.
+
+## Run source checks
+
+```sh
+node scripts/validate-foundation.mjs
+node --test tests/*.test.mjs
+bash -n scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD
+python -m py_compile desktop/shoal-welcome.py
+```
+
+The source workflow also stages the real pinned profile and checks package configuration. Fixtures establish staging and refusal behavior, not a bootable image or GUI accessibility.
+
+## Request a development build
+
+After reviewing this branch, select **Actions → Development live ISO → Run workflow** on the intended source ref. Select **baseline** first (the default); record its successful logs/checksum, then request **shoal** in a separate run. The workflow is manual and never publishes a Release. Download the `shoal-*-development-live-*` and `shoal-build-evidence-*` artifacts from the run. Verify `SHA256SUMS` against the downloaded ISO before using it in a disposable VM.
+
+The initial attempt requires at least 50 GB available on its disposable builder and has a three-hour job timeout. These are engineering preflight settings, not measured final requirements. A hosted disk/loop/package failure must be fixed from retained evidence; it is not a reason to install a builder on a daily-use PC or buy capacity without measurements.
+
+The pipeline requires a fresh checkout and refuses any existing `build` tree. It does not recursively delete old source/build trees. Local execution of the privileged script is deliberately rejected unless inside the marked disposable container at `/work`. The environment marker is a guard against accidental execution, not a security boundary against a malicious caller.
+
+## Qualification still required
+
+1. Build an unchanged upstream baseline and record its ISO/checksum and measured requirements; run the Shoal build and inspect its exact contents.
+2. Boot in a disposable UEFI VM; test KDE, input, audio, networking, application launch, application crash and desktop fallback. Test controller/touch accessibility and real physical hardware separately.
+3. Build and verify an installed-system integration. **The upstream CachyOS installer does not establish that Shoal's package and customizations survive installation.** Do not use this live preview to install Shoal on a real computer. Retained upstream installer/recovery components are not Shoal installer acceptance.
+4. Port and qualify Aquarium, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher. They are absent here; Shoal Welcome is a new setup surface, not a complete Aquarium port.
+5. Review FishBowl's owner license and third-party redistribution/source obligations, upstream per-file GPL notices, bundled package licenses, branding and Shoal's license before a public binary release. FishBowl's pinned source currently has no selected root license. This workflow is development tooling for the source owner, not a declaration of general redistribution rights.
+6. Freeze or retain package inputs for repeatable builds. The builder image/source commits are fixed; rolling pacman repositories and NuGet restore still change. Inventories/hashes are evidence, not a reproducibility guarantee.
+7. Verify system update/interruption, boot recovery/snapshots and user-save backup independently. Updating a live session is not installed-system update acceptance. No signing/Secure Boot or device compatibility is claimed.
+
+`config/preview.json` retains all acceptance booleans as false. Successful workflow output creates a per-run result report rather than silently editing source qualification claims.
+
+## Trust references
+
+- CachyOS signing fingerprint: [official download validation](https://wiki.cachyos.org/cachyos_basic/download/), `882DCFE48E2051D48E2562ABF3B607488DB35A47`.
+- CachyOS profile and build sources: exact revision in `config/source-lock.json`.
+- Arch builder digest: resolved from Docker Hub's official `library/archlinux` `base-devel` OCI index on 2026-11-30; exact digest is retained in `config/preview.json`.

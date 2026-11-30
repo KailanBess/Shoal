@@ -1,6 +1,6 @@
 # Shoal project checklist
 
-Planning status: 2026-11-18. Checked items mean the stated decision/documentation exists, not that a build passed. Follow [the build guide](BUILD-GUIDE.md) for each step, owner and completion evidence.
+Implementation status: 2026-11-30. Checked source items mean the stated implementation/documentation exists, not that an ISO booted. Follow [the build guide](BUILD-GUIDE.md) and [current preview scope](PREVIEW.md) for evidence gates.
 
 ## Confirmed
 
@@ -19,7 +19,7 @@ Planning status: 2026-11-18. Checked items mean the stated decision/documentatio
 - [ ] Select extra runner capacity only if a measured build limitation requires it.
 - [ ] Arrange named physical test devices/testers later.
 
-## Engineering — all pending
+## Engineering
 
 - [x] Pin upstream ISO-builder revision and review build entry points/configuration; [license and dynamic-input findings](FOUNDATION.md) remain release work.
 - [x] Add source-lock validation, regression tests and a read-only source-check workflow.
@@ -27,7 +27,7 @@ Planning status: 2026-11-18. Checked items mean the stated decision/documentatio
 - [ ] Validate a disposable Linux builder; record capacity and privileges.
 - [ ] Build an unchanged upstream baseline.
 - [ ] Record source/package/repository inputs and baseline hashes.
-- [ ] Implement Shoal ISO profiles, packaging, build wrapper and branding.
+- [x] Implement development live-ISO profile staging, pinned FishBowl package, isolated build wrapper and Shoal Welcome; real build/boot acceptance remains open.
 - [ ] Verify live-session and installed-system content separately.
 - [ ] Integrate a fixed FishBowl Linux revision with license/source obligations.
 - [ ] Test controller-first launch, crash recovery and desktop fallback.
@@ -43,7 +43,7 @@ Planning status: 2026-11-18. Checked items mean the stated decision/documentatio
 - [ ] Implement/package Device Inventory Linux.
 - [ ] Implement/package Workspace Launcher Linux.
 - [ ] Verify all seven built-in Linux editions in the installed OS; list absent apps in intermediate previews.
-- [ ] Add read-only PR checks and a manual preview ISO workflow.
+- [x] Add read-only PR/source checks and a manual development live-ISO workflow; no automatic publication.
 - [ ] Complete a real build run and verify downloaded artifact checksums.
 
 ## Preview acceptance — all pending
@@ -68,4 +68,4 @@ Planning status: 2026-11-18. Checked items mean the stated decision/documentatio
 - Supplying personal access tokens or signing keys in chat.
 - Choosing a specific device merely to continue hardware-neutral design.
 
-There is no ISO workflow or bootable Shoal release yet. Update this checklist using actual evidence as engineering work completes.
+The development ISO workflow is implemented; a successful build and bootable Shoal release are not yet established. Update acceptance using actual per-run evidence.

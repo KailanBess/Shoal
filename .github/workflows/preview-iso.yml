@@ -1,0 +1,91 @@
+name: Development live ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Build the unchanged upstream baseline first, then Shoal on a separate run
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - shoal
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shoal-development-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out reviewed Shoal source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate configuration and read fixed sources
+        id: lock
+        run: |
+          node scripts/validate-foundation.mjs
+          node --test tests/*.test.mjs
+          node --input-type=module -e 'import fs from "node:fs";import {validatePreview} from "./scripts/stage-preview.mjs";const p=validatePreview(JSON.parse(fs.readFileSync("config/preview.json")));const s=JSON.parse(fs.readFileSync("config/source-lock.json"));fs.appendFileSync(process.env.GITHUB_OUTPUT,`upstream=${s.upstream.commit}\nfishbowl=${p.fishbowl.commit}\nimage=${p.builderImage}\n`);'
+      - name: Check out exact CachyOS builder source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: CachyOS/CachyOS-Live-ISO
+          ref: ${{ steps.lock.outputs.upstream }}
+          path: .cache/cachyos-live-iso
+          persist-credentials: false
+      - name: Check out exact FishBowl Linux source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KailanBess/FishBowl
+          ref: ${{ steps.lock.outputs.fishbowl }}
+          path: .cache/fishbowl
+          persist-credentials: false
+      - name: Record host resources
+        run: |
+          df -h .
+          free -h
+          docker info
+      - name: Build in a disposable privileged container
+        env:
+          BUILDER_IMAGE: ${{ steps.lock.outputs.image }}
+          BUILD_KIND: ${{ inputs.kind }}
+        run: |
+          docker pull "$BUILDER_IMAGE"
+          docker image inspect "$BUILDER_IMAGE" --format '{{json .RepoDigests}}'
+          docker run --rm --privileged --name "shoal-build-${GITHUB_RUN_ID}" \
+            --env SHOAL_EPHEMERAL_BUILDER=yes --env "SHOAL_BUILD_KIND=$BUILD_KIND" \
+            --volume "$GITHUB_WORKSPACE:/work" --workdir /work \
+            "$BUILDER_IMAGE" bash scripts/bootstrap-builder.sh
+      - name: Retain development ISO and checksums
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-${{ inputs.kind }}-development-live-${{ github.run_id }}
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain measured build evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-build-evidence-${{ github.run_id }}
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize scope
+        if: always()
+        run: |
+          {
+            echo '## Shoal development build'
+            echo 'Manual source build; no public release, installation or host-disk changes.'
+            echo 'A successful ISO job does not establish boot, installer, hardware, Secure Boot or full-suite readiness.'
+          } >> "$GITHUB_STEP_SUMMARY"

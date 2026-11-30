@@ -1,6 +1,6 @@
 # Shoal OS: step-by-step build and release guide
 
-Status: planning and implementation checklist, 2026-11-18. No Shoal ISO, installer, ISO-build workflow or qualified device is available yet. The [source foundation](FOUNDATION.md) now provides input validation and hosted capacity inventory only. A checked planning item is not evidence of a working OS.
+Status: implementation checklist, updated 2026-11-30. The [source foundation](FOUNDATION.md) validates inputs, and the subsequent [development preview](PREVIEW.md) implements a manual live-ISO workflow, FishBowl packaging and Shoal Welcome. No successful ISO build/boot, Shoal installer or qualified device is claimed. A checked source item is not evidence of a working OS.
 
 ## 1. Keep the project boundaries
 
@@ -32,7 +32,7 @@ Owner: owner for account/repository settings; Codex for files and workflows.
 
 1. Open [Shoal Actions](https://github.com/KailanBess/Shoal/actions). Enable Actions if GitHub displays a disabled-actions notice.
 2. Under repository **Settings → Actions → General**, check that the actions used by the eventual workflow are permitted. Keep the default workflow token read-only; publishing jobs can request narrowly scoped write access in YAML.
-3. Allow a workflow run if GitHub explicitly requests approval. The Source foundation validation workflow is available after merge; it does not build an ISO. No ISO-build workflow exists yet.
+3. Allow a workflow run if GitHub explicitly requests approval. Source foundation checks the source/profile; the separate Development live ISO workflow attempts an ISO only when manually requested after its reviewed workflow is available. Neither publishes a public release.
 4. Check Actions storage, runner availability and any billing/spending limits before using paid capacity. Do not buy capacity until actual build measurements show it is needed.
 5. Prefer reviewed changes through pull requests once executable build configuration is introduced. Optional branch rules should require the real checks after those checks exist.
 6. Keep personal tokens, signing keys, passwords and runner registration tokens out of code, issues, chat and logs. A normal repository workflow can use its built-in GitHub token; a personal access token should not be the default requirement.
@@ -149,7 +149,7 @@ Done when: the documented failure and restore scenarios pass on the configured l
 Owner: Codex.
 
 1. Add cheap configuration/lint checks for pull requests, using read-only credentials.
-2. Add a manual preview ISO workflow after the baseline build works. Do not publish an untested build on every documentation change.
+2. The manual development live-ISO workflow is implemented; validate the baseline and its real build results before release. Do not publish an untested build on every documentation change.
 3. Pin third-party actions and external build inputs. Set timeouts, concurrency and artifact retention; preflight disk capacity.
 4. Build without publishing/signing secrets. Save the ISO, SHA-256 manifest, package list, source/build manifest and redacted build log.
 5. Use a separate release job with only required write access and any protected signing configuration. Keep private keys and passphrases in the appropriate secret store, never the repository.

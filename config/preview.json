@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-preview.1",
+  "architecture": "x86_64",
+  "edition": "desktop-live",
+  "builderImage": "archlinux@sha256:949ecb1661609ab7e8f6854ba03efd62792e7a796313738e94b040c095c20d91",
+  "cachyosSigningFingerprint": "882DCFE48E2051D48E2562ABF3B607488DB35A47",
+  "fishbowl": {
+    "repository": "https://github.com/KailanBess/FishBowl.git",
+    "commit": "b8d406ae1c4a598696d5ab7c0b6a071d8e179a98",
+    "version": "1.33.0",
+    "redistributionReview": "pending-owner-license-and-dependency-review"
+  },
+  "qualification": {
+    "isoBuilt": false,
+    "vmBooted": false,
+    "installedSystem": false,
+    "physicalHardware": false,
+    "secureBoot": false,
+    "reproduciblePackages": false
+  }
+}
