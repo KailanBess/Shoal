@@ -2,6 +2,8 @@
 
 Your games. One current.
 
+**Development download:** [Shoal OS 0.1.0-preview.2](https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.2). Download every numbered ISO part and use the [verified joining instructions](docs/DOWNLOAD.md). All four public parts and the reconstructed image hash passed unauthenticated download verification. This is an unsigned live preview for the documented VM fixture; installed-system and physical-device acceptance remain open.
+
 Shoal OS is a fish-themed Linux gaming distribution in development for PCs and handhelds, centered on emulation and the Aquarium app family.
 
 **Status: the development live ISO boots a KDE desktop in the tested diskless UEFI/KVM fixture. Shoal Welcome, Aquarium's native Linux subset and FishBowl launch and render; installed-package observations are verified in the live image. This is an initial live preview, with five Linux suite apps and full Aquarium parity still open. Installed systems, physical hardware/controllers and Secure Boot are unqualified.** See the [measured build record](docs/BUILD-EVIDENCE.md). Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
