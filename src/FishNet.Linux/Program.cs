@@ -152,7 +152,7 @@ public sealed partial class FishNetWindow : Window
     }
     private static TextBlock Text(string text, double size = 14) => new() { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
     private static void DialogKeys(Window dialog)
-    { dialog.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(); e.Handled = true; } }; }
+    { dialog.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(); e.Handled = true; } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true); }
     private static TextBox Input(string hint, int max = 4096)
     { var input = new TextBox { Watermark = hint, MaxLength = max, HorizontalAlignment = HorizontalAlignment.Stretch }; Avalonia.Automation.AutomationProperties.SetName(input, hint); return input; }
     private static WrapPanel Actions(params Control[] controls)

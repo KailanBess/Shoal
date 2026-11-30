@@ -87,8 +87,8 @@ viewer=$(timeout 30s xdotool search --sync --onlyvisible --name '^generated.png$
 [[ $viewer =~ ^[0-9]+$ ]] || { echo 'Expected the actual selected-photo viewer.'; exit 1; }
 sleep 1
 import -window "$viewer" reports/fishnet-ui/selected-photo-viewer.png
-xdotool windowfocus --sync "$viewer"
-xdotool key Escape
+xdotool windowactivate --sync "$viewer"
+xdotool key --clearmodifiers Escape
 for _ in {1..50}; do
   if ! xdotool getwindowname "$viewer" >/dev/null 2>&1; then break; fi
   sleep 0.1
