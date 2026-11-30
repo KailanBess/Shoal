@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Device Inventory
+Comment=Device, warranty, maintenance and receipt references
+Exec=deviceinventory
+Icon=aquarium-utilities
+Terminal=false
+Categories=Utility;
