@@ -47,7 +47,7 @@ public static class SuiteRecords
         foreach (var r in manifest.Records)
         {
             if (r == null) throw new InvalidDataException("Null recovery record."); Allowed(r.App, r.File);
-            if (!keys.Add(r.App + "/" + r.File) || !stored.Add(r.Stored) || r.Stored.Length != 12 || !r.Stored.EndsWith(".aqr", StringComparison.Ordinal) || !r.Stored[..8].All(char.IsAsciiDigit) ||
+            if (!keys.Add(r.App + "/" + r.File) || r.Stored is not { Length: 12 } || !stored.Add(r.Stored) || !r.Stored.EndsWith(".aqr", StringComparison.Ordinal) || !r.Stored[..8].All(char.IsAsciiDigit) ||
                 r.Bytes is < 1 or > LocalFiles.MaximumRecordBytes || r.Sha256 is not { Length: 64 } || !r.Sha256.All(char.IsAsciiHexDigit)) throw new InvalidDataException("Invalid suite recovery record identity.");
         }
     }
@@ -112,9 +112,19 @@ public static class SuiteRecords
         if (!Directory.Exists(stage)) return;
         // Only own generated files/directories. No recursive deletion or traversal of replacement links.
         Paths.RefuseLinks(stage);
-        foreach (var file in Directory.EnumerateFiles(stage)) { Paths.Regular(file); File.Delete(file); }
+        foreach (var file in Directory.EnumerateFiles(stage))
+        {
+            string name = Path.GetFileName(file);
+            if (name is not ("manifest.json" or "manifest.aqr") && !(name.Length == 12 && name.EndsWith(".aqr", StringComparison.Ordinal) && name[..8].All(char.IsAsciiDigit))) throw new IOException("Unexpected staging content was preserved for review.");
+            Paths.Regular(file); File.Delete(file);
+        }
         foreach (var directory in Directory.EnumerateDirectories(stage))
-        { Paths.RefuseLinks(directory); foreach (var file in Directory.EnumerateFiles(directory)) { Paths.Regular(file); File.Delete(file); } Directory.Delete(directory, false); }
+        {
+            Paths.RefuseLinks(directory);
+            if (!Files.TryGetValue(Path.GetFileName(directory), out var allowed)) throw new IOException("Unexpected staging directory was preserved for review.");
+            foreach (var file in Directory.EnumerateFiles(directory)) { if (!allowed.Contains(Path.GetFileName(file), StringComparer.Ordinal)) throw new IOException("Unexpected staged record was preserved for review."); Paths.Regular(file); File.Delete(file); }
+            Directory.Delete(directory, false);
+        }
         Directory.Delete(stage, false);
     }
 }

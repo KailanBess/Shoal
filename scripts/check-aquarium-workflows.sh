@@ -5,6 +5,8 @@ mkdir -p reports/aquarium-ui
 fixture=$(mktemp -d -t aquarium-ui.XXXXXXXX)
 app_pid= wm_pid=
 cleanup() {
+  result=$?
+  if [[ $result -ne 0 ]]; then import -window root reports/aquarium-ui/failure.png 2>/dev/null || true; fi
   if [[ -n $app_pid ]]; then kill "$app_pid" 2>/dev/null || true; wait "$app_pid" 2>/dev/null || true; fi
   if [[ -n $wm_pid ]]; then kill "$wm_pid" 2>/dev/null || true; wait "$wm_pid" 2>/dev/null || true; fi
   [[ $fixture == /tmp/aquarium-ui.* && -d $fixture ]] && rm -rf -- "$fixture"
@@ -25,7 +27,7 @@ window=${windows%%$'\n'*}
 pid=$(xdotool getwindowpid "$window" 2>/dev/null || true)
 [[ -z $pid || $pid == "$app_pid" ]] || exit 1
 sleep 2
-xdotool windowactivate --sync "$window"
+timeout 10s xdotool windowactivate --sync "$window"
 for page in Home Library Store Updates Recovery Appearance Activity Settings; do
   sleep 0.4
   [[ $(xdotool getwindowname "$window") == "Aquarium — $page" ]] || { echo "Wrong visible section: $page"; exit 1; }
@@ -41,9 +43,11 @@ for _ in {1..4}; do xdotool key --window "$window" ctrl+Next; sleep 0.2; done
 [[ $(xdotool getwindowname "$window") == 'Aquarium — Recovery' ]] || exit 1
 choose_folder() {
   local caption=$1 path=$2 picker still geometry
+  echo "Native picker: $caption"
   picker=$(timeout 20s xdotool search --sync --onlyvisible --name "^$caption$")
   [[ $picker =~ ^[0-9]+$ ]] || exit 1
-  xdotool windowactivate --sync "$picker"
+  import -window "$picker" reports/aquarium-ui/last-folder-picker.png
+  timeout 10s xdotool windowactivate --sync "$picker"
   xdotool key --clearmodifiers ctrl+l
   sleep 0.3
   xdotool type --clearmodifiers --delay 2 "$path"
@@ -58,16 +62,19 @@ choose_folder() {
 }
 xdotool mousemove --window "$window" 350 424 click 1
 for attempt in incorrect correct; do
+  echo "Native suite authentication: $attempt generated passphrase attempt"
   choose_folder 'Choose the encrypted suite backup folder' "$fixture/encrypted-fixture"
   choose_folder 'Choose a parent for recovered records' "$fixture"
   review=$(timeout 15s xdotool search --sync --onlyvisible --name '^Review new directory$')
   [[ $review =~ ^[0-9]+$ ]] || exit 1
-  xdotool windowactivate --sync "$review"
+  echo 'Native new-directory review opened'
+  timeout 10s xdotool windowactivate --sync "$review"
   sleep 0.3
   xdotool key --clearmodifiers shift+Tab Return
   prompt=$(timeout 15s xdotool search --sync --onlyvisible --name '^Authenticate suite recovery$')
   [[ $prompt =~ ^[0-9]+$ ]] || exit 1
-  xdotool windowactivate --sync "$prompt"
+  echo 'Native suite passphrase prompt opened'
+  timeout 10s xdotool windowactivate --sync "$prompt"
   sleep 0.3
   if [[ $attempt == incorrect ]]; then password='Wrong generated UI passphrase'; else password='Generated UI fixture passphrase'; fi
   xdotool type --clearmodifiers --delay 2 "$password"
