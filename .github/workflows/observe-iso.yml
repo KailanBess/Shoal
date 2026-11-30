@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.label.name == 'shoal-observe-preview') && 'shoal-retained-observation' || format('ignored-observation-{0}', github.run_id) }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-observe-preview')) && 'shoal-retained-observation' || format('ignored-observation-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
@@ -36,6 +36,8 @@ jobs:
           if(!Number.isSafeInteger(r.runId)||r.runId<=0||!['shoal','baseline'].includes(r.kind)) throw Error('Invalid retained build');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\n`);
           JS
+      - name: Preflight unprivileged observer identity
+        run: bash scripts/run-observer.sh --check
       - name: Download the retained ISO without rebuilding it
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -56,13 +58,7 @@ jobs:
         run: |
           images=(out/*.iso)
           test "${#images[@]}" = 1 && test -f "${images[0]}"
-          observer=(/usr/bin/python3)
-          if [[ -c /dev/kvm ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]] && getent group kvm; then
-            # Add the existing KVM group only to this unprivileged process, without
-            # changing group membership or device permissions on the host.
-            observer=(sudo --user="$(id -un)" --group=kvm /usr/bin/python3)
-          fi
-          "${observer[@]}" scripts/observe-vm.py "${images[0]}" reports/vm --seconds 300 --inspect-session
+          bash scripts/run-observer.sh "${images[0]}" reports/vm --seconds 300 --inspect-session
       - name: Retain frames and logs for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -1,0 +1,107 @@
+name: Publish reviewed development preview
+
+on:
+  push:
+    branches: [main]
+    paths: [config/release-request.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shoal-preview-publication
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.request.outputs.enabled }}
+      preparedRun: ${{ steps.request.outputs.preparedRun }}
+      tag: ${{ steps.request.outputs.tag }}
+      buildSource: ${{ steps.request.outputs.buildSource }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate explicit publication request
+        id: request
+        run: node scripts/validate-release-request.mjs
+
+  publish:
+    needs: request
+    if: needs.request.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_SOURCE: ${{ needs.request.outputs.buildSource }}
+      PREVIEW_TAG: ${{ needs.request.outputs.tag }}
+    steps:
+      - name: Check out merged publication source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify successful evidence, same ISO and main ancestry
+        run: node scripts/validate-release-request.mjs --check-runs
+      - name: Download previously prepared exact assets
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.request.outputs.preparedRun }}
+          repository: KailanBess/Shoal
+          name: shoal-prepared-download-${{ needs.request.outputs.preparedRun }}
+          path: build/publish/
+      - name: Verify all parts and reconstructed ISO hash
+        run: node scripts/verify-download.mjs build/publish
+      - name: Read exact build source archives
+        id: sources
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import cp from 'node:child_process';
+          const sha=process.env.BUILD_SOURCE;
+          const get=p=>JSON.parse(cp.execFileSync('git',['show',`${sha}:${p}`],{encoding:'utf8'}));
+          const upstream=get('config/source-lock.json').upstream.commit;
+          const fishbowl=get('config/preview.json').fishbowl.commit;
+          if(![upstream,fishbowl].every(x=>/^[a-f0-9]{40}$/.test(x)))throw Error('Invalid exact source archive');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`upstream=${upstream}\nfishbowl=${fishbowl}\n`);
+          JS
+      - name: Check out the built upstream source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: CachyOS/CachyOS-Live-ISO
+          ref: ${{ steps.sources.outputs.upstream }}
+          path: sources/cachyos
+          persist-credentials: false
+      - name: Check out the built FishBowl source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KailanBess/FishBowl
+          ref: ${{ steps.sources.outputs.fishbowl }}
+          path: sources/fishbowl
+          persist-credentials: false
+      - name: Retain exact integration sources and current evidence
+        run: |
+          git archive --format=tar.gz --prefix=Shoal/ -o build/publish/source-Shoal.tar.gz "$BUILD_SOURCE"
+          git -C sources/cachyos archive --format=tar.gz --prefix=CachyOS-Live-ISO/ -o "$GITHUB_WORKSPACE/build/publish/source-CachyOS-Live-ISO.tar.gz" HEAD
+          git -C sources/fishbowl archive --format=tar.gz --prefix=FishBowl/ -o "$GITHUB_WORKSPACE/build/publish/source-FishBowl.tar.gz" HEAD
+          cp config/release-request.json docs/BUILD-EVIDENCE.md docs/THIRD-PARTY.md docs/DOWNLOAD.md build/publish/
+          (cd build/publish && sha256sum source-*.tar.gz iso-notices.tar.gz inventory.json > SOURCE-NOTICE-SHA256SUMS)
+      - name: Create, verify and publish only a development prerelease
+        run: node scripts/publish-preview.mjs build/publish
+      - name: Stream and verify actual public downloads
+        run: node scripts/verify-public-download.mjs build/publish
+      - name: Retain public download verification
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-public-download-verification-${{ github.run_id }}
+          path: reports/publication/
+          if-no-files-found: warn
+          retention-days: 14
