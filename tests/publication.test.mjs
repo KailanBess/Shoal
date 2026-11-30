@@ -19,11 +19,16 @@ test('publication refuses unreviewed captures, mismatched image evidence and uns
   const ancestors = [];
   checkPublicationRuns(request, api, sha => ancestors.push(sha));
   assert.equal(ancestors.length, 3);
+  checkPublicationRuns(request, endpoint => {
+    const value = api(endpoint);
+    if (endpoint.endsWith('/' + request.buildRun)) return {...value, conclusion: 'failure'};
+    return value;
+  }, () => {});
   request.observationRun = request.buildRun;
   checkPublicationRuns(request, api, () => {});
   request.observationRun = 2;
   image = 99;
   assert.throws(() => checkPublicationRuns(request, api, () => {}), /different image/);
   conclusion = 'cancelled';
-  assert.throws(() => checkPublicationRuns(request, api, () => {}), /Unqualified/);
+  assert.throws(() => checkPublicationRuns(request, api, () => {}), /Unqualified|Evidence job/);
 });

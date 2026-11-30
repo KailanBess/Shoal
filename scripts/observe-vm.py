@@ -13,6 +13,14 @@ import socket
 import subprocess
 import time
 
+DIAGNOSTIC_COMMANDS = (
+    ("login-journal", "sudo journalctl -b -u plasmalogin --no-pager -n 20"),
+    ("boot-errors", "sudo journalctl -b -p err --no-pager -n 20"),
+    ("package-query", "pacman --color never --query aquarium-shoal fishbowl-shoal"),
+    ("user-journal", "journalctl --user -b --no-pager -n 20"),
+    ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
+)
+
 
 class Qmp:
     def __init__(self, connection):
@@ -162,13 +170,7 @@ def observe(image, output, duration, inspect_session=False):
                 type_command(qmp, "systemctl --failed --no-pager")
                 time.sleep(3)
                 capture(qmp, output, "virtual-terminal-status", result)
-                for name, command in (
-                    ("login-journal", "sudo journalctl -b -u plasmalogin --no-pager -n 20"),
-                    ("boot-errors", "sudo journalctl -b -p err --no-pager -n 20"),
-                    ("package-query", "pacman --color never -Q aquarium-shoal fishbowl-shoal"),
-                    ("user-journal", "journalctl --user -b --no-pager -n 20"),
-                    ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
-                ):
+                for name, command in DIAGNOSTIC_COMMANDS:
                     type_command(qmp, command)
                     time.sleep(3)
                     capture(qmp, output, name, result)

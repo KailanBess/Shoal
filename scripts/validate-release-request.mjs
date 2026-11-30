@@ -18,7 +18,11 @@ export function checkPublicationRuns(request, api, ancestor) {
   const workflows = [['buildRun', '.github/workflows/preview-iso.yml', 'build'], ['observationRun', sameRunObservation ? '.github/workflows/preview-iso.yml' : '.github/workflows/observe-iso.yml', sameRunObservation ? 'observe-uefi' : 'observe'], ['preparedRun', '.github/workflows/prepare-download.yml', 'prepare']];
   for (const [key, workflow, jobName] of workflows) {
     const run = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}`);
-    if (run.status !== 'completed' || run.conclusion !== 'success' || run.path !== workflow || run.repository?.full_name !== 'KailanBess/Shoal' || !/^[a-f0-9]{40}$/.test(run.head_sha ?? '')) throw Error('Unqualified evidence run: ' + key);
+    // A separately corrected observer can qualify an unchanged retained ISO even
+    // if its original downstream capture job failed. The actual build job must
+    // still have succeeded; both the replacement observer and preparation must
+    // be successful, not merely have produced partial artifacts.
+    if (run.status !== 'completed' || (key !== 'buildRun' && run.conclusion !== 'success') || run.path !== workflow || run.repository?.full_name !== 'KailanBess/Shoal' || !/^[a-f0-9]{40}$/.test(run.head_sha ?? '')) throw Error('Unqualified evidence run: ' + key);
     if (key === 'buildRun' && run.head_sha !== request.buildSource) throw Error('Build source mismatch');
     const jobs = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}/jobs?per_page=100`).jobs;
     if (!Array.isArray(jobs) || !jobs.some(job => job.name === jobName && job.status === 'completed' && job.conclusion === 'success')) throw Error('Evidence job did not complete successfully: ' + jobName);

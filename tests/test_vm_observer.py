@@ -51,6 +51,9 @@ class QmpChecks(unittest.TestCase):
         self.assertTrue(all(c[0] == "send-key" for c in qmp.commands))
         with self.assertRaises(ValueError):
             observer.type_command(qmp, "a; b")
+        with patch.object(observer.time, "sleep"):
+            for _, command in observer.DIAGNOSTIC_COMMANDS:
+                observer.type_command(qmp, command)
 
 
 if __name__ == "__main__":
