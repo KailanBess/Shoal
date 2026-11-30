@@ -10,6 +10,19 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_captured_transient_lock_is_removed_only_for_exact_checkpoint_pid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory)
+            captured = snapshot / "var/lib/pacman/db.lck"
+            captured.parent.mkdir(parents=True)
+            captured.write_text("another transaction")
+            with self.assertRaises(ValueError):
+                system.remove_captured_lock(snapshot)
+            self.assertEqual(captured.read_text(), "another transaction")
+            captured.write_text(str(os.getpid()) + "\n")
+            system.remove_captured_lock(snapshot)
+            self.assertFalse(captured.exists())
+
     def test_installed_root_refuses_live_unexpected_device_and_filesystem(self):
         accepted = {"fstype": "btrfs", "target": "/", "source": "/dev/mapper/root[/@]", "fsroot": "/@"}
         self.assertEqual(system.installed_root(accepted, False), "/dev/mapper/root")

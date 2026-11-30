@@ -11,13 +11,32 @@ echo "SHOAL_LAB_BOOT_PHASE=$phase"
 [[ $(cat /etc/shoal-lab-marker) == installed ]]
 [[ $(findmnt -n -o FSTYPE /) == btrfs ]]
 [[ $(findmnt -n -o FSROOT /home) == /@home ]]
+[[ ! -e /var/lib/pacman/db.lck ]]
 [[ ! -e /etc/sudoers.d/g_wheel ]]
 [[ $(passwd -S root | cut -d ' ' -f2) == L ]]
+id -nG shoal | grep -w wheel
+if runuser -u shoal -- sudo -n true; then echo 'Unexpected passwordless administration'; exit 1; fi
+printf 'shoal-lab-only\n' | runuser -u shoal -- sudo -S -k true
 ! getent passwd liveuser
 pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal
-pacman --config /etc/aquarium/pacman-query.conf --color never --check aquarium-shoal fishbowl-shoal
+pacman --config /etc/aquarium/pacman-query.conf --color never --query --check aquarium-shoal fishbowl-shoal
 [[ $(cat /usr/share/shoal-lab/package-version) == 1 ]]
 pacman --config /etc/aquarium/pacman-query.conf --color never --query shoal-lab-fixture | grep -Fx 'shoal-lab-fixture 1.0-1'
+if [[ $phase == recovery || $phase == restored ]]; then
+  # A restored database must support another actual transaction, not only queries.
+  pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-1.pkg.tar
+  echo SHOAL_LAB_RECOVERED_PACKAGE_TRANSACTION_PASSED
+fi
+for app in fileorganizer deviceinventory workspacelauncher fishnet fishtank; do
+  if pacman --config /etc/aquarium/pacman-query.conf --query "$app-shoal" >/dev/null 2>&1; then
+    pacman --config /etc/aquarium/pacman-query.conf --color never --query --check "$app-shoal"
+    echo "SHOAL_LAB_APP_PRESENT=$app"
+  fi
+done
+if [[ -e /home/shoal/.local/share/AquariumDeviceInventory/inventory-v1.json ]]; then
+  python -c 'import json;d=json.load(open("/home/shoal/.local/share/AquariumDeviceInventory/inventory-v1.json"));assert d["Version"]==1;assert len(d["Records"])==1;assert d["Records"][0]["Name"]=="Generated installation fixture"'
+  echo SHOAL_LAB_INVENTORY_RECORD_PERSISTED
+fi
 mkdir -p /run/shoal-top
 mount -o subvolid=5 /dev/vda2 /run/shoal-top
 case "$phase" in
@@ -60,6 +79,6 @@ esac
 umount /run/shoal-top
 sync
 # Keep the real display/apps available for manually reviewed QMP captures.
-sleep 180
+if [[ $phase == restored ]]; then sleep 420; else sleep 180; fi
 echo "SHOAL_LAB_PHASE_COMPLETE=$phase"
 systemctl poweroff

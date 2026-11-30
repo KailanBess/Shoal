@@ -100,6 +100,14 @@ def write_record(path, record):
             os.close(descriptor)
 
 
+def remove_captured_lock(snapshot):
+    captured = snapshot / "var/lib/pacman/db.lck"
+    identity = captured.lstat()
+    if not stat.S_ISREG(identity.st_mode) or captured.read_text() != str(os.getpid()) + "\n":
+        raise ValueError("Snapshot did not contain this checkpoint's exact database lock")
+    captured.unlink()
+
+
 def checkpoint(observation):
     source = installed_root(observation["root"], observation["liveSession"])
     # An EFI backup that silently includes the whole root is not meaningful.
@@ -126,7 +134,13 @@ def checkpoint(observation):
             record_path = destination / "checkpoint.json"
             write_record(record_path, record)
             with package_database_lock():
-                command(["/usr/bin/btrfs", "subvolume", "snapshot", "-r", "/", str(destination / "root")], 180)
+                snapshot = destination / "root"
+                command(["/usr/bin/btrfs", "subvolume", "snapshot", "/", str(snapshot)], 180)
+                # The live lock protects consistency, but a stale captured copy
+                # must not block all future updates after recovery. Remove only
+                # our exact checkpoint PID lock, then seal the snapshot read-only.
+                remove_captured_lock(snapshot)
+                command(["/usr/bin/btrfs", "property", "set", "-t", "s", str(snapshot), "ro", "true"])
                 command(["/usr/bin/tar", "--create", "--file", str(destination / "boot.tar"),
                          "--one-file-system", "--directory", "/boot", "."], 180)
                 packages = command(["/usr/bin/pacman", "--config", "/etc/aquarium/pacman-query.conf", "--color", "never", "--query"])

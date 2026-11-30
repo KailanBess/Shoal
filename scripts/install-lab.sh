@@ -63,7 +63,10 @@ genfstab -U "$target" | awk '$2 == "/" { $4="rw,relatime,compress=zstd" } { prin
 arch-chroot "$target" /usr/bin/locale-gen
 arch-chroot "$target" /usr/bin/usermod -L root
 arch-chroot "$target" /usr/bin/userdel --force liveuser
-arch-chroot "$target" /usr/bin/useradd -m -u 1000 -s /bin/bash shoal
+arch-chroot "$target" /usr/bin/useradd -m -u 1000 -G wheel -s /bin/bash shoal
+printf '%%wheel ALL=(ALL:ALL) ALL\n' > "$target/etc/sudoers.d/10-shoal-wheel"
+chmod 440 "$target/etc/sudoers.d/10-shoal-wheel"
+arch-chroot "$target" /usr/bin/visudo --check
 # Public throwaway lab account only. Never reused as a production/default password.
 printf 'shoal:shoal-lab-only\n' | arch-chroot "$target" /usr/bin/chpasswd
 printf '[Autologin]\nUser=shoal\nSession=plasma.desktop\nRelogin=false\n' > "$target/etc/plasmalogin.conf"
@@ -79,7 +82,13 @@ for entry in shoal shoal-recovery; do
   printf 'title Shoal installation lab %s\nlinux /vmlinuz-linux-cachyos\ninitrd /initramfs-linux-cachyos.img\noptions root=UUID=%s rootflags=subvol=%s rw console=tty0 console=ttyS0,115200\n' "$entry" "$root_uuid" "$subvolume" > "$target/boot/loader/entries/$entry.conf"
 done
 install -Dm755 /mnt/shoal-fixture/installed-lab-phase.sh "$target/usr/local/lib/shoal-installed-lab-phase"
-install -Dm755 /mnt/shoal-fixture/shoal-system.py "$target/usr/bin/shoal-system"
+if [[ -e $target/usr/bin/shoal-system ]]; then
+  cmp /mnt/shoal-fixture/shoal-system.py "$target/usr/bin/shoal-system"
+else
+  # Preview.2 predates this helper: its source is explicit fixture injection.
+  # A future packaged helper must match the exact built image, never be replaced.
+  install -Dm755 /mnt/shoal-fixture/shoal-system.py "$target/usr/bin/shoal-system"
+fi
 cat > "$target/etc/systemd/system/shoal-installed-lab.service" <<'EOF'
 [Unit]
 Description=Disposable Shoal installation acceptance fixture
@@ -100,6 +109,11 @@ printf 'first\n' > "$target/home/shoal-lab-phase"
 install -d -o 1000 -g 1000 "$target/home/shoal/.local/share/shoal-lab"
 printf 'persistent-user-data\n' > "$target/home/shoal/.local/share/shoal-lab/save.txt"
 chown 1000:1000 "$target/home/shoal/.local/share/shoal-lab/save.txt"
+if arch-chroot "$target" /usr/bin/pacman --config /etc/aquarium/pacman-query.conf --query deviceinventory-shoal >/dev/null 2>&1; then
+  install -d -o 1000 -g 1000 "$target/home/shoal/.local/share/AquariumDeviceInventory"
+  printf '{"Version":1,"Records":[{"Name":"Generated installation fixture","Serial":"LAB-ONLY","Receipt":"","Warranty":null,"Maintenance":null}]}\n' > "$target/home/shoal/.local/share/AquariumDeviceInventory/inventory-v1.json"
+  chown 1000:1000 "$target/home/shoal/.local/share/AquariumDeviceInventory/inventory-v1.json"
+fi
 # Generated, lawful package-manager fixture; no network/download or third-party payload.
 mkdir "$target/home/shoal-lab-repository"
 for version in 1 2; do

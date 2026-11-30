@@ -90,17 +90,27 @@ def run_phase(arguments, output, name, result, install=False):
                 time.sleep(40)
                 observer.capture(qmp, phase, "desktop", phase_result)
                 if name == "restored":
-                    for app in ("aquarium", "fishbowl"):
+                    observed_serial = serial.read_text(errors="replace")
+                    apps = ["aquarium", "fishbowl"] + [app for app in ("fileorganizer", "deviceinventory", "workspacelauncher", "fishnet", "fishtank") if "SHOAL_LAB_APP_PRESENT=" + app + "\n" in observed_serial.replace("\r", "")]
+                    phase_result["appLaunchAttempts"] = apps
+                    for app in apps:
                         observer.send_key(qmp, "alt", "f2")
                         time.sleep(2)
                         observer.type_command(qmp, app)
                         time.sleep(25)
                         observer.capture(qmp, phase, "attempt-" + app, phase_result)
-                wait_marker(process, serial, "SHOAL_LAB_PHASE_COMPLETE=" + name, 240)
+                wait_marker(process, serial, "SHOAL_LAB_PHASE_COMPLETE=" + name, 480)
             process.wait(timeout=90)
             if process.returncode != 0:
                 raise RuntimeError("QEMU reported an unsuccessful guest shutdown")
             phase_result["result"] = "guest-checks-passed-display-review-required"
+        except Exception:
+            if qmp is not None and process.poll() is None:
+                try:
+                    observer.capture(qmp, phase, "failure-state", phase_result)
+                except (OSError, ValueError, RuntimeError):
+                    pass
+            raise
         finally:
             if process.poll() is None:
                 if qmp:
