@@ -61,7 +61,10 @@ class OfflineRecoveryChecks(unittest.TestCase):
                 recovery.validate_boot_entries(archive, files, "aaaa-bbbb", "@")
         check(entry)
         for changed in [entry.replace("aaaa-bbbb", "other-uuid"), entry.replace("subvol=@", "subvol=@other"),
-                        entry.replace("subvol=@", "subvolid=256"), entry.replace("rootflags=subvol=@", "rootflags=subvol=@,subvol=@other")]:
+                        entry.replace("subvol=@", "subvolid=256"), entry.replace("rootflags=subvol=@", "rootflags=subvol=@,subvol=@other"),
+                        'options root=UUID=aaaa-bbbb rootflags=subvol=@\n',
+                        entry.replace('linux /vmlinuz-generated\n', ''), entry.replace('initrd /initramfs-generated.img\n', ''),
+                        entry + 'efi /vmlinuz-generated\n']:
             with self.subTest(entry=changed), self.assertRaises(ValueError):
                 check(changed)
         with self.assertRaises(ValueError):
@@ -75,14 +78,52 @@ class OfflineRecoveryChecks(unittest.TestCase):
             (root / "etc").mkdir()
             (root / "etc/shoal-release").write_text(json.dumps({"name": "Shoal OS"}))
             fstab = root / "etc/fstab"
-            good = "UUID=aaaa-bbbb / btrfs defaults,subvol=@ 0 0\nUUID=EEEE-FFFF /boot vfat defaults 0 2\n"
+            good = "UUID=aaaa-bbbb / btrfs defaults,subvol=@ 0 0\nUUID=EEEE-FFFF /boot vfat defaults 0 2\nUUID=aaaa-bbbb /home btrfs defaults,subvol=@home 0 0\n"
             fstab.write_text(good)
-            recovery.validate_fstab(root, "aaaa-bbbb", "EEEE-FFFF", "@")
+            recovery.validate_fstab(root, "aaaa-bbbb", "EEEE-FFFF", "@", "aaaa-bbbb")
             for changed in [good.replace("EEEE-FFFF", "another-efi"), good.replace("subvol=@", "subvolid=256"),
-                            good + "UUID=other / btrfs subvol=@ 0 0\n"]:
+                            good + "UUID=other / btrfs subvol=@ 0 0\n", good.replace('subvol=@home', 'subvol=@/home'),
+                            good.replace('UUID=aaaa-bbbb /home', 'UUID=another-home /home'),
+                            good.replace('subvol=@home', 'subvolid=257')]:
                 fstab.write_text(changed)
                 with self.assertRaises(ValueError):
-                    recovery.validate_fstab(root, "aaaa-bbbb", "EEEE-FFFF", "@")
+                    recovery.validate_fstab(root, "aaaa-bbbb", "EEEE-FFFF", "@", "aaaa-bbbb")
+
+    def test_checkpoint_metadata_requires_disjoint_top_level_home(self):
+        import copy
+        identifier = '20261130T230000Z-abcdef123456'
+        value = {'schemaVersion': 2, 'id': identifier, 'state': 'complete', 'rootSnapshot': 'root', 'bootArchive': 'boot.tar',
+                 'bootSha256': 'a' * 64, 'mounts': {
+                     'root': {'fstype': 'btrfs', 'target': '/', 'uuid': 'aaaa-bbbb', 'fsroot': '/@'},
+                     'boot': {'fstype': 'vfat', 'target': '/boot', 'uuid': 'EEEE-FFFF'},
+                     'home': {'fstype': 'btrfs', 'target': '/home', 'uuid': 'aaaa-bbbb', 'fsroot': '/@home'}}}
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / identifier
+            directory.mkdir()
+            def check(candidate):
+                (directory / 'checkpoint.json').write_text(json.dumps(candidate))
+                # This tests the metadata contract; root ownership is a separate
+                # runtime guard and the CI test process is deliberately unprivileged.
+                with patch.object(recovery, 'private'):
+                    return recovery.checkpoint_record(directory, identifier, 'aaaa-bbbb', 'EEEE-FFFF')
+            if not hasattr(os, 'O_NOFOLLOW'):
+                self.enterContext(patch.object(recovery, 'regular', lambda path, limit: path.open('rb')))
+            self.assertEqual(check(value)[1], '@')
+            for key, replacement in [('fsroot', '/@/home'), ('uuid', 'another-home'), ('fstype', 'ext4')]:
+                changed = copy.deepcopy(value)
+                changed['mounts']['home'][key] = replacement
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    check(changed)
+
+    @unittest.skipIf(os.name == 'nt', 'FAT leaf-length boundary is exercised on Linux')
+    def test_long_valid_leaf_uses_a_short_sibling_temporary_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / ('vmlinuz-' + 'x' * 232)
+            self.assertEqual(len(destination.name), 240)
+            self.assertEqual(recovery.boot_name(destination.name), destination.name)
+            recovery.copy_member(io.BytesIO(b'generated kernel'), destination, len(b'generated kernel'))
+            self.assertEqual(destination.read_bytes(), b'generated kernel')
+            self.assertEqual([path.name for path in Path(directory).iterdir()], [destination.name])
 
     def test_layout_conflicts_are_refused_before_mutation(self):
         with self.assertRaises(ValueError):

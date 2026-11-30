@@ -118,6 +118,8 @@ def boot_name(name):
     if first == "EFI":
         if len(parts) > 1 and parts[1].lower() not in ("boot", "systemd", "linux"):
             raise ValueError("Shared or unsupported EFI vendor directory; automatic recovery refused")
+        if len(parts) > 2 and parts[1].lower() == "linux":
+            raise ValueError("Unified kernel image recovery is not qualified by this edition")
     elif first != "loader" and not re.fullmatch(r"(?:vmlinuz|initramfs|amd-ucode|intel-ucode)[A-Za-z0-9_.+-]*", first):
         raise ValueError("This EFI volume is not a dedicated supported Shoal boot volume")
     return name
@@ -189,7 +191,14 @@ def validate_boot_entries(archive, files, root_uuid, subvolume):
         if item.size > 64 * 1024:
             raise ValueError("Oversized boot entry")
         text = archive.extractfile(item).read().decode("utf-8")
-        options = [line.split(None, 1)[1] for line in text.splitlines() if line.startswith("options ")]
+        directives = []
+        for line in text.splitlines():
+            if line.lstrip().startswith("#"):
+                continue
+            match = re.fullmatch(r"\s*([A-Za-z][A-Za-z0-9-]*)\s+(.+?)\s*", line)
+            if match:
+                directives.append((match[1], match[2]))
+        options = [value for key, value in directives if key == "options"]
         if len(options) != 1:
             raise ValueError("Unsupported boot entry options")
         tokens = options[0].split()
@@ -202,14 +211,18 @@ def validate_boot_entries(archive, files, root_uuid, subvolume):
         subvols = [p for p in flags if p.startswith("subvol=")]
         if subvols not in (["subvol=" + subvolume], ["subvol=/" + subvolume]) or any(p.startswith("subvolid=") for p in flags):
             raise ValueError("Boot entry does not use the supported root subvolume name")
-        for line in text.splitlines():
-            if line.startswith(("linux ", "initrd ", "efi ")):
-                referenced = line.split(None, 1)[1].lstrip("/")
+        kernels = [value for key, value in directives if key == "linux"]
+        initial_ramdisks = [value for key, value in directives if key == "initrd"]
+        if len(kernels) != 1 or not initial_ramdisks or any(key in ("efi", "devicetree", "devicetree-overlay") for key, _ in directives):
+            raise ValueError("Require one supported plain kernel plus initramfs; EFI/UKI and device-tree entries are unqualified")
+        for key, value in directives:
+            if key in ("linux", "initrd"):
+                referenced = value.lstrip("/")
                 if referenced not in files:
                     raise ValueError("Boot entry references a missing archived kernel/initramfs")
 
 
-def validate_fstab(snapshot, root_uuid, efi_uuid, subvolume):
+def validate_fstab(snapshot, root_uuid, efi_uuid, subvolume, home_uuid):
     for component in (snapshot / "etc", snapshot / "etc/fstab", snapshot / "etc/shoal-release"):
         if component.is_symlink():
             raise ValueError("Linked checkpoint configuration is refused")
@@ -219,6 +232,7 @@ def validate_fstab(snapshot, root_uuid, efi_uuid, subvolume):
         lines = [line.split() for line in stream.read().decode().splitlines() if line.strip() and not line.lstrip().startswith("#")]
     roots = [line for line in lines if len(line) >= 4 and line[1] == "/"]
     boots = [line for line in lines if len(line) >= 4 and line[1] == "/boot"]
+    homes = [line for line in lines if len(line) >= 4 and line[1] == "/home"]
     if len(roots) != 1 or roots[0][:3] != ["UUID=" + root_uuid, "/", "btrfs"]:
         raise ValueError("Checkpoint fstab does not match the selected root")
     flags = roots[0][3].split(",")
@@ -227,6 +241,12 @@ def validate_fstab(snapshot, root_uuid, efi_uuid, subvolume):
         raise ValueError("Checkpoint fstab requires an unsupported root layout")
     if len(boots) != 1 or boots[0][:3] != ["UUID=" + efi_uuid, "/boot", "vfat"]:
         raise ValueError("Checkpoint fstab does not match the selected EFI volume")
+    if subvolume in ("@home", "@shoal-recovery") or home_uuid != root_uuid or len(homes) != 1 or homes[0][:3] != ["UUID=" + home_uuid, "/home", "btrfs"]:
+        raise ValueError("Checkpoint fstab does not preserve the supported separate home subvolume")
+    flags = homes[0][3].split(",")
+    subvols = [p for p in flags if p.startswith("subvol=")]
+    if subvols not in (["subvol=@home"], ["subvol=/@home"]) or any(p.startswith("subvolid=") for p in flags):
+        raise ValueError("Checkpoint home must be top-level @home, disjoint from the renamed root")
 
 
 def checkpoint_record(directory, identifier, root_uuid, efi_uuid):
@@ -245,13 +265,16 @@ def checkpoint_record(directory, identifier, root_uuid, efi_uuid):
     subvolume = mounts["root"]["fsroot"].removeprefix("/")
     if not ROOT.fullmatch(subvolume):
         raise ValueError("Recovery requires a single named root subvolume")
+    home = mounts["home"]
+    if subvolume in ("@home", "@shoal-recovery") or home.get("target") != "/home" or home.get("fstype") != "btrfs" or home.get("fsroot") != "/@home" or home.get("uuid") != root_uuid:
+        raise ValueError("Checkpoint home must remain a disjoint top-level @home subvolume")
     if not re.fullmatch(r"[a-f0-9]{64}", value.get("bootSha256") or ""):
         raise ValueError("Missing EFI integrity evidence")
     return value, subvolume
 
 
 def copy_member(source, destination, size):
-    temporary = destination.with_name(destination.name + ".shoal-new-" + uuid.uuid4().hex)
+    temporary = destination.with_name(".shoal-new-" + uuid.uuid4().hex)
     with temporary.open("xb") as output:
         remaining = size
         while remaining:
@@ -320,7 +343,11 @@ def recover(arguments):
         snapshot = directory / "root"
         if snapshot.is_symlink() or command(["/usr/bin/btrfs", "property", "get", "-t", "s", str(snapshot), "ro"]).strip() != "ro=true":
             raise ValueError("Checkpoint root must remain a read-only Btrfs snapshot")
-        validate_fstab(snapshot, root["uuid"], efi["uuid"], subvolume)
+        validate_fstab(snapshot, root["uuid"], efi["uuid"], subvolume, value["mounts"]["home"]["uuid"])
+        home = top / "@home"
+        if home.is_symlink() or not home.is_dir():
+            raise ValueError("Expected a separate top-level home subvolume")
+        command(["/usr/bin/btrfs", "subvolume", "show", str(home)])
         current = top / subvolume
         if current.is_symlink() or not current.is_dir():
             raise ValueError("Current root subvolume is missing; inspect an interrupted recovery manually")

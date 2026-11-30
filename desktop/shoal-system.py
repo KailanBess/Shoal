@@ -143,6 +143,8 @@ def checkpoint(observation):
             raise ValueError("Stable root and EFI filesystem UUIDs are required")
     if not re.fullmatch(r"/@[A-Za-z0-9_-]{0,47}", observation["root"].get("fsroot") or ""):
         raise ValueError("This checkpoint edition requires a single named root subvolume")
+    if observation["root"]["fsroot"] in ("/@home", "/@shoal-recovery") or observation["home"].get("fstype") != "btrfs" or observation["home"].get("fsroot") != "/@home" or observation["home"].get("uuid") != observation["root"]["uuid"]:
+        raise ValueError("This checkpoint edition requires disjoint top-level root and @home subvolumes on the same Btrfs filesystem")
     identifier = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
     with mounted_top(source) as top:
         observed = mount_info(str(top))

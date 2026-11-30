@@ -34,6 +34,20 @@ class SystemCheckpointChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             system.checkpoint(observation)
 
+    def test_nested_or_wrong_filesystem_home_is_refused_before_mount(self):
+        import copy
+        mount = {"fstype": "btrfs", "target": "/", "source": "/dev/vda2[/@]", "fsroot": "/@", "uuid": "aaaa-bbbb"}
+        observation = {"root": mount, "liveSession": False, "packageDatabase": mount, "systemPrograms": mount, "systemConfiguration": mount,
+                       "boot": {"target": "/boot", "fstype": "vfat", "uuid": "EEEE-FFFF"},
+                       "home": {"target": "/home", "fstype": "btrfs", "uuid": "aaaa-bbbb", "fsroot": "/@home"}}
+        for key, value in [('fsroot', '/@/home'), ('uuid', 'another-home'), ('fstype', 'ext4')]:
+            changed = copy.deepcopy(observation)
+            changed['home'][key] = value
+            with self.subTest(key=key), patch.object(system, 'mounted_top') as mount_top:
+                with self.assertRaises(ValueError):
+                    system.checkpoint(changed)
+                mount_top.assert_not_called()
+
     def test_captured_transient_lock_is_removed_only_for_exact_checkpoint_pid(self):
         with tempfile.TemporaryDirectory() as directory:
             snapshot = Path(directory)
