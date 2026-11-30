@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "windowsReference": "https://github.com/KailanBess/FishTank",
+  "commit": "ad2d92319c19ac6d142b12849b1476fe0f457bfa",
+  "version": "0.20.0",
+  "iconPath": "desktop/app.ico",
+  "iconSha256": "7eb2302ef9c23e4a024fe8a387b62c78cf3c176e36b921ecd8184ecb91ffd122"
+}

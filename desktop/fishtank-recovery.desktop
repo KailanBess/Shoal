@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FishTank Recovery
+Exec=fishtank --recovery %f
+Icon=/usr/share/pixmaps/fishtank.ico
+Terminal=false
+NoDisplay=true
+MimeType=application/x-fishtank-recovery;

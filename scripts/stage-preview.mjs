@@ -67,7 +67,7 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
   }
   const packages = readFileSync(resolve(target, 'packages_desktop.x86_64'), 'utf8').trim().split(/\r?\n/);
   put('packages.x86_64', [...new Set([...packages, 'python', 'tk', 'xorg-xwayland', 'pacman-contrib', 'fishbowl-shoal', 'aquarium-shoal',
-    'shoal-system', 'shoal-installer', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal'])].join('\n') + '\n');
+    'shoal-system', 'shoal-installer', 'fishtank-shoal', 'clamav', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal'])].join('\n') + '\n');
   // Signed upstream repositories remain required. Only the package made inside this
   // isolated build is unsigned, and it has a dedicated file:// repository.
   let pacman = readFileSync(resolve(target, 'pacman.conf'), 'utf8');

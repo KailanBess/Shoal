@@ -112,6 +112,16 @@ mapfile -t system_packages < <(find build/system -maxdepth 1 -type f -name 'shoa
 [[ ${#system_packages[@]} == 1 ]] || { echo 'Expected one system helper package.'; exit 1; }
 cp "${system_packages[0]}" build/packages/
 
+mkdir -p build/fishtank/source
+cp packages/fishtank/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishtank/
+git archive HEAD src tests desktop | tar -x -C build/fishtank/source
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nFishTank native Linux edition. Windows reference/icon origin: FishTank ad2d92319c19ac6d142b12849b1476fe0f457bfa; packages/fishtank/REFERENCE.json. No Windows-protected credential migration.\n' "$(git rev-parse HEAD)" > build/fishtank/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/fishtank
+runuser -u shoal-build -- bash -c 'cd /work/build/fishtank && makepkg --noconfirm --nodeps'
+mapfile -t fishtank_packages < <(find build/fishtank -maxdepth 1 -type f -name 'fishtank-shoal-*.pkg.tar.zst')
+[[ ${#fishtank_packages[@]} == 1 ]] || { echo 'Expected one native FishTank package.'; exit 1; }
+cp "${fishtank_packages[0]}" build/packages/
+
 mkdir -p build/installer/source
 cp packages/installer/PKGBUILD build/installer/
 git archive HEAD desktop config | tar -x -C build/installer/source
@@ -129,10 +139,13 @@ find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {}
 tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-dependency-notices.tar.gz .
 tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
 tar -C build/utilities/src/dependency-notices -czf build/reports/utilities-dependency-notices.tar.gz .
+tar -C build/fishtank/src/dependency-notices -czf build/reports/fishtank-dependency-notices.tar.gz .
 cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
 cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
 cp build/utilities/src/dependency-notices/packages.json build/reports/utilities-nuget-packages.json
+cp build/fishtank/src/dependency-notices/packages.json build/reports/fishtank-nuget-packages.json
 find build/utilities/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
+find build/fishtank/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH
