@@ -1,0 +1,60 @@
+# Native standalone utilities; all source/dependency records are retained by the Shoal builder.
+pkgbase=aquarium-utilities-shoal
+pkgname=('aquarium-utilities-runtime-shoal' 'fileorganizer-shoal' 'deviceinventory-shoal' 'workspacelauncher-shoal')
+pkgver=0.1.0pre1
+pkgrel=1
+pkgdesc='Native Aquarium family Linux utilities'
+arch=('x86_64')
+url='https://github.com/KailanBess/Shoal'
+license=('LicenseRef-Shoal-owner-review-pending')
+makedepends=('dotnet-sdk>=10')
+options=('!strip' '!debug')
+source=()
+sha256sums=()
+build() {
+  cd "$startdir/source"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+  export DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet publish src/Shoal.Utilities -c Release -r linux-x64 --self-contained true \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "$srcdir/publish" --nologo
+  python "$startdir/collect-dependency-notices.py" "$srcdir/nuget" "$srcdir/dependency-notices" "$startdir/MIT-permission.txt"
+}
+check() {
+  cd "$startdir/source"
+  export DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet run --project tests/Shoal.Utilities.Checks -c Release
+}
+package_aquarium-utilities-runtime-shoal() {
+  pkgdesc='Shared native runtime for independent Aquarium Linux utilities'
+  depends=('fontconfig' 'libx11' 'libice' 'libsm' 'libxcb' 'zlib' 'icu')
+  install -d "$pkgdir/usr/lib/aquarium-utilities"
+  cp -a "$srcdir/publish/." "$pkgdir/usr/lib/aquarium-utilities/"
+  install -Dm644 "$startdir/source/src/Aquarium.Linux/Assets/Aquarium.ico" "$pkgdir/usr/share/pixmaps/aquarium-utilities.ico"
+  install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
+  cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
+}
+_utility() {
+  install -d "$pkgdir/usr/bin"
+  printf '#!/bin/sh\nexec /usr/lib/aquarium-utilities/Shoal.Utilities %s "$@"\n' "$2" > "$pkgdir/usr/bin/$1"
+  chmod 755 "$pkgdir/usr/bin/$1"
+  install -Dm644 "$startdir/source/desktop/$1.desktop" "$pkgdir/usr/share/applications/$1.desktop"
+}
+package_fileorganizer-shoal() {
+  pkgdesc='File Organizer: reviewed moves, browsing, comparisons and recovery journals'
+  depends=("aquarium-utilities-runtime-shoal=$pkgver-$pkgrel")
+  provides=('fileorganizer')
+  _utility fileorganizer organizer
+}
+package_deviceinventory-shoal() {
+  pkgdesc='Device Inventory: local device, warranty and maintenance records'
+  depends=("aquarium-utilities-runtime-shoal=$pkgver-$pkgrel")
+  provides=('deviceinventory')
+  _utility deviceinventory inventory
+}
+package_workspacelauncher-shoal() {
+  pkgdesc='Workspace Launcher: reviewed Linux application groups'
+  depends=("aquarium-utilities-runtime-shoal=$pkgver-$pkgrel")
+  provides=('workspacelauncher')
+  _utility workspacelauncher workspaces
+}
