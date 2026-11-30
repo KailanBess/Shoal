@@ -22,7 +22,7 @@ pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-s
 pacman --config /etc/aquarium/pacman-query.conf --color never --query --check aquarium-shoal fishbowl-shoal
 [[ $(cat /usr/share/shoal-lab/package-version) == 1 ]]
 pacman --config /etc/aquarium/pacman-query.conf --color never --query shoal-lab-fixture | grep -Fx 'shoal-lab-fixture 1.0-1'
-if [[ $phase == recovery || $phase == restored ]]; then
+if [[ $phase == recovery || $phase == restored || $phase == paired-restored ]]; then
   # A restored database must support another actual transaction, not only queries.
   pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-1.pkg.tar
   echo SHOAL_LAB_RECOVERED_PACKAGE_TRANSACTION_PASSED
@@ -74,11 +74,55 @@ case "$phase" in
     systemctl --failed --no-pager
     echo SHOAL_LAB_RESTORED_BOOT_PASSED
     ;;
+  paired-restored)
+    [[ $(findmnt -n -o FSROOT /) == /@ ]]
+    python - <<'PY'
+import hashlib,json,pathlib,tarfile
+top=pathlib.Path('/run/shoal-top')
+checkpoint=json.load(open('/home/shoal-lab-paired-checkpoint.json'))['checkpoint']['id']
+folder=top/'@shoal-recovery'/checkpoint
+record=json.loads((folder/'checkpoint.json').read_text())
+assert record['schemaVersion']==2 and record['state']=='complete'
+with tarfile.open(folder/'boot.tar') as archive:
+    for member in archive:
+        if member.isfile():
+            name=member.name.removeprefix('./')
+            actual=pathlib.Path('/boot')/name
+            with archive.extractfile(member) as expected, actual.open('rb') as restored:
+                assert hashlib.file_digest(expected,'sha256').digest()==hashlib.file_digest(restored,'sha256').digest(),name
+operations=[p for p in (top/'@shoal-recovery').glob('restore-*/restore.json') if json.loads(p.read_text()).get('checkpoint')==checkpoint]
+assert len(operations)==1
+operation=json.loads(operations[0].read_text())
+assert operation['state']=='complete'
+assert (top/operation['previousRoot']/'etc/shoal-lab-marker').read_text().strip()=='paired-root-damage'
+assert (operations[0].parent/'previous-boot.tar').is_file()
+assert not pathlib.Path('/boot/loader/obsolete.conf').exists()
+print('SHOAL_LAB_PAIRED_ROOT_EFI_HASHES_PASSED')
+PY
+    echo SHOAL_LAB_PAIRED_RESTORED_BOOT_PASSED
+    ;;
   *) exit 1 ;;
 esac
 umount /run/shoal-top
 sync
 # Keep the real display/apps available for manually reviewed QMP captures.
-if [[ $phase == restored ]]; then sleep 420; else sleep 180; fi
+if [[ $phase == restored || $phase == paired-restored ]]; then sleep 420; else sleep 180; fi
+if [[ $phase == restored ]]; then
+  # This additional scenario exercises actual paired EFI/root replacement from
+  # a live image. The old recovery entry points at another root and is excluded
+  # from the supported dedicated-root checkpoint before capture.
+  rm -f /boot/loader/entries/shoal-recovery.conf
+  # Earlier lab boots deliberately allow @recovery through the kernel command
+  # line. The explicit paired edition accepts the ordinary named-root fstab.
+  awk '$2 == "/" { $4="rw,relatime,compress=zstd,subvol=@" } { print }' /etc/fstab > /etc/fstab.shoal-lab-new
+  mv /etc/fstab.shoal-lab-new /etc/fstab
+  shoal-system checkpoint | tee /home/shoal-lab-paired-checkpoint.json
+  pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-2.pkg.tar
+  printf 'paired-root-damage\n' > /etc/shoal-lab-marker
+  # Deliberately unbootable kernel bytes exist only on this private VM disk.
+  printf 'generated corrupt kernel fixture\n' > /boot/vmlinuz-linux-cachyos
+  printf 'obsolete generated EFI file\n' > /boot/loader/obsolete.conf
+  printf 'paired-restored\n' > /home/shoal-lab-phase
+fi
 echo "SHOAL_LAB_PHASE_COMPLETE=$phase"
 systemctl poweroff

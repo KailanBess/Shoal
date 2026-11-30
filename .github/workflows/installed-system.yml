@@ -32,6 +32,7 @@ jobs:
         run: |
           bash -n scripts/install-lab.sh
           bash -n scripts/installed-lab-phase.sh
+          bash -n scripts/recover-lab.sh
           python3 -m py_compile scripts/observe-installed.py
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -78,4 +79,4 @@ jobs:
           retention-days: 14
       - name: State acceptance scope
         if: always()
-        run: echo 'Offline extraction into a private 32GiB QEMU disk only. Captures require review; this does not qualify upstream Calamares, physical installation, kernel update rollback or Secure Boot.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Offline extraction into a private 32GiB QEMU disk only, with controlled root/package damage and a separate paired EFI/root recovery scenario. Review all serial markers and captures; this does not qualify Calamares, real online kernel upgrades, power-loss recovery, physical installation or Secure Boot.' >> "$GITHUB_STEP_SUMMARY"

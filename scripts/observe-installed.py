@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Install a verified development ISO only onto a newly created private QEMU disk.
 
-Three boots without optical media exercise persistence, a recovery root, then the
-restored root. No host disk, bridged network, USB passthrough or writable host share.
+Installed boots without optical media exercise persistence and root recovery.
+A separate live boot applies paired root/EFI recovery before one more disk-only
+boot. No host disk, bridged network, USB passthrough or writable host share.
 """
 import json
 import os
@@ -80,16 +81,17 @@ def run_phase(arguments, output, name, result, install=False):
                 observer.send_key(qmp, "ret")
                 time.sleep(2)
                 # Only fixed commands, typed into the disposable guest terminal.
-                for command in ("sudo mkdir /mnt/shoal-fixture", "sudo mount -t 9p -o ro fixture /mnt/shoal-fixture", "sudo bash /mnt/shoal-fixture/install-lab.sh"):
+                script = "recover-lab.sh" if name == "paired-recovery" else "install-lab.sh"
+                for command in ("sudo mkdir /mnt/shoal-fixture", "sudo mount -t 9p -o ro fixture /mnt/shoal-fixture", "sudo bash /mnt/shoal-fixture/" + script):
                     observer.type_command(qmp, command)
                     time.sleep(3)
-                wait_marker(process, serial, "SHOAL_LAB_INSTALL_READY", 1500)
+                wait_marker(process, serial, "SHOAL_LAB_PAIRED_RECOVERY_READY" if name == "paired-recovery" else "SHOAL_LAB_INSTALL_READY", 1500)
             else:
-                marker = {"first": "SHOAL_LAB_FIRST_BOOT_PASSED", "recovery": "SHOAL_LAB_RECOVERY_BOOT_PASSED", "restored": "SHOAL_LAB_RESTORED_BOOT_PASSED"}[name]
+                marker = {"first": "SHOAL_LAB_FIRST_BOOT_PASSED", "recovery": "SHOAL_LAB_RECOVERY_BOOT_PASSED", "restored": "SHOAL_LAB_RESTORED_BOOT_PASSED", "paired-restored": "SHOAL_LAB_PAIRED_RESTORED_BOOT_PASSED"}[name]
                 wait_marker(process, serial, marker, 300)
                 time.sleep(40)
                 observer.capture(qmp, phase, "desktop", phase_result)
-                if name == "restored":
+                if name in ("restored", "paired-restored"):
                     observed_serial = serial.read_text(errors="replace")
                     apps = ["aquarium", "fishbowl"] + [app for app in ("fileorganizer", "deviceinventory", "workspacelauncher", "fishnet", "fishtank") if "SHOAL_LAB_APP_PRESENT=" + app + "\n" in observed_serial.replace("\r", "")]
                     phase_result["appLaunchAttempts"] = apps
@@ -144,9 +146,10 @@ def main():
     output.mkdir(parents=True)
     fixture = output / "fixture"
     fixture.mkdir()
-    for name in ("install-lab.sh", "installed-lab-phase.sh"):
+    for name in ("install-lab.sh", "installed-lab-phase.sh", "recover-lab.sh"):
         shutil.copyfile(project / "scripts" / name, fixture / name)
     shutil.copyfile(project / "desktop/shoal-system.py", fixture / "shoal-system.py")
+    shutil.copyfile(project / "desktop/shoal-recovery.py", fixture / "shoal-recovery.py")
     variables = output / "uefi-vars.fd"
     shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
     disk = output / "installed.qcow2"
@@ -158,11 +161,13 @@ def main():
             "-drive", "if=none,id=system,format=qcow2,file=" + str(disk), "-device", "virtio-blk-pci,drive=system,serial=SHOAL_LAB_ONLY"]
     result = {"qualification": "incomplete", "display": "manual-review-required", "physicalHardware": "not-tested",
               "fixture": "private-32GiB-qcow2-UEFI-KVM-8GiB-2cpu-network-disabled", "phases": [],
-              "scope": "offline laboratory extraction; not upstream Calamares installer acceptance or kernel/update rollback"}
+              "scope": "offline laboratory extraction and controlled paired EFI/root damage recovery; not Calamares, online kernel upgrades or interruption acceptance"}
     try:
         run_phase(base + ["-boot", "order=d", "-cdrom", str(image), "-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"], output, "install", result, install=True)
         for name in ("first", "recovery", "restored"):
             run_phase(base + ["-boot", "order=c"], output, name, result)
+        run_phase(base + ["-boot", "order=d", "-cdrom", str(image), "-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"], output, "paired-recovery", result, install=True)
+        run_phase(base + ["-boot", "order=c"], output, "paired-restored", result)
         result["qualification"] = "guest-checks-passed-display-review-required"
     finally:
         (output / "installed-observation.json").write_text(json.dumps(result, indent=2) + "\n")
