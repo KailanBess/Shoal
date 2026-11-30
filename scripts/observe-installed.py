@@ -136,6 +136,7 @@ def main():
     fixture.mkdir()
     for name in ("install-lab.sh", "installed-lab-phase.sh"):
         shutil.copyfile(project / "scripts" / name, fixture / name)
+    shutil.copyfile(project / "desktop/shoal-system.py", fixture / "shoal-system.py")
     variables = output / "uefi-vars.fd"
     shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
     disk = output / "installed.qcow2"

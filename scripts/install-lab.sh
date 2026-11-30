@@ -62,7 +62,7 @@ EOF
 genfstab -U "$target" | awk '$2 == "/" { $4="rw,relatime,compress=zstd" } { print }' > "$target/etc/fstab"
 arch-chroot "$target" /usr/bin/locale-gen
 arch-chroot "$target" /usr/bin/usermod -L root
-arch-chroot "$target" /usr/bin/userdel liveuser
+arch-chroot "$target" /usr/bin/userdel --force liveuser
 arch-chroot "$target" /usr/bin/useradd -m -u 1000 -s /bin/bash shoal
 # Public throwaway lab account only. Never reused as a production/default password.
 printf 'shoal:shoal-lab-only\n' | arch-chroot "$target" /usr/bin/chpasswd
@@ -79,6 +79,7 @@ for entry in shoal shoal-recovery; do
   printf 'title Shoal installation lab %s\nlinux /vmlinuz-linux-cachyos\ninitrd /initramfs-linux-cachyos.img\noptions root=UUID=%s rootflags=subvol=%s rw console=tty0 console=ttyS0,115200\n' "$entry" "$root_uuid" "$subvolume" > "$target/boot/loader/entries/$entry.conf"
 done
 install -Dm755 /mnt/shoal-fixture/installed-lab-phase.sh "$target/usr/local/lib/shoal-installed-lab-phase"
+install -Dm755 /mnt/shoal-fixture/shoal-system.py "$target/usr/bin/shoal-system"
 cat > "$target/etc/systemd/system/shoal-installed-lab.service" <<'EOF'
 [Unit]
 Description=Disposable Shoal installation acceptance fixture
@@ -99,6 +100,16 @@ printf 'first\n' > "$target/home/shoal-lab-phase"
 install -d -o 1000 -g 1000 "$target/home/shoal/.local/share/shoal-lab"
 printf 'persistent-user-data\n' > "$target/home/shoal/.local/share/shoal-lab/save.txt"
 chown 1000:1000 "$target/home/shoal/.local/share/shoal-lab/save.txt"
+# Generated, lawful package-manager fixture; no network/download or third-party payload.
+mkdir "$target/home/shoal-lab-repository"
+for version in 1 2; do
+  fixture_root=$(mktemp -d /run/shoal-package.XXXXXX)
+  mkdir -p "$fixture_root/usr/share/shoal-lab"
+  printf '%s\n' "$version" > "$fixture_root/usr/share/shoal-lab/package-version"
+  printf 'pkgname = shoal-lab-fixture\npkgbase = shoal-lab-fixture\npkgver = %s.0-1\npkgdesc = Generated disposable acceptance fixture\nurl = https://github.com/KailanBess/Shoal\nbuilddate = 1700000000\npackager = Shoal installation laboratory\nsize = 2\narch = any\nlicense = CC0-1.0\n' "$version" > "$fixture_root/.PKGINFO"
+  bsdtar -cf "$target/home/shoal-lab-repository/fixture-$version.pkg.tar" -C "$fixture_root" .PKGINFO usr
+done
+arch-chroot "$target" /usr/bin/pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-1.pkg.tar
 arch-chroot "$target" /usr/bin/pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal
 sync
 umount -R "$target"

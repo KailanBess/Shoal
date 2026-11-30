@@ -16,12 +16,19 @@ echo "SHOAL_LAB_BOOT_PHASE=$phase"
 ! getent passwd liveuser
 pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal
 pacman --config /etc/aquarium/pacman-query.conf --color never --check aquarium-shoal fishbowl-shoal
+[[ $(cat /usr/share/shoal-lab/package-version) == 1 ]]
+pacman --config /etc/aquarium/pacman-query.conf --color never --query shoal-lab-fixture | grep -Fx 'shoal-lab-fixture 1.0-1'
 mkdir -p /run/shoal-top
 mount -o subvolid=5 /dev/vda2 /run/shoal-top
 case "$phase" in
   first)
     [[ $(findmnt -n -o FSROOT /) == /@ ]]
+    shoal-system status
+    shoal-system checkpoint
     btrfs subvolume snapshot / /run/shoal-top/@recovery
+    pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-2.pkg.tar
+    [[ $(cat /usr/share/shoal-lab/package-version) == 2 ]]
+    pacman --config /etc/aquarium/pacman-query.conf --color never --query shoal-lab-fixture | grep -Fx 'shoal-lab-fixture 2.0-1'
     printf 'simulated-config-corruption\n' > /etc/shoal-lab-marker
     printf 'recovery\n' > /home/shoal-lab-phase
     printf 'default shoal-recovery.conf\ntimeout 3\n' > /boot/loader/loader.conf
@@ -30,6 +37,7 @@ case "$phase" in
   recovery)
     [[ $(findmnt -n -o FSROOT /) == /@recovery ]]
     [[ $(cat /run/shoal-top/@/etc/shoal-lab-marker) == simulated-config-corruption ]]
+    [[ $(cat /run/shoal-top/@/usr/share/shoal-lab/package-version) == 2 ]]
     mv /run/shoal-top/@ /run/shoal-top/@failed
     btrfs subvolume snapshot / /run/shoal-top/@
     printf 'restored\n' > /home/shoal-lab-phase
