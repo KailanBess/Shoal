@@ -9,10 +9,23 @@ const manifest = await verifyDownload(process.argv[2]);
 const base = `https://github.com/KailanBess/Shoal/releases/download/${request.tag}/`;
 const combined = createHash('sha256');
 const results = [];
-const publicManifest = await fetch(base + 'download.json');
+async function publicFetch(url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, {signal: AbortSignal.timeout(300000)});
+      if (response.ok || attempt === 2 || ![404, 429, 500, 502, 503, 504].includes(response.status)) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 5000 * (attempt + 1)));
+  }
+  throw Error('Public download retry exhausted');
+}
+const publicManifest = await publicFetch(base + 'download.json');
 if (!publicManifest.ok || Buffer.compare(Buffer.from(await publicManifest.arrayBuffer()), await readFile(`${process.argv[2]}/download.json`)) !== 0) throw Error('Public download manifest differs');
 for (const part of manifest.parts) {
-  const response = await fetch(base + part.name);
+  const response = await publicFetch(base + part.name);
   if (!response.ok || !response.body) throw Error('Public part download failed');
   const hash = createHash('sha256');
   let bytes = 0;

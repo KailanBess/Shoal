@@ -17,11 +17,14 @@ The script checks each part's name, size and SHA-256 before creating the ISO, re
 ## Linux
 
 ```sh
-sha256sum -c SHA256SUMS
 # Substitute the single ISO prefix from this release; keep part numbers in order.
-test ! -e shoal-YYYY.MM.DD-x86_64.iso
-cat shoal-YYYY.MM.DD-x86_64.iso.part* > shoal-YYYY.MM.DD-x86_64.iso
-sha256sum -c ISO-SHA256SUMS
+# The subshell stops on failure and refuses to overwrite an existing image.
+(
+  set -eC
+  sha256sum -c SHA256SUMS
+  cat shoal-YYYY.MM.DD-x86_64.iso.part* > shoal-YYYY.MM.DD-x86_64.iso
+  sha256sum -c ISO-SHA256SUMS
+)
 ```
 
 Continue only after both checksum commands pass. Follow the release's measured known issues; live-session success does not establish that installing Shoal will preserve its apps/customizations. Use a disposable VM first. No physical installer acceptance is claimed.
