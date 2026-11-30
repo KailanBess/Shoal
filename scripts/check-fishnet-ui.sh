@@ -126,6 +126,7 @@ for _ in {1..50}; do
   sleep 0.1
 done
 [[ $visible == "$window" ]] || { echo 'Corner did not restore the existing main window.'; exit 1; }
+sleep 1
 import -window "$window" reports/fishnet-ui/restored-main.png
 xdotool windowsize "$window" 760 560
 sleep 0.5
