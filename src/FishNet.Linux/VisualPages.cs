@@ -118,6 +118,8 @@ public sealed partial class FishNetWindow
         var detail = Text(pdf ? $"{pages} PDF pages. Opening passwords are not saved. Decrypted PDF buffers are cleared on close; rendered page previews use private temporary files." : $"Oriented dimensions: {information!.Width} × {information.Height}; frames: {information.Frames}; bytes: {information.Bytes}. Preview shows the first frame, scaled to at most 2048 pixels.");
         var status = Text(""); var zoom = new Slider { Minimum = 0.25, Maximum = 3, Value = 1, MinWidth = 180, MaxWidth = 320 }; var pageNumber = new NumericUpDown { Minimum = 1, Maximum = pages, Value = 1, Increment = 1, MinWidth = 90 };
         var controls = new StackPanel { Spacing = 8 }; var root = new DockPanel { Margin = new Thickness(16), LastChildFill = true };
+        var closePreview = new Button { Content = "Close preview" }; closePreview.Click += (_, _) => dialog.Close(); controls.Children.Add(closePreview);
+        dialog.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => closePreview.Focus());
         async Task Local(Func<Task> run)
         {
             if (busy) return; busy = true; controls.IsEnabled = false;

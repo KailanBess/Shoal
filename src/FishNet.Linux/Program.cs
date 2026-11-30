@@ -154,6 +154,8 @@ public sealed partial class FishNetWindow : Window
     private static void DialogKeys(Window dialog)
     {
         bool diagnostic = Environment.GetEnvironmentVariable("FISHNET_DIAGNOSTICS") == "1";
+        dialog.Focusable = true;
+        dialog.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => { dialog.Activate(); dialog.Focus(); });
         dialog.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { if (diagnostic) Console.Error.WriteLine("dialog-escape-requested"); dialog.Close(); e.Handled = true; } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         if (diagnostic) dialog.Closed += (_, _) => Console.Error.WriteLine("dialog-closed");
     }
