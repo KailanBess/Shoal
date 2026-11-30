@@ -27,7 +27,7 @@ jobs:
           node --test tests/*.test.mjs
           node --check scripts/stage-preview.mjs
           python -m py_compile desktop/shoal-welcome.py
-          bash -n scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD
+          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD; do bash -n "$file"; done
       - name: Read locked upstream commit
         id: lock
         run: |
@@ -47,7 +47,11 @@ jobs:
           done
           node scripts/stage-preview.mjs .cache/cachyos-live-iso "$GITHUB_WORKSPACE/build/source-check-profile"
           bash -n build/source-check-profile/profiledef.sh
-          desktop-file-validate desktop/shoal-welcome.desktop || test "$?" = 127
+      - name: Validate the desktop launcher
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends desktop-file-utils
+          desktop-file-validate desktop/shoal-welcome.desktop
       - name: Record hosted builder capacity
         run: |
           {

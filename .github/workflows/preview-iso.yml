@@ -1,6 +1,8 @@
 name: Development live ISO
 
 on:
+  pull_request:
+    types: [labeled]
   workflow_dispatch:
     inputs:
       kind:
@@ -21,13 +23,20 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.label.name == 'shoal-build-baseline' || github.event.label.name == 'shoal-build-preview'))
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      BUILD_KIND: ${{ github.event_name == 'workflow_dispatch' && inputs.kind || github.event.label.name == 'shoal-build-baseline' && 'baseline' || 'shoal' }}
     steps:
       - name: Check out reviewed Shoal source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Validate configuration and read fixed sources
         id: lock
         run: |
@@ -56,7 +65,6 @@ jobs:
       - name: Build in a disposable privileged container
         env:
           BUILDER_IMAGE: ${{ steps.lock.outputs.image }}
-          BUILD_KIND: ${{ inputs.kind }}
         run: |
           docker pull "$BUILDER_IMAGE"
           docker image inspect "$BUILDER_IMAGE" --format '{{json .RepoDigests}}'
@@ -68,7 +76,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: shoal-${{ inputs.kind }}-development-live-${{ github.run_id }}
+          name: shoal-${{ env.BUILD_KIND }}-development-live-${{ github.run_id }}
           path: out/
           if-no-files-found: error
           compression-level: 0
