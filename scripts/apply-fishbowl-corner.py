@@ -10,10 +10,13 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 
-def apply(source, project):
+def apply(source, project, references=None):
     source, project = Path(source).resolve(strict=True), Path(project).resolve(strict=True)
     if not any(source.is_relative_to(project / folder) for folder in (".cache", "build")):
         raise ValueError("Apply only to this checkout's isolated cache or build source")
+    references = project if references is None else Path(references).resolve(strict=True)
+    if references != project and not any(references.is_relative_to(project / folder) for folder in (".cache", "build")):
+        raise ValueError("Shared build sources must remain inside this isolated checkout")
     config = json.loads((project / "config/fishbowl-corner-overlay.json").read_text(encoding="utf-8"))
     commit = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     if commit != config["baseCommit"]:
@@ -39,8 +42,8 @@ def apply(source, project):
     ET.SubElement(group, "ImplicitUsings").text = "enable"
     ET.SubElement(group, "NoWarn").text = "$(NoWarn);CS8632"
     group = ET.SubElement(document, "ItemGroup")
-    for path, tag in [(project / "src/FishBowl.Corner.Core/FishBowl.Corner.Core.csproj", "ProjectReference"),
-                      (project / "src/Shared.Avalonia/CornerLauncher.cs", "Compile")]:
+    for path, tag in [(references / "src/FishBowl.Corner.Core/FishBowl.Corner.Core.csproj", "ProjectReference"),
+                      (references / "src/Shared.Avalonia/CornerLauncher.cs", "Compile")]:
         attributes = {"Include": os.path.relpath(path, definition.parent).replace(os.sep, "/")}
         if tag == "Compile":
             attributes["Link"] = "CornerLauncher.cs"
@@ -64,5 +67,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source")
     parser.add_argument("project")
+    parser.add_argument("--references")
     arguments = parser.parse_args()
-    apply(arguments.source, arguments.project)
+    apply(arguments.source, arguments.project, arguments.references)

@@ -32,7 +32,7 @@ check() {
   export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
   dotnet run --project tests/FishBowl.Tests -c Release
   dotnet run --project tests/FishBowl.SchemaTests -c Release
-  dotnet run --project "$startdir/../../tests/FishBowl.Corner.Checks" -c Release
+  dotnet run --project "$startdir/shoal/tests/FishBowl.Corner.Checks" -c Release
 }
 
 package() {

@@ -13,8 +13,8 @@ cleanup() {
   [[ $fixture == /tmp/fishbowl-corner-* && -d $fixture && ! -L $fixture ]] && rm -rf -- "$fixture"
 }
 trap cleanup EXIT
+dotnet tests/FishBowl.Corner.Checks/bin/Release/net10.0/FishBowl.Corner.Checks.dll --ui-fixture "$fixture"
 export XDG_DATA_HOME="$fixture" XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1
-dotnet run --project tests/FishBowl.Corner.Checks -c Release -- --ui-fixture "$fixture"
 python - "$fixture" <<'PY'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
@@ -72,7 +72,7 @@ kill "$app_pid"; wait "$app_pid" || true; app_pid=
 mkdir "$fixture/tank-fixture"
 # The existing test CLI requires a fresh directory named fishtank-ui-*.
 tank_fixture=$(mktemp -d -t fishtank-ui-XXXXXXXX)
-dotnet run --project tests/FishTank.Linux.Checks -c Release -- --ui-fixture "$tank_fixture"
+dotnet tests/FishTank.Linux.Checks/bin/Release/net10.0/FishTank.Linux.Checks.dll --ui-fixture "$tank_fixture"
 dotnet src/FishTank.Linux/bin/Release/net10.0/FishTank.Linux.dll --recovery "$tank_fixture/record.ftrecovery" > reports/native-corners/fishtank.log 2>&1 &
 app_pid=$!
 owner=$(timeout 45s xdotool search --sync --onlyvisible --name '^FishTank$')
