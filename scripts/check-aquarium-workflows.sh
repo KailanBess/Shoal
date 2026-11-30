@@ -70,7 +70,7 @@ choose_folder() {
     xdotool mousemove --window "$picker" "$((BASH_REMATCH[1]-140))" "$((BASH_REMATCH[2]-23))" click 1
   fi
   for _ in {1..50}; do
-    if ! xdotool search --onlyvisible --name "^$caption$" >/dev/null 2>&1; then return; fi
+    if ! xdotool search --onlyvisible --name "^$caption$" >/dev/null 2>&1; then echo 'Native folder picker accepted'; return 0; fi
     sleep 0.1
   done
   echo 'Native folder picker did not accept the generated existing directory.'; exit 1
@@ -81,6 +81,7 @@ for attempt in incorrect correct; do
   choose_folder 'Choose the encrypted suite backup folder' "$fixture/encrypted-fixture"
   choose_folder 'Choose a parent for recovered records' "$fixture"
   review=$(timeout 15s xdotool search --sync --onlyvisible --name '^Review new directory$')
+  echo "Native new-directory review handles: $review"
   [[ $review =~ ^[0-9]+$ ]] || exit 1
   echo 'Native new-directory review opened'
   timeout 10s xdotool windowactivate --sync "$review"
