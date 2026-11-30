@@ -4,6 +4,15 @@ using System.Text;
 using System.Text.Json;
 using FishTank.Linux.Core;
 
+if (args.Length == 2 && args[0] == "--ui-fixture")
+{
+    string fixture = Path.GetFullPath(args[1]); if (!Path.IsPathFullyQualified(args[1]) || !Directory.Exists(fixture)) throw new ArgumentException("Choose an existing isolated UI fixture directory.");
+    string dataRoot = Path.Combine(fixture, "capture-source"); Directory.CreateDirectory(Path.Combine(dataRoot, "AquariumLinux"));
+    HubFiles.WriteNew(Path.Combine(dataRoot, "AquariumLinux", "preferences-v1.json"), Encoding.UTF8.GetBytes("{\"Version\":1,\"Records\":[{\"Background\":\"Slate\",\"Accent\":\"Blue\",\"Compact\":true,\"Favorites\":[],\"FutureRecord\":\"recovered-保存\"}]}"));
+    SuiteRecords.Capture(dataRoot, Path.Combine(fixture, "encrypted-fixture"), "Generated UI fixture passphrase");
+    Console.WriteLine("Created generated isolated encrypted UI fixture."); return;
+}
+
 var checks = 0;
 void Check(bool result, string name) { if (!result) throw new Exception(name); checks++; }
 const string package = "fishbowl-shoal";
@@ -51,6 +60,9 @@ try
     SuiteRecords.Restore(backup, restored, password);
     Check(File.ReadAllBytes(Path.Combine(restored, "AquariumLinux", "preferences-v1.json")).SequenceEqual(source), "exact bytes and unknown fields restored");
     Check(File.ReadAllBytes(record).SequenceEqual(source), "active profile unchanged");
+    var recoveredLaunch = SuiteRecords.ReviewLaunch("aquarium-shoal", restored);
+    Check(!recoveredLaunch.UseShellExecute && recoveredLaunch.FileName == "/usr/bin/aquarium" && recoveredLaunch.ArgumentList.Count == 0 && recoveredLaunch.Environment["XDG_DATA_HOME"] == restored && recoveredLaunch.Environment["FISHNET_DATA_ROOT"] == Path.Combine(restored, "FishNet"), "recovered instance uses explicit separate roots and fixed executable without shell");
+    try { SuiteRecords.ReviewLaunch("/bin/other", restored); throw new Exception("outside launch accepted"); } catch (InvalidDataException) { checks++; }
     try { SuiteRecords.Restore(backup, restored, password); throw new Exception("existing directory overwritten"); } catch (IOException) { checks++; }
     byte[] envelope = File.ReadAllBytes(Path.Combine(backup, "00000000.aqr")); envelope[^1] ^= 1; File.WriteAllBytes(Path.Combine(backup, "00000000.aqr"), envelope);
     string tampered = Path.Combine(temporary, "tampered");

@@ -10,7 +10,7 @@ public sealed partial class AquariumWindow
     private void RenderRecovery()
     {
         body.Children.Add(Label("Create an encrypted copy of known Linux app JSON records. Close companion apps first for a coherent set. Records are authenticated individually and by an encrypted manifest. Each record is limited to 8 MiB, the suite to 64 MiB. Games, saves, media, programs, security secrets and external recovery files are excluded."));
-        body.Children.Add(Label("Restore publishes a fresh directory after every selected record has authenticated. It never overwrites an active profile. Recovered records preserve their original bytes and unknown fields; review them before explicitly adopting a profile. Unsupported Windows layouts are not translated. Temporary plaintext records are stored privately during restore and removed afterward; secure disk erasure is not claimed.", 14, true));
+        body.Children.Add(Label("Restore publishes a fresh directory after every selected record has authenticated. It never overwrites an active profile. Open a recovered copy below to use it in an independent app instance; the original profile stays available. Unsupported Windows layouts are not translated. Temporary plaintext records are stored privately during restore and removed afterward; secure disk erasure is not claimed.", 14, true));
         body.Children.Add(Label("Managed profiles: " + string.Join(", ", SuiteRecords.Files.Keys), 13, true));
         body.Children.Add(AsyncButton("Create encrypted suite copy…", async token =>
         {
@@ -34,11 +34,34 @@ public sealed partial class AquariumWindow
             {
                 var result = await Task.Run(() => SuiteRecords.Restore(source, destination, password, token), token);
                 Log("backup-restored"); Say($"Authenticated and restored {result.Records.Length} records to a fresh directory. Active profiles were preserved.\n{destination}");
-                Launch("/usr/bin/dolphin", "--", destination);
+                try { recoveryProfiles?.Save(recoveryProfiles.Records.Append(new(Path.GetFileName(destination), destination)).TakeLast(50)); }
+                catch (Exception e) { Say("Records were recovered successfully, but the profile shortcut could not be saved.\n" + destination + "\n" + e.Message); }
+                Render();
             }
             finally { password = null; }
         }));
         body.Children.Add(Button("Cancel current operation", () => operation?.Cancel()));
+        body.Children.Add(Label("Recovered profile copies", 22));
+        body.Children.Add(Label("These launch routes set a separate data root for that process and its children. They do not replace the desktop's default profile. Original media/save paths remain references and may need relinking on another machine.", 13, true));
+        foreach (var recovered in recoveryProfiles?.Records ?? [])
+        {
+            var panel = new StackPanel { Spacing = 10 }; panel.Children.Add(Label(recovered.Name, 20)); panel.Children.Add(Label(recovered.Root, 13, true));
+            foreach (var app in Suite.Apps)
+            {
+                string folder = SuiteRecords.ProfileFolder(app.Package);
+                if (Directory.Exists(Path.Combine(recovered.Root, folder))) panel.Children.Add(Button("Open recovered " + app.Name, () => RunSync(() => OpenRecovered(app, recovered.Root))));
+            }
+            panel.Children.Add(Button("Forget shortcut", () => RunSync(() => { recoveryProfiles!.Save(recoveryProfiles.Records.Where(p => p.Root != recovered.Root)); Render(); Say("Shortcut removed. Recovered files were kept."); })));
+            body.Children.Add(Card(panel));
+        }
+    }
+    private void OpenRecovered(SuiteApp app, string root)
+    {
+        if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("Recovered app launch requires Linux.");
+        if (!File.Exists(app.Executable)) throw new IOException("Install this native suite app before opening its recovered profile.");
+        var start = SuiteRecords.ReviewLaunch(app.Package, root);
+        using var process = System.Diagnostics.Process.Start(start);
+        Say(process == null ? "The recovered instance could not be started." : "Opened an independent recovered instance; the default profile was preserved.");
     }
     private async Task<string?> ChooseNewDirectory(string title, string prefix)
     {
@@ -58,6 +81,7 @@ public sealed partial class AquariumWindow
         panel.Children.Add(Row(Button("Continue", () =>
         { if (input.Text is not { Length: >= 1 } || creating && (input.Text.Length < 12 || input.Text != repeated.Text)) { error.Text = "Enter a valid passphrase" + (creating ? " and matching confirmation." : "."); return; } dialog.Close(true); }), Button("Cancel", () => dialog.Close(false))));
         dialog.Content = panel;
+        dialog.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => input.Focus());
         dialog.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(false); e.Handled = true; } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         PropertyChanged += ClearWhenMinimized;
         void ClearWhenMinimized(object? sender, Avalonia.AvaloniaPropertyChangedEventArgs e) { if (e.Property == WindowStateProperty && WindowState == WindowState.Minimized) { input.Text = repeated.Text = ""; dialog.Close(false); } }

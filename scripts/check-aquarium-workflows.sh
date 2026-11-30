@@ -12,6 +12,7 @@ cleanup() {
 trap cleanup EXIT
 export XDG_DATA_HOME="$fixture/data" XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p "$XDG_DATA_HOME/AquariumLinux"
+dotnet run --project tests/Aquarium.Linux.Checks -c Release -- --ui-fixture "$fixture"
 cat > "$XDG_DATA_HOME/AquariumLinux/preferences-v1.json" <<'JSON'
 {"Version":1,"Records":[{"Background":"Ocean","Accent":"Mint","Compact":false,"Favorites":["fishnet-shoal"],"FutureRecord":"preserve-me"}],"FutureRoot":true}
 JSON
@@ -34,6 +35,71 @@ for page in Home Library Store Updates Recovery Appearance Activity Settings; do
   import -window "$window" "reports/aquarium-ui/$page-bottom.png"
   xdotool key --window "$window" ctrl+Next
 done
+[[ $(xdotool getwindowname "$window") == 'Aquarium — Home' ]] || exit 1
+# The observed full-size Recovery frame places Restore at (350,424).
+for _ in {1..4}; do xdotool key --window "$window" ctrl+Next; sleep 0.2; done
+[[ $(xdotool getwindowname "$window") == 'Aquarium — Recovery' ]] || exit 1
+choose_folder() {
+  local caption=$1 path=$2 picker still geometry
+  picker=$(timeout 20s xdotool search --sync --onlyvisible --name "^$caption$")
+  [[ $picker =~ ^[0-9]+$ ]] || exit 1
+  xdotool windowactivate --sync "$picker"
+  xdotool key --clearmodifiers ctrl+l
+  sleep 0.3
+  xdotool type --clearmodifiers --delay 2 "$path"
+  xdotool key Return
+  sleep 0.7
+  still=$(xdotool search --onlyvisible --name "^$caption$" 2>/dev/null || true)
+  if [[ $still == "$picker" ]]; then
+    geometry=$(xdotool getwindowgeometry "$picker")
+    [[ $geometry =~ Geometry:\ ([0-9]+)x([0-9]+) ]] || exit 1
+    xdotool mousemove --window "$picker" "$((BASH_REMATCH[1]-140))" "$((BASH_REMATCH[2]-23))" click 1
+  fi
+}
+xdotool mousemove --window "$window" 350 424 click 1
+for attempt in incorrect correct; do
+  choose_folder 'Choose the encrypted suite backup folder' "$fixture/encrypted-fixture"
+  choose_folder 'Choose a parent for recovered records' "$fixture"
+  review=$(timeout 15s xdotool search --sync --onlyvisible --name '^Review new directory$')
+  [[ $review =~ ^[0-9]+$ ]] || exit 1
+  xdotool windowactivate --sync "$review"
+  sleep 0.3
+  xdotool key --clearmodifiers shift+Tab Return
+  prompt=$(timeout 15s xdotool search --sync --onlyvisible --name '^Authenticate suite recovery$')
+  [[ $prompt =~ ^[0-9]+$ ]] || exit 1
+  xdotool windowactivate --sync "$prompt"
+  sleep 0.3
+  if [[ $attempt == incorrect ]]; then password='Wrong generated UI passphrase'; else password='Generated UI fixture passphrase'; fi
+  xdotool type --clearmodifiers --delay 2 "$password"
+  xdotool key Tab Return
+  sleep 2
+  if [[ $attempt == incorrect ]]; then
+    [[ ! -f $XDG_DATA_HOME/AquariumLinux/recovery-profiles-v1.json && -z $(find "$fixture" -maxdepth 1 -type d -name 'aquarium-recovered-*' -print -quit) ]] || { echo 'Wrong passphrase published a recovered profile.'; exit 1; }
+    import -window "$window" reports/aquarium-ui/recovery-authentication-refusal.png
+    # Async action restores focus to its invoking button after the refused attempt.
+    xdotool key --clearmodifiers Return
+  fi
+done
+node --input-type=module - "$XDG_DATA_HOME/AquariumLinux/recovery-profiles-v1.json" "$fixture" <<'NODE'
+import fs from 'node:fs'; import path from 'node:path';
+const profiles = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (profiles.Version !== 1 || profiles.Records.length !== 1) throw new Error('Actual suite restore did not register one recovered profile.');
+const root = profiles.Records[0].Root;
+if (path.dirname(root) !== process.argv[3] || !path.basename(root).startsWith('aquarium-recovered-')) throw new Error('Unexpected recovered directory.');
+if (!fs.readFileSync(path.join(root,'AquariumLinux/preferences-v1.json')).equals(fs.readFileSync(path.join(process.argv[3],'capture-source/AquariumLinux/preferences-v1.json')))) throw new Error('Actual restore changed the source record bytes.');
+NODE
+import -window "$window" reports/aquarium-ui/recovered-profile.png
+xdotool key --window "$window" ctrl+Next
+sleep 0.4
+[[ $(xdotool getwindowname "$window") == 'Aquarium — Appearance' ]] || exit 1
+# Appearance controls were measured in the actual retained full-size frame.
+# A notice from recovery adds one wrapped status line; reset scroll first and
+# use keyboard traversal from the compact option for Apply/Undo.
+xdotool mousemove --window "$window" 1100 350 click --repeat 40 --delay 10 4
+import -window "$window" reports/aquarium-ui/appearance-before-actions.png
+xdotool key --window "$window" ctrl+Next
+xdotool key --window "$window" ctrl+Next
+xdotool key --window "$window" ctrl+Next
 [[ $(xdotool getwindowname "$window") == 'Aquarium — Home' ]] || exit 1
 xdotool key --window "$window" ctrl+shift+m
 sleep 0.5

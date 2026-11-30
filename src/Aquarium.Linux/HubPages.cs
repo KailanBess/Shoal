@@ -17,6 +17,7 @@ public sealed partial class AquariumWindow
     private RecordFile<HubPreferences>? preferenceStore;
     private RecordFile<AppearanceUndo>? undoStore;
     private RecordFile<HubActivity>? activityStore;
+    private RecordFile<RecoveryProfile>? recoveryProfiles;
     private HubPreferences settings = new(Favorites: []);
     private Shoal.Shared.UI.CornerLauncher corner = null!;
     private string recordWarning = "";
@@ -36,6 +37,7 @@ public sealed partial class AquariumWindow
         preferenceStore = OpenRecord<HubPreferences>("preferences-v1.json", HubPreferences.Valid, 1);
         undoStore = OpenRecord<AppearanceUndo>("appearance-undo-v1.json", AppearanceUndo.Valid, 1);
         activityStore = OpenRecord<HubActivity>("activity-v1.json", HubActivity.Valid, 500);
+        recoveryProfiles = OpenRecord<RecoveryProfile>("recovery-profiles-v1.json", RecoveryProfile.Valid, 50);
         settings = preferenceStore?.Records.SingleOrDefault() ?? settings;
         using var artwork = AssetLoader.Open(new Uri("avares://Aquarium.Linux/Assets/Aquarium.ico"));
         corner = new(this, "Aquarium", Path.Combine(profile, "corner-v1.json"), artwork, 0, Say);
@@ -68,7 +70,7 @@ public sealed partial class AquariumWindow
             try { await action(operation.Token); }
             catch (OperationCanceledException) { Say("Canceled. No completed result is claimed."); }
             catch (Exception e) { Say(e.Message); Log("operation-failed"); }
-            finally { operation.Dispose(); operation = null; button.IsEnabled = true; if (closingAfterOperation) Close(); }
+            finally { operation.Dispose(); operation = null; button.IsEnabled = true; if (closingAfterOperation) Close(); else button.Focus(); }
         };
         return button;
     }
@@ -83,7 +85,8 @@ public sealed partial class AquariumWindow
         var dialog = new Window { Title = title, Width = 680, Height = 420, MinWidth = 420, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var panel = new DockPanel { Margin = new Thickness(20) }; var yes = Button("Continue", () => dialog.Close(true)); var no = Button("Cancel", () => dialog.Close(false));
         var buttons = Row(yes, no); DockPanel.SetDock(buttons, Dock.Bottom); panel.Children.Add(buttons); panel.Children.Add(new ScrollViewer { Content = Label(text) }); dialog.Content = panel;
-        dialog.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(false); e.Handled = true; } };
+        dialog.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => no.Focus());
+        dialog.AddHandler(Avalonia.Input.InputElement.KeyDownEvent, (_, e) => { if (e.Key == Avalonia.Input.Key.Escape) { dialog.Close(false); e.Handled = true; } }, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
         return await dialog.ShowDialog<bool>(this);
     }
     private void RenderAdditional()

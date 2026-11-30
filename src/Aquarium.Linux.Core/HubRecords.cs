@@ -16,6 +16,11 @@ public sealed record AppearanceUndo(string Background, string Accent, bool Compa
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
     public static bool Valid(AppearanceUndo p) => HubPreferences.Valid(new(p.Background, p.Accent, p.Compact, []));
 }
+public sealed record RecoveryProfile(string Name, string Root)
+{
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }
+    public static bool Valid(RecoveryProfile p) => p.Name is { Length: > 0 and <= 150 } && !p.Name.Any(char.IsControl) && p.Root is { Length: > 0 and <= 4096 } && Path.IsPathFullyQualified(p.Root);
+}
 public sealed record HubActivity(DateTimeOffset At, string Code)
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; init; }

@@ -9,10 +9,27 @@ public sealed record SuiteRecord(string App, string File, string Stored, int Byt
 public sealed record SuiteManifest(int Version, DateTimeOffset CreatedUtc, SuiteRecord[] Records);
 public static class SuiteRecords
 {
+    public static string ProfileFolder(string package) => Suite.Apps.SingleOrDefault(a => a.Package == package)?.Name switch
+    {
+        "Aquarium" => "AquariumLinux", "FishTank" => "FishTankLinux", "Device Inventory" => "AquariumDeviceInventory",
+        "Workspace Launcher" => "AquariumWorkspaceLauncher", "File Organizer" => "AquariumFileOrganizer", "FishBowl" => "FishBowl", "FishNet" => "FishNet",
+        _ => throw new InvalidDataException("Choose a fixed native suite application.")
+    };
+    public static System.Diagnostics.ProcessStartInfo ReviewLaunch(string package, string root)
+    {
+        var app = Suite.Apps.SingleOrDefault(a => a.Package == package) ?? throw new InvalidDataException("Choose a fixed native suite application.");
+        root = Path.GetFullPath(root); Paths.RefuseLinks(root); string folder = ProfileFolder(package);
+        if (!Files[folder].Any(file => File.Exists(Path.Combine(root, folder, file)))) throw new IOException("No known recovered records are available for this app.");
+        foreach (var file in Files[folder]) { string path = Path.Combine(root, folder, file); Paths.RefuseLinks(path); if (File.Exists(path)) Paths.Regular(path); }
+        var start = new System.Diagnostics.ProcessStartInfo(app.Executable) { UseShellExecute = false };
+        start.Environment["XDG_DATA_HOME"] = root;
+        start.Environment["FISHNET_DATA_ROOT"] = Path.Combine(root, "FishNet");
+        return start;
+    }
     // Only known Linux records, never recursive profile sweeps or external paths.
     public static readonly IReadOnlyDictionary<string, string[]> Files = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["AquariumLinux"] = ["preferences-v1.json", "appearance-undo-v1.json", "activity-v1.json", "corner-v1.json"],
+        ["AquariumLinux"] = ["preferences-v1.json", "appearance-undo-v1.json", "activity-v1.json", "corner-v1.json", "recovery-profiles-v1.json"],
         ["FishBowl"] = ["library.json", "window-layout.json", "linux-integrations.json", "corner-v1.json"],
         ["FishNet"] = ["media-v1.json", "playlists-v1.json", "radio-v1.json", "settings-v1.json", "watches-v1.json", "activity-v1.json", "albums-v1.json", "feeds-v1.json", "episodes-v1.json", "conversion-v1.json", "links-v1.json", "corner-v1.json"],
         ["FishTankLinux"] = ["corner-v1.json"],

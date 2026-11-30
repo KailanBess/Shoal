@@ -145,8 +145,8 @@ public sealed partial class AquariumWindow : Window
             if (updateTime is not null) body.Children.Add(Label("Last observation: " + updateTime.Value.ToLocalTime().ToString("g"), 12, true));
             if (updates?.State == Availability.Available)
                 foreach (var package in updates.Packages) body.Children.Add(Label(package, 13));
-            body.Children.Add(Button("Review a full system upgrade…", ReviewUpgrade));
-            body.Children.Add(Label("The terminal reviews the current transaction and asks before installing. This does not create user-data backups or establish snapshot, rollback or reboot readiness. Live-session changes are temporary.", 13, true));
+            body.Children.Add(Button("Review installed-system upgrade…", ReviewUpgrade));
+            body.Children.Add(Label("Shoal's installed-system helper verifies the supported disk layout and creates a root/EFI checkpoint before the interactive full pacman transaction. It refuses unsupported/live layouts. This is not a backup of home, games, media or saves. A checkpoint does not certify physical-device or power-loss recovery.", 13, true));
         }
         else RenderAdditional();
     }
@@ -173,15 +173,11 @@ public sealed partial class AquariumWindow : Window
         finally { checking = false; if (!lifetime.IsCancellationRequested) Render(); }
     }
 
-    private void ReviewUpgrade()
+    private async void ReviewUpgrade()
     {
-        var content = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
-        var dialog = new Window { Title = "Review full system upgrade", Width = 520, Height = 290, MinWidth = 420, MinHeight = 260, Content = content, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        content.Children.Add(Label("Open a terminal for sudo pacman -Syu?", 20));
-        content.Children.Add(Label("Review package changes and confirm in that terminal. This does not back up games/saves or certify rollback. Live-session changes are temporary."));
-        content.Children.Add(Button("Open upgrade review", () => { dialog.Close(); Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "pacman", "-Syu"); }));
-        content.Children.Add(Button("Cancel", dialog.Close));
-        _ = dialog.ShowDialog(this);
+        if (!OperatingSystem.IsLinux() || !File.Exists("/usr/bin/shoal-system")) { Say("The installed-system upgrade helper is unavailable on this system."); return; }
+        if (await Confirm("Review installed-system upgrade", "Open an authenticated terminal for Shoal's upgrade helper? It validates the supported installed layout and prepares a root/EFI checkpoint, then pacman reviews the current full system transaction. Home, games, media and saves need separate backups. Review the transaction before confirming."))
+            Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "/usr/bin/shoal-system", "upgrade");
     }
 
     private void Launch(string executable, params string[] arguments)
