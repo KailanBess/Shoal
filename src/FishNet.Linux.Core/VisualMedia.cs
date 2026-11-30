@@ -78,9 +78,10 @@ public static class VisualMedia
     {
         Paths.Regular(path); if (new FileInfo(path).Length > 512L * 1024 * 1024) throw new IOException("PDF viewer supports files up to 512 MiB.");
         var result = await NativeProcess.Run("/usr/bin/prlimit", ["--as=1073741824", "--cpu=20", "--", "/usr/bin/pdfinfo", path], TimeSpan.FromSeconds(30), token);
+        if (result.ExitCode != 0 && result.Error.Contains("password", StringComparison.OrdinalIgnoreCase)) throw new PdfPasswordRequiredException();
         var match = Regex.Match(result.Output, "^Pages:\\s+([0-9]+)\\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
         if (result.ExitCode != 0 || result.Truncated || !match.Success || !int.TryParse(match.Groups[1].Value, out int pages) || pages is < 1 or > 10000)
-            throw new IOException("PDF page information is unavailable. Encrypted PDFs are not supported by this adapter. Native tool: " + result.Error);
+            throw new IOException("PDF page information is unavailable. Native tool: " + result.Error);
         return pages;
     }
     public static async Task<byte[]> PreviewPdf(string path, int page, CancellationToken token = default)
@@ -92,6 +93,17 @@ public static class VisualMedia
             var result = await NativeProcess.Run("/usr/bin/prlimit", ["--as=1073741824", "--cpu=20", "--fsize=67108864", "--", "/usr/bin/pdftoppm", "-png", "-singlefile", "-f", number, "-l", number, "-scale-to", "2048", path, output], TimeSpan.FromSeconds(30), token);
             if (result.ExitCode != 0) throw new IOException("PDF render failed: " + result.Error);
             return Snapshot(output + ".png", 64 * 1024 * 1024);
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+    internal static async Task<byte[]> PreviewPdfBytes(byte[] bytes, int page, int pages, CancellationToken token)
+    {
+        if (page < 1 || page > pages) throw new ArgumentOutOfRangeException(nameof(page)); string folder = TemporaryDirectory();
+        try
+        {
+            string output = Path.Combine(folder, "page"); string number = page.ToString(CultureInfo.InvariantCulture);
+            var result = await NativeProcess.Run("/usr/bin/prlimit", ["--as=1073741824", "--cpu=20", "--fsize=67108864", "--", "/usr/bin/pdftoppm", "-png", "-singlefile", "-f", number, "-l", number, "-scale-to", "2048", "-", output], TimeSpan.FromSeconds(30), token, bytes);
+            if (result.ExitCode != 0) throw new IOException("Protected PDF page render failed."); return Snapshot(output + ".png", 64 * 1024 * 1024);
         }
         finally { Directory.Delete(folder, true); }
     }

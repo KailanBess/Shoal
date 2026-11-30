@@ -48,12 +48,28 @@ public sealed partial class FishNetWindow
     private async Task Viewer(string path, bool pdf)
     {
         notice.Text = "Loading a bounded local preview…"; var token = operation!.Token;
-        int pages = pdf ? await VisualMedia.PdfPages(path, token) : 1;
+        ProtectedPdf? protectedPdf = null; int pages = 1;
+        if (pdf)
+        {
+            try { pages = await VisualMedia.PdfPages(path, token); }
+            catch (PdfPasswordRequiredException)
+            {
+                var prompt = new Window { Title = "Open protected PDF", Width = 560, Height = 260, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+                var password = new TextBox { PasswordChar = '●', MaxLength = 1024, Watermark = "PDF opening password" }; Avalonia.Automation.AutomationProperties.SetName(password, "PDF opening password");
+                var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 }; panel.Children.Add(Text("Password is used for this open operation only. It is not put in process arguments, profile records or password files.")); panel.Children.Add(password);
+                var open = new Button { Content = "Open" }; var cancel = new Button { Content = "Cancel" }; open.Click += (_, _) => prompt.Close(true); cancel.Click += (_, _) => prompt.Close(false); panel.Children.Add(Actions(open, cancel)); prompt.Content = panel;
+                using var canceled = token.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(() => prompt.Close(false)));
+                if (!await prompt.ShowDialog<bool>(this)) { password.Text = ""; return; }
+                try { protectedPdf = await ProtectedPdf.Open(path, password.Text ?? "", token); pages = protectedPdf.Pages; }
+                finally { password.Text = ""; }
+            }
+        }
+        using var protectedLifetime = protectedPdf;
         PhotoInformation? information = pdf ? null : await Task.Run(() => VisualMedia.Information(path, token), token);
         var dialog = new Window { Title = Path.GetFileName(path), Width = 1000, Height = 800, MinWidth = 580, MinHeight = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         using var work = CancellationTokenSource.CreateLinkedTokenSource(token); bool busy = false, closeAfter = false; Bitmap? bitmap = null;
         var image = new Image { Stretch = Stretch.Uniform }; var imageScroll = new ScrollViewer { Content = image, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-        var detail = Text(pdf ? $"{pages} PDF pages. Encrypted PDF opening is unavailable in this adapter." : $"Oriented dimensions: {information!.Width} × {information.Height}; frames: {information.Frames}; bytes: {information.Bytes}. Preview shows the first frame, scaled to at most 2048 pixels.");
+        var detail = Text(pdf ? $"{pages} PDF pages. Opening passwords are not saved. Decrypted PDF buffers are cleared on close; rendered page previews use private temporary files." : $"Oriented dimensions: {information!.Width} × {information.Height}; frames: {information.Frames}; bytes: {information.Bytes}. Preview shows the first frame, scaled to at most 2048 pixels.");
         var status = Text(""); var zoom = new Slider { Minimum = 0.25, Maximum = 3, Value = 1, MinWidth = 180, MaxWidth = 320 }; var pageNumber = new NumericUpDown { Minimum = 1, Maximum = pages, Value = 1, Increment = 1, MinWidth = 90 };
         var controls = new StackPanel { Spacing = 8 }; var root = new DockPanel { Margin = new Thickness(16), LastChildFill = true };
         async Task Local(Func<Task> run)
@@ -69,7 +85,7 @@ public sealed partial class FishNetWindow
         { if (bitmap != null) { double width = Math.Min(760, bitmap.Size.Width) * zoom.Value; image.Width = width; image.Height = width * bitmap.Size.Height / bitmap.Size.Width; } }
         async Task RenderImage()
         {
-            byte[] png = pdf ? await VisualMedia.PreviewPdf(path, (int)(pageNumber.Value ?? 1), work.Token) : await Task.Run(() => VisualMedia.PreviewPhoto(path, work.Token), work.Token);
+            byte[] png = pdf ? protectedPdf != null ? await protectedPdf.Preview((int)(pageNumber.Value ?? 1), work.Token) : await VisualMedia.PreviewPdf(path, (int)(pageNumber.Value ?? 1), work.Token) : await Task.Run(() => VisualMedia.PreviewPhoto(path, work.Token), work.Token);
             work.Token.ThrowIfCancellationRequested(); using var bytes = new MemoryStream(png); var next = new Bitmap(bytes); var previous = bitmap; bitmap = next; image.Source = bitmap; previous?.Dispose(); SizeImage();
             status.Text = pdf ? "Rendered page " + pageNumber.Value + " of " + pages : "Local preview rendered.";
         }

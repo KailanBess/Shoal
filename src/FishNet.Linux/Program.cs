@@ -23,7 +23,11 @@ public sealed class FishNetApp : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             try { desktop.MainWindow = new FishNetWindow(); }
-            catch (Exception e) { desktop.MainWindow = new Window { Title = "FishNet — profile preserved", Width = 760, Height = 300, Content = new TextBlock { Text = "FishNet could not open its profile. Records were not replaced.\n\n" + e.Message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24) } }; }
+            catch (Exception e)
+            {
+                if (Environment.GetEnvironmentVariable("FISHNET_DIAGNOSTICS") == "1") Console.Error.WriteLine(e);
+                desktop.MainWindow = new Window { Title = "FishNet — profile preserved", Width = 760, Height = 300, Content = new TextBlock { Text = "FishNet could not open its profile. Records were not replaced.\n\n" + e.Message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24) } };
+            }
         }
         base.OnFrameworkInitializationCompleted();
     }

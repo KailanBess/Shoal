@@ -9,7 +9,7 @@ cleanup() {
   [[ $fixture == /tmp/fishnet-ui.* && -d $fixture ]] && rm -rf -- "$fixture"
 }
 trap cleanup EXIT
-export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1
+export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1 FISHNET_DIAGNOSTICS=1
 unset FISHNET_DATA_ROOT
 mkdir -p "$fixture/media" "$XDG_DATA_HOME/FishNet"
 convert -size 32x24 gradient:blue-cyan "$fixture/media/generated.png"
@@ -36,9 +36,12 @@ before=$(xdotool search --onlyvisible --name '^FishNet — Home$' 2>/dev/null ||
 [[ -z $before ]] || exit 1
 dotnet src/FishNet.Linux/bin/Release/net10.0/FishNet.Linux.dll > reports/fishnet-ui/runtime.log 2>&1 &
 app_pid=$!
-windows=$(timeout 45s xdotool search --sync --onlyvisible --name '^FishNet — Home$')
+windows=$(timeout 45s xdotool search --sync --onlyvisible --name '^FishNet')
 window=${windows%%$'\n'*}
 [[ $window =~ ^[0-9]+$ && $windows == "$window" ]] || exit 1
+xdotool getwindowname "$window" | tee reports/fishnet-ui/startup-title.txt
+import -window "$window" reports/fishnet-ui/startup.png
+[[ $(xdotool getwindowname "$window") == 'FishNet — Home' ]] || { cat reports/fishnet-ui/runtime.log; exit 1; }
 pid=$(xdotool getwindowpid "$window" 2>/dev/null || true)
 [[ -z $pid || $pid == "$app_pid" ]] || exit 1
 xdotool windowfocus --sync "$window"

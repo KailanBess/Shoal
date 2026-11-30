@@ -101,6 +101,16 @@ try
         byte[] first = await VisualMedia.PreviewPdf(pdf, 1), second = await VisualMedia.PreviewPdf(pdf, 2);
         Check(first.Length > 0 && second.Length > 0 && !first.SequenceEqual(second), "actual PDF page navigation renders distinct pages");
         await Refuses(() => VisualMedia.PreviewPdf(pdf, 3), "invalid PDF page refused");
+        string encrypted = Path.Combine(root, "protected.pdf");
+        var encrypt = await NativeProcess.Run("/usr/bin/qpdf", ["--encrypt", "GeneratedFixtureOnly", "GeneratedOwnerOnly", "256", "--", pdf, encrypted], TimeSpan.FromSeconds(10), default);
+        Check(encrypt.ExitCode == 0, "generated encrypted PDF fixture"); string encryptedHash = Paths.Hash(encrypted);
+        await Refuses(() => VisualMedia.PdfPages(encrypted), "protected PDF requires explicit opening credential");
+        await Refuses(() => ProtectedPdf.Open(encrypted, "WrongGeneratedFixture"), "incorrect PDF password refused without source mutation");
+        var pdfStart = ProtectedPdf.StartInfo(encrypted);
+        Check(pdfStart.RedirectStandardInput && pdfStart.ArgumentList.Contains("--password-file=-") && !pdfStart.ArgumentList.Any(a => a.Contains("GeneratedFixtureOnly", StringComparison.Ordinal)), "PDF password absent from process arguments");
+        using (var opened = await ProtectedPdf.Open(encrypted, "GeneratedFixtureOnly"))
+        { Check(opened.Pages == 2 && (await opened.Preview(2)).Length > 0, "actual password-protected page rendering through private pipes"); }
+        Check(Paths.Hash(encrypted) == encryptedHash, "encrypted PDF original preserved");
     }
     Console.WriteLine($"Passed {checks} FishNet Linux checks. Generated local media only; null audio/video output is not physical playback acceptance.");
 }
