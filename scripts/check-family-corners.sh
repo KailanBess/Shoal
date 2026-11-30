@@ -13,6 +13,7 @@ cleanup() {
   [[ $fixture == /tmp/fishbowl-corner-* && -d $fixture && ! -L $fixture ]] && rm -rf -- "$fixture"
 }
 trap cleanup EXIT
+trap 'result=$?; echo "NATIVE_CORNER_UI_FAILED line=$LINENO exit=$result"; import -window root reports/native-corners/failure.png 2>/dev/null || true; exit "$result"' ERR
 dotnet tests/FishBowl.Corner.Checks/bin/Release/net10.0/FishBowl.Corner.Checks.dll --ui-fixture "$fixture"
 export XDG_DATA_HOME="$fixture" XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1
 python - "$fixture" <<'PY'

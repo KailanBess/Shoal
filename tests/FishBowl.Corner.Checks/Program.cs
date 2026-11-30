@@ -26,6 +26,9 @@ if (args.Length == 1 && args[0] == "--download-slime")
 }
 if (args.Length != 0) throw new ArgumentException("Unexpected test arguments");
 var pngFrames = Characters.Decode(Png(2, 2));
+using (var original = new MemoryStream(Png(1254, 1254)))
+using (var artwork = Characters.OriginalIcon(original))
+using (var frame = SKBitmap.Decode(artwork)) Check(frame.Width == 48 && frame.Height == 48, "large original bundled artwork is resized independently of import limits");
 Check(pngFrames.Count == 1, "static PNG decoded");
 using (var frame = SKBitmap.Decode(pngFrames[0].Png)) { Check(frame.Width == 48 && frame.Height == 48, "bounded 48-pixel frame"); Check(frame.GetPixel(0, 0).Alpha == 0, "PNG alpha preserved"); }
 var animation = Characters.Decode(gif);

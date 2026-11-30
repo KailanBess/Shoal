@@ -34,7 +34,8 @@ public partial class MainWindow
 
     private void ConfigureCornerLauncher()
     {
-        using var artwork = typeof(MainWindow).Assembly.GetManifestResourceStream("FishBowl.png") ?? throw new IOException("Original FishBowl artwork is missing.");
+        using var originalArtwork = typeof(MainWindow).Assembly.GetManifestResourceStream("FishBowl.png") ?? throw new IOException("Original FishBowl artwork is missing.");
+        using var artwork = Characters.OriginalIcon(originalArtwork);
         characterCorner = new(this, "FishBowl", Path.Combine(CornerDirectory, "corner-v1.json"), artwork, 1, SetStatus);
         try
         {

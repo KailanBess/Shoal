@@ -20,6 +20,23 @@ public static class Characters
     public const int MaximumBytes = 4 * 1024 * 1024;
     public const string SlimeSource = "https://dragonquest.fandom.com/wiki/File:DQERDTRI_HD2D_-_Slime_idle.gif";
     private static readonly Uri SlimeGif = new("https://static.wikia.nocookie.net/dragonquest/images/1/1b/DQERDTRI_HD2D_-_Slime_idle.gif/revision/latest?cb=20251114002556&format=original");
+    public static MemoryStream OriginalIcon(Stream original)
+    {
+        // The pinned FishBowl artwork is 1254x1254, and its ICO has DIB frames.
+        // Produce a small faithful raster from that bundled PNG without widening
+        // the separate, user-imported character limits or teaching every app ICO.
+        using var input = new MemoryStream(); byte[] buffer = new byte[8192]; int count;
+        while ((count = original.Read(buffer)) != 0)
+        { if (input.Length + count > 2 * 1024 * 1024) throw new InvalidDataException("Bundled icon exceeds 2 MiB."); input.Write(buffer, 0, count); }
+        using var data = SKData.CreateCopy(input.ToArray());
+        using var codec = SKCodec.Create(data) ?? throw new InvalidDataException("Bundled icon is unreadable.");
+        if (codec.EncodedFormat != SKEncodedImageFormat.Png || codec.Info.Width is < 1 or > 2048 || codec.Info.Height is < 1 or > 2048 || codec.FrameCount > 1)
+            throw new InvalidDataException("Unexpected bundled FishBowl artwork.");
+        using var decoded = SKBitmap.Decode(data) ?? throw new InvalidDataException("Bundled icon is incomplete.");
+        using var resized = decoded.Resize(new SKImageInfo(48, 48, SKColorType.Bgra8888, SKAlphaType.Premul), SKFilterQuality.High) ?? throw new InvalidDataException("Bundled icon could not be scaled.");
+        using var png = resized.Encode(SKEncodedImageFormat.Png, 100);
+        return new MemoryStream(png.ToArray(), writable: false);
+    }
     public static IReadOnlyList<CharacterFrame> Decode(byte[] bytes)
     {
         if (bytes.Length is < 8 or > MaximumBytes) throw new InvalidDataException("Choose a PNG or GIF up to 4 MiB.");
