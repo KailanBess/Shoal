@@ -13,139 +13,112 @@ public static class Suite
 {
     public static readonly IReadOnlyList<SuiteApp> Apps = Array.AsReadOnly(new[]
     {
-        new SuiteApp("Aquarium", "aquarium-shoal", "/usr/bin/aquarium", "Your Aquarium apps…2642 tokens truncated…Panel { Spacing = 10, Margin = new Thickness(18, 24) };
-        sidebar.Children.Add(Label("◉  Aquarium", 24));
-        sidebar.Children.Add(Label("Shoal Linux preview", 12, true));
-        foreach (var name in new[] { "Home", "Library", "Updates", "Settings" })
-        {
-            var button = Button(name, () => { page = name; Render(); });
-            button.HorizontalAlignment = HorizontalAlignment.Stretch;
-            sidebar.Children.Add(button);
-        }
-        var content = new StackPanel { Spacing = 18, Margin = new Thickness(28) };
-        content.Children.Add(title); content.Children.Add(subtitle); content.Children.Add(notice); content.Children.Add(body);
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("204,*") };
-        grid.Children.Add(new Border { Background = Brush.Parse("#102630"), Child = new ScrollViewer { Content = sidebar } });
-        var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        Grid.SetColumn(scroll, 1); grid.Children.Add(scroll); Content = grid;
-        Opened += async (_, _) => await RefreshPackages();
-        Closed += (_, _) => lifetime.Cancel();
-        Render();
+        new SuiteApp("Aquarium", "aquarium-shoal", "/usr/bin/aquarium", "Your Aquarium apps and system package review."),
+        new SuiteApp("FishBowl", "fishbowl-shoal", "/usr/bin/fishbowl", "Your game library and Living Room interface."),
+        new SuiteApp("FishNet", "fishnet-shoal", "/usr/bin/fishnet", "Media library and playback. Linux edition still in development."),
+        new SuiteApp("FishTank", "fishtank-shoal", "/usr/bin/fishtank", "Linux security and recovery edition still in development."),
+        new SuiteApp("File Organizer", "aquarium-file-organizer", "/usr/bin/aquarium-file-organizer", "Linux file organization edition still in development."),
+        new SuiteApp("Device Inventory", "aquarium-device-inventory", "/usr/bin/aquarium-device-inventory", "Linux device records edition still in development."),
+        new SuiteApp("Workspace Launcher", "aquarium-workspace-launcher", "/usr/bin/aquarium-workspace-launcher", "Linux workspace edition still in development.")
+    });
+}
+
+public static partial class PackageObservations
+{
+    [GeneratedRegex("^[a-z0-9][a-z0-9+_.-]{0,95}$", RegexOptions.CultureInvariant)]
+    private static partial Regex PackageName();
+    [GeneratedRegex("^[A-Za-z0-9+_.:~\\-]{1,96}$", RegexOptions.CultureInvariant)]
+    private static partial Regex Version();
+
+    public static PackageObservation ParsePackage(string package, int exitCode, string output, string error)
+    {
+        if (!PackageName().IsMatch(package)) throw new ArgumentException("Invalid fixed package identifier.");
+        if (output.Length > 4096 || error.Length > 4096) return new(Availability.Unknown, "Package response exceeded its limit.");
+        if (exitCode == 1 && output.Length == 0 && error.TrimEnd('\r', '\n') == $"error: package '{package}' was not found")
+            return new(Availability.NotInstalled, "Not installed by pacman.");
+        if (exitCode != 0) return new(Availability.Unavailable, "The package database could not be queried.");
+        var fields = output.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (error.Length != 0 || fields.Length != 2 || fields[0] != package || !Version().IsMatch(fields[1]))
+            return new(Availability.Unknown, "The package response was not recognized.");
+        return new(Availability.Installed, "Installed via pacman.", fields[1]);
     }
 
-    private static TextBlock Label(string text, double size = 14, bool muted = false) => new()
+    public static UpdateObservation ParseUpdates(int exitCode, string output, string error)
     {
-        Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap,
-        Foreground = Brush.Parse(muted ? "#A0B8C3" : "#E9F6F7")
-    };
-    private static Button Button(string label, Action action)
-    {
-        var button = new Button { Content = label, Padding = new Thickness(14, 10) };
-        button.Click += (_, _) => action(); return button;
-    }
-    private static Border Card(Control child) => new()
-    {
-        Background = Brush.Parse("#102630"), BorderBrush = Brush.Parse("#22414E"), BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Child = child
-    };
-    private void Say(string message) => notice.Text = message;
-
-    private void Render()
-    {
-        title.Text = page;
-        subtitle.Text = page switch
+        if (output.Length > 131072 || error.Length > 4096) return new(Availability.Unknown, [], "Update response exceeded its limit.");
+        if (exitCode == 2 && string.IsNullOrWhiteSpace(output) && string.IsNullOrWhiteSpace(error))
+            return new(Availability.Available, [], "No package updates were reported at this check.");
+        if (exitCode != 0 || !string.IsNullOrWhiteSpace(error)) return new(Availability.Unavailable, [], "Updates could not be checked. Try again from the terminal.");
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length is 0 or > 1000) return new(Availability.Unknown, [], "The update response was not recognized.");
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in lines)
         {
-            "Library" => "Suite packages observed on this Linux system. Refresh to check again.",
-            "Updates" => "Pacman owns system apps and full-system upgrades. Checks are explicit.",
-            "Settings" => "Use the desktop's existing setup tools. This preview does not change your app profiles.",
-            _ => "Your Aquarium apps, in one current. Initial Linux subset; full feature parity is still in development."
-        };
-        body.Children.Clear();
-        if (page is "Home" or "Library")
-        {
-            var refresh = Button(refreshing ? "Checking packages…" : "Refresh installed packages", () => _ = RefreshPackages());
-            refresh.IsEnabled = !refreshing; body.Children.Add(refresh);
-            var apps = Suite.Apps.Where(app => page == "Home" || installed.GetValueOrDefault(app.Package)?.State == Availability.Installed).ToArray();
-            if (apps.Length == 0) body.Children.Add(Label(refreshing ? "Checking package observations…" : "No suite installation has been observed. A failed query does not establish that a package is missing."));
-            foreach (var app in apps)
-            {
-                var panel = new StackPanel { Spacing = 10 };
-                panel.Children.Add(Label(app.Name, 24)); panel.Children.Add(Label(app.Description, 14, true));
-                var observation = installed.GetValueOrDefault(app.Package);
-                panel.Children.Add(Label(observation is null ? "Not checked in this session." : observation.Detail + (observation.Version is null ? "" : " Version " + observation.Version + "."), 13, true));
-                if (app.Name != "Aquarium" && observation?.State == Availability.Installed)
-                {
-                    panel.Children.Add(Button("Open " + app.Name, () => Launch(app.Executable)));
-                    if (app.Name == "FishBowl") panel.Children.Add(Button("Open Living Room", () => Launch(app.Executable, "--living-room")));
-                }
-                body.Children.Add(Card(panel));
-            }
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 4 || !PackageName().IsMatch(parts[0]) || !names.Add(parts[0]) || !Version().IsMatch(parts[1]) || parts[2] != "->" || !Version().IsMatch(parts[3]))
+                return new(Availability.Unknown, [], "The update response was not recognized.");
         }
-        else if (page == "Updates")
-        {
-            body.Children.Add(Label("Check for package updates without applying them. A check may contact configured package mirrors and writes only the check tool's separate temporary database."));
-            var check = Button(checking ? "Checking updates…" : "Check available updates", () => _ = CheckUpdates());
-            check.IsEnabled = !checking; body.Children.Add(check);
-            body.Children.Add(Label(updates is null ? "Not checked in this session." : updates.Detail, 14, true));
-            if (updateTime is not null) body.Children.Add(Label("Last observation: " + updateTime.Value.ToLocalTime().ToString("g"), 12, true));
-            if (updates?.State == Availability.Available)
-                foreach (var package in updates.Packages) body.Children.Add(Label(package, 13));
-            body.Children.Add(Button("Review a full system upgrade…", ReviewUpgrade));
-            body.Children.Add(Label("The terminal reviews the current transaction and asks before installing. This does not create user-data backups or establish snapshot, rollback or reboot readiness. Live-session changes are temporary.", 13, true));
-        }
-        else
-        {
-            body.Children.Add(Button("Open desktop settings", () => Launch("/usr/bin/systemsettings")));
-            body.Children.Add(Button("Open system information", () => Launch("/usr/bin/kinfocenter")));
-            body.Children.Add(Label("Aquarium Linux currently provides suite package observations, launch routes and package-manager delegation. Windows Store/offline packages, encrypted recovery, appearance Apply/Undo and activity/support export still require Linux implementations.", 14, true));
-            body.Children.Add(Label("Aquarium runs as your desktop account. System programs belong to pacman; games, media, saves and app records remain separate. No Windows profile is imported by this preview.", 14, true));
-        }
+        return new(Availability.Available, Array.AsReadOnly(lines), "Package updates reported at this check; the terminal will review the current transaction again.");
     }
 
-    private async Task RefreshPackages()
+    public static async Task<PackageObservation> QueryAsync(string package, CancellationToken cancellation)
     {
-        if (refreshing) return;
-        refreshing = true; Render();
+        if (!Suite.Apps.Any(app => app.Package == package)) throw new ArgumentException("Package is outside the fixed suite catalog.");
+        if (!OperatingSystem.IsLinux()) return new(Availability.Unsupported, "Package observations require Linux.");
         try
         {
-            foreach (var app in Suite.Apps) installed[app.Package] = await PackageObservations.QueryAsync(app.Package, lifetime.Token);
+            var response = await RunAsync("/usr/bin/pacman", ["-Q", "--", package], 4096, TimeSpan.FromSeconds(5), cancellation);
+            return ParsePackage(package, response.Code, response.Output, response.Error);
         }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
-        finally { refreshing = false; if (!lifetime.IsCancellationRequested) Render(); }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception or OperationCanceledException)
+        { return new(Availability.Unavailable, "The package database is unavailable or the query timed out."); }
     }
 
-    private async Task CheckUpdates()
+    public static async Task<UpdateObservation> CheckUpdatesAsync(CancellationToken cancellation)
     {
-        if (checking) return;
-        checking = true; Render();
-        try { updates = await PackageObservations.CheckUpdatesAsync(lifetime.Token); updateTime = DateTimeOffset.Now; }
-        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
-        finally { checking = false; if (!lifetime.IsCancellationRequested) Render(); }
-    }
-
-    private void ReviewUpgrade()
-    {
-        var content = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
-        var dialog = new Window { Title = "Review full system upgrade", Width = 520, Height = 290, MinWidth = 420, MinHeight = 260, Content = content, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        content.Children.Add(Label("Open a terminal for sudo pacman -Syu?", 20));
-        content.Children.Add(Label("Review package changes and confirm in that terminal. This does not back up games/saves or certify rollback. Live-session changes are temporary."));
-        content.Children.Add(Button("Open upgrade review", () => { dialog.Close(); Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "pacman", "-Syu"); }));
-        content.Children.Add(Button("Cancel", dialog.Close));
-        _ = dialog.ShowDialog(this);
-    }
-
-    private void Launch(string executable, params string[] arguments)
-    {
-        if (!OperatingSystem.IsLinux()) { Say("This launch route requires Linux."); return; }
-        if (!File.Exists(executable)) { Say("This tool is not installed or its executable is unavailable."); return; }
+        if (!OperatingSystem.IsLinux()) return new(Availability.Unsupported, [], "Update checks require Linux.");
         try
         {
-            var start = new ProcessStartInfo(executable) { UseShellExecute = false };
-            foreach (var argument in arguments) start.ArgumentList.Add(argument);
-            using var process = Process.Start(start);
-            Say(process is null ? "The desktop could not start the tool." : "Opened the requested tool; its own window controls the next steps.");
+            var response = await RunAsync("/usr/bin/checkupdates", ["--nocolor"], 131072, TimeSpan.FromSeconds(90), cancellation);
+            return ParseUpdates(response.Code, response.Output, response.Error);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-        { Say("The desktop could not start this tool. Try its application-menu entry."); }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception or OperationCanceledException)
+        { return new(Availability.Unavailable, [], "Updates are unavailable, the tool is missing, or the check timed out."); }
+    }
+
+    private static async Task<(int Code, string Output, string Error)> RunAsync(string program, string[] arguments, int limit, TimeSpan timeout, CancellationToken cancellation)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        deadline.CancelAfter(timeout);
+        var start = new ProcessStartInfo(program) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+        start.Environment["LC_ALL"] = "C";
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start) ?? throw new IOException("Command could not start.");
+        try
+        {
+            var output = ReadBoundedAsync(process.StandardOutput, limit, deadline);
+            var error = ReadBoundedAsync(process.StandardError, 4096, deadline);
+            await Task.WhenAll(output, error, process.WaitForExitAsync(deadline.Token));
+            return (process.ExitCode, await output, await error);
+        }
+        finally
+        {
+            if (!process.HasExited) { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } }
+        }
+    }
+
+    private static async Task<string> ReadBoundedAsync(StreamReader stream, int limit, CancellationTokenSource deadline)
+    {
+        var result = new StringBuilder();
+        var buffer = new char[1024];
+        int count;
+        while ((count = await stream.ReadAsync(buffer.AsMemory(), deadline.Token)) != 0)
+        {
+            if (result.Length + count > limit) { deadline.Cancel(); throw new InvalidDataException("Command response is too large."); }
+            result.Append(buffer, 0, count);
+        }
+        return result.ToString();
     }
 }
