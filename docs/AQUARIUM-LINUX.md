@@ -20,4 +20,6 @@ Package status commands use a fixed executable and argument arrays, bounded outp
 
 The shared process/parser layer is separate from Avalonia. Tests cover malformed/oversized observations, missing-vs-failed package queries and the documented [checkupdates exit codes](https://man.archlinux.org/man/checkupdates.8.en). GUI/controller/screen-reader, mixed-DPI and installed-system persistence checks remain separate.
 
+Source CI also launches the actual Linux Avalonia build under Xvfb, verifies the visible window belongs to the launched process, captures its rendered Home screen and retains the runtime log. This surfaces native library/display failures before ISO testing. It is a launch/render smoke check, not a real-display, controller, screen-reader, pacman-on-CachyOS or installation pass.
+
 The Aquarium icon is retained from the exact Windows reference above. Its owner/dependency redistribution review remains part of Shoal's existing release gate; this source increment does not select a new license for the original apps.
