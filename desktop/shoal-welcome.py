@@ -70,11 +70,16 @@ def main():
     except (OSError, ValueError):
         version = "Preview metadata unavailable"
     ttk.Label(body, text=version).pack(anchor="w")
-    ttk.Label(body, text="Development live preview. Hardware, installation and recovery are not yet qualified.", wraplength=660).pack(anchor="w", pady=(8, 16))
+    live_session = Path("/run/archiso/bootmnt").exists()
+    session_text = "Development live preview. Hardware and installation acceptance remain separate." if live_session else "Development installed environment. Hardware and update/recovery acceptance remain separate."
+    ttk.Label(body, text=session_text, wraplength=660).pack(anchor="w", pady=(8, 16))
     tools = [
         ("Open Aquarium", ["aquarium"]),
         ("Open FishBowl", ["fishbowl"]),
         ("Open FishBowl Living Room", ["fishbowl", "--living-room"]),
+        ("Open File Organizer", ["fileorganizer"]),
+        ("Open Device Inventory", ["deviceinventory"]),
+        ("Open Workspace Launcher", ["workspacelauncher"]),
         ("Display, audio, network and input settings", ["systemsettings"]),
         ("Open files", ["dolphin"]),
         ("System information", ["kinfocenter"]),
@@ -83,8 +88,10 @@ def main():
         ttk.Button(body, text=label, command=lambda args=command: run_program(root, args)).pack(fill="x", pady=3)
 
     def update():
-        if messagebox.askyesno("Review full system upgrade", "Open a terminal to run sudo pacman -Syu?\n\nYou will review packages and confirm in the terminal. This changes only this live environment and does not create a save backup or qualify rollback.", parent=root):
-            run_program(root, ["konsole", "--hold", "-e", "sudo", "pacman", "-Syu"])
+        explanation = "Open a terminal to review a full upgrade of this live session? This does not create a save backup or qualify installed-system recovery." if live_session else "Open a terminal to prepare a system checkpoint and review a full upgrade? The checkpoint requires installed Btrfs with separate /boot and /home. User saves require their own backup; no automatic rollback or reboot follows."
+        if messagebox.askyesno("Review full system upgrade", explanation, parent=root):
+            arguments = ["sudo", "pacman", "-Syu"] if live_session else ["sudo", "shoal-system", "upgrade"]
+            run_program(root, ["konsole", "--hold", "-e", *arguments])
 
     ttk.Button(body, text="Review a full system upgrade…", command=update).pack(fill="x", pady=3)
     ttk.Label(body, text="Aquarium provides an initial Linux subset; full suite feature parity remains in development. Close this welcome app to use the KDE desktop; no restart loop is enabled.", wraplength=660).pack(anchor="w", pady=(16, 10))

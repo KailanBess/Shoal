@@ -86,6 +86,30 @@ runuser -u shoal-build -- bash -c 'cd /work/build/aquarium && makepkg --noconfir
 mapfile -t aquarium_packages < <(find build/aquarium -maxdepth 1 -type f -name 'aquarium-shoal-*.pkg.tar.zst')
 [[ ${#aquarium_packages[@]} == 1 ]] || { echo 'Expected one Aquarium package.'; exit 1; }
 cp "${aquarium_packages[0]}" build/packages/
+
+# Standalone utility packages share one native runtime; each app remains an
+# independently owned executable/desktop entry and observed pacman identity.
+mkdir -p build/utilities/source
+cp packages/utilities/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/utilities/
+git archive HEAD src tests desktop | tar -x -C build/utilities/source
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nNative File Organizer, Device Inventory and Workspace Launcher.\nRetained component notices do not assert complete Windows feature parity.\n' "$(git rev-parse HEAD)" > build/utilities/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/utilities
+runuser -u shoal-build -- bash -c 'cd /work/build/utilities && makepkg --noconfirm --nodeps'
+for package_name in aquarium-utilities-runtime-shoal fileorganizer-shoal deviceinventory-shoal workspacelauncher-shoal; do
+    mapfile -t utility_packages < <(find build/utilities -maxdepth 1 -type f -name "$package_name-*.pkg.tar.zst")
+    [[ ${#utility_packages[@]} == 1 ]] || { echo "Expected exactly one $package_name package."; exit 1; }
+    cp "${utility_packages[0]}" build/packages/
+done
+
+mkdir -p build/system
+cp packages/system/PKGBUILD build/system/
+git show HEAD:desktop/shoal-system.py > build/system/shoal-system.py
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nInstalled-system checkpoint and reviewed upgrade helper. Standard Python library dependencies retain Python licensing.\n' "$(git rev-parse HEAD)" > build/system/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/system
+runuser -u shoal-build -- bash -c 'cd /work/build/system && makepkg --noconfirm --nodeps'
+mapfile -t system_packages < <(find build/system -maxdepth 1 -type f -name 'shoal-system-*.pkg.tar.zst')
+[[ ${#system_packages[@]} == 1 ]] || { echo 'Expected one system helper package.'; exit 1; }
+cp "${system_packages[0]}" build/packages/
 repo-add build/packages/shoal-local.db.tar.gz build/packages/*.pkg.tar.zst
 sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
 cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
@@ -93,8 +117,11 @@ find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {}
 find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-dependency-notices.tar.gz .
 tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
+tar -C build/utilities/src/dependency-notices -czf build/reports/utilities-dependency-notices.tar.gz .
 cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
 cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
+cp build/utilities/src/dependency-notices/packages.json build/reports/utilities-nuget-packages.json
+find build/utilities/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH

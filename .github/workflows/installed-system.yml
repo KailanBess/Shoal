@@ -38,6 +38,7 @@ jobs:
           const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
           if(!Number.isSafeInteger(r.runId)||r.runId<=0||r.kind!=='shoal') throw Error('Requires Shoal retained ISO');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-shoal-development-live-${r.runId}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`published=${r.runId===46483327300}\n`);
           JS
       - name: Prepare unprivileged KVM fixture
         run: |
@@ -46,6 +47,7 @@ jobs:
           bash scripts/run-observer.sh --check
           df -h .
       - name: Download exact retained image
+        if: steps.request.outputs.published != 'true'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           github-token: ${{ github.token }}
@@ -53,6 +55,9 @@ jobs:
           repository: KailanBess/Shoal
           name: ${{ steps.request.outputs.artifact }}
           path: out/
+      - name: Download and verify the exact published fixture parts
+        if: steps.request.outputs.published == 'true'
+        run: python3 scripts/download-published-fixture.py
       - name: Verify and install only onto the new private virtual disk
         run: |
           (cd out && sha256sum -c SHA256SUMS)

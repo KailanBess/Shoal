@@ -6,9 +6,26 @@ import unittest
 spec = importlib.util.spec_from_file_location("installed_observer", Path(__file__).resolve().parents[1] / "scripts/observe-installed.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
+download_spec = importlib.util.spec_from_file_location("published_fixture", Path(__file__).resolve().parents[1] / "scripts/download-published-fixture.py")
+download = importlib.util.module_from_spec(download_spec)
+download_spec.loader.exec_module(download)
 
 
 class InstalledObserverChecks(unittest.TestCase):
+    def test_public_fixture_refuses_unreviewed_release_path_and_hash(self):
+        import copy
+        import json
+        receipt = json.loads((Path(__file__).resolve().parents[1] / "docs/evidence/preview2-public-download.json").read_text())
+        self.assertEqual(download.validate_receipt(receipt), "shoal-2026.11.30-x86_64.iso")
+        for field, value in [("tag", "other-release"), ("imageSha256", "0" * 64)]:
+            changed = {**receipt, field: value}
+            with self.assertRaises(ValueError):
+                download.validate_receipt(changed)
+        changed = copy.deepcopy(receipt)
+        changed["parts"][0]["name"] = "../outside.iso"
+        with self.assertRaises(ValueError):
+            download.validate_receipt(changed)
+
     def test_refuses_existing_output_and_images_outside_checkout(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
