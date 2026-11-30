@@ -1,0 +1,52 @@
+import importlib.util
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+spec = importlib.util.spec_from_file_location("shoal_system", Path(__file__).resolve().parents[1] / "desktop/shoal-system.py")
+system = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(system)
+
+
+class SystemCheckpointChecks(unittest.TestCase):
+    def test_installed_root_refuses_live_unexpected_device_and_filesystem(self):
+        accepted = {"fstype": "btrfs", "target": "/", "source": "/dev/mapper/root[/@]", "fsroot": "/@"}
+        self.assertEqual(system.installed_root(accepted, False), "/dev/mapper/root")
+        for root, live in [(accepted, True), ({**accepted, "fstype": "overlay"}, False),
+                           ({**accepted, "source": "//remote/root"}, False),
+                           ({**accepted, "source": "/dev/../etc/passwd"}, False),
+                           ({**accepted, "target": "/somewhere"}, False)]:
+            with self.assertRaises(ValueError):
+                system.installed_root(root, live)
+
+    def test_record_is_atomic_and_refuses_preexisting_temporary_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.json"
+            system.write_record(path, {"state": "complete"})
+            before = path.read_bytes()
+            path.with_name("checkpoint.json.new").write_text("existing incomplete operation")
+            with self.assertRaises(FileExistsError):
+                system.write_record(path, {"state": "broken"})
+            self.assertEqual(path.read_bytes(), before)
+
+    @unittest.skipUnless(hasattr(os, "O_NOFOLLOW"), "Requires Linux no-follow lock flags")
+    def test_package_lock_never_removes_another_owner(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "db.lck"
+            path.write_text("existing transaction")
+            with self.assertRaises(FileExistsError):
+                with system.package_database_lock(path):
+                    self.fail("Must not acquire another transaction lock")
+            self.assertEqual(path.read_text(), "existing transaction")
+            path.unlink()
+            with system.package_database_lock(path):
+                path.unlink()
+                replacement = Path(directory) / "replacement"
+                replacement.write_text("different owner")
+                replacement.replace(path)
+            self.assertEqual(path.read_text(), "different owner")
+
+
+if __name__ == "__main__":
+    unittest.main()
