@@ -4,14 +4,21 @@ set -Eeuo pipefail
 mkdir -p reports/fishnet-ui
 fixture=$(mktemp -d -t fishnet-ui.XXXXXXXX)
 app_pid=
+wm_pid=
 cleanup() {
   if [[ -n $app_pid ]]; then kill "$app_pid" 2>/dev/null || true; wait "$app_pid" 2>/dev/null || true; fi
+  if [[ -n $wm_pid ]]; then kill "$wm_pid" 2>/dev/null || true; wait "$wm_pid" 2>/dev/null || true; fi
   [[ $fixture == /tmp/fishnet-ui.* && -d $fixture ]] && rm -rf -- "$fixture"
 }
 trap cleanup EXIT
 export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1 FISHNET_DIAGNOSTICS=1
+export XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache"
 unset FISHNET_DATA_ROOT
 mkdir -p "$fixture/media" "$XDG_DATA_HOME/FishNet"
+openbox --sm-disable > reports/fishnet-ui/window-manager.log 2>&1 &
+wm_pid=$!
+sleep 0.5
+kill -0 "$wm_pid"
 convert -size 32x24 gradient:blue-cyan "$fixture/media/generated.png"
 ffmpeg -nostdin -v error -f lavfi -i anullsrc=r=8000:cl=mono -t 2 "$fixture/media/generated.wav"
 ffmpeg -nostdin -v error -f lavfi -i color=c=blue:s=80x64:r=10 -t 1 -c:v libx264 -threads 1 -pix_fmt yuv420p "$fixture/media/generated.mp4"
@@ -83,6 +90,29 @@ import -window "$viewer" reports/fishnet-ui/selected-photo-viewer.png
 xdotool key --window "$viewer" Escape
 sleep 0.5
 [[ $photo_before == "$(sha256sum "$fixture/media/generated.png")" ]] || { echo 'Viewing changed source bytes.'; exit 1; }
+xdotool windowfocus --sync "$window"
+xdotool key --window "$window" ctrl+shift+m
+sleep 0.3
+node --input-type=module - "$XDG_DATA_HOME/FishNet/corner-v1.json" <<'NODE'
+import fs from 'node:fs';
+const preference = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (preference.Version !== 1 || preference.Records.length !== 1 || preference.Records[0].Enabled !== true) throw new Error('Actual corner option did not persist.');
+NODE
+xdotool windowminimize "$window"
+corner=$(timeout 15s xdotool search --sync --onlyvisible --name '^FishNet corner$')
+[[ $corner =~ ^[0-9]+$ ]] || exit 1
+geometry=$(xdotool getwindowgeometry "$corner")
+[[ $geometry =~ Geometry:\ ([0-9]+)x([0-9]+) && ${BASH_REMATCH[1]} == 40 && ${BASH_REMATCH[2]} == 40 ]] || { echo 'Corner size differs from 40 logical pixels at fixture scaling.'; exit 1; }
+import -window "$corner" reports/fishnet-ui/corner.png
+[[ $(identify -format '%k' reports/fishnet-ui/corner.png) -gt 16 ]] || { echo 'Corner artwork did not render.'; exit 1; }
+xdotool mousemove --window "$corner" 20 20 click 1
+for _ in {1..50}; do
+  visible=$(xdotool search --onlyvisible --name '^FishNet' 2>/dev/null || true)
+  [[ $visible == "$window" ]] && break
+  sleep 0.1
+done
+[[ $visible == "$window" ]] || { echo 'Corner did not restore the existing main window.'; exit 1; }
+import -window "$window" reports/fishnet-ui/restored-main.png
 xdotool windowsize "$window" 760 560
 sleep 0.5
 import -window "$window" reports/fishnet-ui/Home-small.png
@@ -90,7 +120,10 @@ xdotool key --window "$window" ctrl+Prior
 sleep 0.5
 import -window "$window" reports/fishnet-ui/Customize-small.png
 kill -0 "$app_pid"
-kill "$app_pid"; wait "$app_pid" 2>/dev/null || true; app_pid=
+xdotool key --window "$window" ctrl+q
+for _ in {1..100}; do kill -0 "$app_pid" 2>/dev/null || break; sleep 0.1; done
+if kill -0 "$app_pid" 2>/dev/null; then echo 'Graceful app shutdown did not finish.'; exit 1; fi
+wait "$app_pid"; app_pid=
 for _ in {1..30}; do
   if ! xdotool getwindowname "$window" >/dev/null 2>&1; then break; fi
   sleep 0.1

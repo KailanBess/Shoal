@@ -1,9 +1,9 @@
 name: Native FishNet Linux
 on:
   push:
-    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
+    paths: ['src/FishNet.Linux*/**', 'src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
   pull_request:
-    paths: ['src/FishNet.Linux*/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
+    paths: ['src/FishNet.Linux*/**', 'src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'tests/FishNet.Linux.Checks/**', 'scripts/check-fishnet-ui.sh', 'packages/fishnet/**', '.github/workflows/fishnet-linux.yml']
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       - name: Install native system media tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mpv ffmpeg imagemagick poppler-utils qpdf xvfb xauth xdotool desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+          sudo apt-get install -y --no-install-recommends mpv ffmpeg imagemagick poppler-utils qpdf xvfb xauth xdotool openbox desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
       - name: Test real decoder and conversion with generated local media
         run: dotnet run --project tests/FishNet.Linux.Checks -c Release
       - name: Build native player and validate package source

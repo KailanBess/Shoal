@@ -70,6 +70,7 @@ public sealed partial class FishNetWindow : Window
     private readonly Section<ActivityRecord> activity;
     private PlayerSettings settings;
     private readonly MpvSession player = new();
+    private readonly Shoal.Shared.UI.CornerLauncher corner;
     private readonly CancellationTokenSource lifetime = new();
     private readonly StackPanel body = new() { Spacing = 16 };
     private readonly StackPanel navigation = new() { Spacing = 8 };
@@ -112,6 +113,8 @@ public sealed partial class FishNetWindow : Window
             settings = preferences.Records.SingleOrDefault() ?? new PlayerSettings(Queue: []);
             Title = "FishNet"; Width = 1180; Height = 820; MinWidth = 720; MinHeight = 520;
             Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://FishNet.Linux/Assets/FishNet.ico")));
+            using (var artwork = Avalonia.Platform.AssetLoader.Open(new Uri("avares://FishNet.Linux/Assets/FishNet.ico")))
+                corner = new(this, "FishNet", Path.Combine(profile, "corner-v1.json"), artwork, 2, message => notice.Text = message);
             var root = new Grid { ColumnDefinitions = new ColumnDefinitions("220,*") };
             navigation.Margin = new Thickness(18, 24); navigation.Children.Add(Text("FishNet", 24)); navigation.Children.Add(search);
             foreach (string name in Pages)
@@ -127,11 +130,14 @@ public sealed partial class FishNetWindow : Window
             search.TextChanged += (_, _) => Render(); ApplyAppearance(); Render();
             KeyDown += (_, e) =>
             {
-                if (operation != null || finishingClose || e.KeyModifiers != Avalonia.Input.KeyModifiers.Control) return;
+                if (e.KeyModifiers == Avalonia.Input.KeyModifiers.Control && e.Key == Avalonia.Input.Key.Q) { Close(); e.Handled = true; return; }
+                if (operation != null || finishingClose) return;
+                if (e.KeyModifiers == (Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Shift) && e.Key == Avalonia.Input.Key.M) { corner.SetEnabled(!corner.Enabled); e.Handled = true; return; }
+                if (e.KeyModifiers != Avalonia.Input.KeyModifiers.Control) return;
                 int direction = e.Key == Avalonia.Input.Key.PageDown ? 1 : e.Key == Avalonia.Input.Key.PageUp ? -1 : 0;
                 if (direction == 0) return; page = Pages[(Array.IndexOf(Pages, page) + direction + Pages.Length) % Pages.Length]; Render(); e.Handled = true;
             };
-            notice.Text = string.Join("\n", new[] { library.Warning, playlists.Warning, radios.Warning, preferences.Warning, watches.Warning, activity.Warning }.Where(s => s != null));
+            notice.Text = string.Join("\n", new[] { library.Warning, playlists.Warning, radios.Warning, preferences.Warning, watches.Warning, activity.Warning, corner.Warning }.Where(s => s != null));
             timer.Tick += async (_, _) => await Poll(); timer.Start();
             watchTimer.Tick += async (_, _) => await ScanWatched(); watchTimer.Start(); Opened += async (_, _) => await ScanWatched(); Log("app-started", "Info");
             Closing += async (_, e) =>
@@ -140,9 +146,9 @@ public sealed partial class FishNetWindow : Window
                 if (operation != null) { closeAfterOperation = true; operation.Cancel(); notice.Text = "Stopping the current operation before closing…"; return; }
                 await FinishClose();
             };
-            Closed += (_, _) => { artworkBitmap?.Dispose(); lifetime.Dispose(); foreach (var store in stores) store.Dispose(); lease.Dispose(); };
+            Closed += (_, _) => { corner.Dispose(); artworkBitmap?.Dispose(); lifetime.Dispose(); foreach (var store in stores) store.Dispose(); lease.Dispose(); };
         }
-        catch { foreach (var store in stores) store.Dispose(); lease.Dispose(); throw; }
+        catch { corner?.Dispose(); foreach (var store in stores) store.Dispose(); lease.Dispose(); throw; }
     }
     private static TextBlock Text(string text, double size = 14) => new() { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
     private static void DialogKeys(Window dialog)

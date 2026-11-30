@@ -86,5 +86,6 @@ public sealed partial class FishNetWindow
         body.Children.Add(Text("Keyboard: Ctrl+Page Down / Ctrl+Page Up switch sections; Tab moves between controls. Playback buttons stay available during conversion/download operations."));
         body.Children.Add(Action("Apply appearance", () => Do(() => { SaveSettings(settings with { Background = background.SelectedItem as string ?? "Ocean", Accent = accent.SelectedItem as string ?? "Mint", Compact = compact.IsChecked == true }); ApplyAppearance(); notice.Text = "Appearance saved."; })));
         body.Children.Add(Action("Review local activity…", ReviewActivity));
+        body.Children.Add(corner.Option());
     }
 }
