@@ -9,6 +9,7 @@
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared.Avalonia/CornerLauncher.cs" Link="CornerLauncher.cs" />
     <ProjectReference Include="../Aquarium.Linux.Core/Aquarium.Linux.Core.csproj" />
     <PackageReference Include="Avalonia" Version="11.3.22" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />

@@ -1,4 +1,8 @@
 using Aquarium.Linux.Core;
+using Shoal.Utilities.Core;
+using System.Text;
+using System.Text.Json;
+using FishTank.Linux.Core;
 
 var checks = 0;
 void Check(bool result, string name) { if (!result) throw new Exception(name); checks++; }
@@ -19,4 +23,52 @@ Check(PackageObservations.ParseUpdates(0, new string('x', 131073), "").State == 
 try { PackageObservations.ParsePackage("--root=/", 0, "", ""); throw new Exception("accepted option as package"); } catch (ArgumentException) { checks++; }
 Check(Suite.Apps.Count == 7 && Suite.Apps.Select(app => app.Package).Distinct().Count() == 7, "fixed suite identities");
 if (!OperatingSystem.IsLinux()) Check((await PackageObservations.QueryAsync(package, CancellationToken.None)).State == Availability.Unsupported, "unsupported platform");
-Console.WriteLine($"{checks} Aquarium Linux package-observation checks passed.");
+Check(Suite.Apps.Single(a => a.Name == "Device Inventory").Package == "deviceinventory-shoal", "actual split utility package identity");
+Check(HubPreferences.Valid(new(Favorites: ["fishnet-shoal"])), "typed favorite");
+Check(!HubPreferences.Valid(new(Favorites: ["fishnet-shoal", "fishnet-shoal"])), "duplicate favorite refused");
+Check(!HubPreferences.Valid(new(Favorites: ["--root=/"])), "outside catalog favorite refused");
+Check(!HubPreferences.Valid(new("Future", Favorites: [])), "future palette refused");
+string temporary = Path.Combine(Path.GetTempPath(), "aquarium-checks-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(temporary);
+try
+{
+    string data = Path.Combine(temporary, "data"); Directory.CreateDirectory(Path.Combine(data, "AquariumLinux"));
+    string record = Path.Combine(data, "AquariumLinux", "preferences-v1.json");
+    File.WriteAllText(record, "{\"Version\":1,\"Records\":[{\"Background\":\"Ocean\",\"Accent\":\"Mint\",\"Compact\":false,\"Favorites\":[],\"FutureRecord\":{\"name\":\"保存🐟\"}}],\"FutureRoot\":true}", new UTF8Encoding(false));
+    using (var store = new RecordFile<HubPreferences>(record, HubPreferences.Valid, 1))
+    {
+        store.Save([store.Records[0] with { Compact = true }]);
+        using var document = JsonDocument.Parse(File.ReadAllBytes(record));
+        Check(document.RootElement.GetProperty("FutureRoot").GetBoolean() && document.RootElement.GetProperty("Records")[0].GetProperty("FutureRecord").GetProperty("name").GetString() == "保存🐟", "preference unknown fields preserved");
+        File.AppendAllText(record, " "); byte[] changed = File.ReadAllBytes(record);
+        try { store.Save([store.Records[0]]); throw new Exception("outside edit overwritten"); } catch (IOException) { Check(File.ReadAllBytes(record).SequenceEqual(changed), "outside preference edit preserved"); }
+    }
+    byte[] source = File.ReadAllBytes(record);
+    string backup = Path.Combine(temporary, "encrypted"); const string password = "fixture-only strong passphrase";
+    var captured = SuiteRecords.Capture(data, backup, password);
+    Check(captured.Records.Length == 1 && File.Exists(Path.Combine(backup, "manifest.aqr")) && !File.Exists(Path.Combine(backup, "manifest.json")), "encrypted manifest and known records only");
+    string restored = Path.Combine(temporary, "restored");
+    try { SuiteRecords.Restore(backup, restored, "incorrect fixture passphrase"); throw new Exception("bad password accepted"); } catch (InvalidDataException) { Check(!Directory.Exists(restored), "wrong password publishes no recovery directory"); }
+    SuiteRecords.Restore(backup, restored, password);
+    Check(File.ReadAllBytes(Path.Combine(restored, "AquariumLinux", "preferences-v1.json")).SequenceEqual(source), "exact bytes and unknown fields restored");
+    Check(File.ReadAllBytes(record).SequenceEqual(source), "active profile unchanged");
+    try { SuiteRecords.Restore(backup, restored, password); throw new Exception("existing directory overwritten"); } catch (IOException) { checks++; }
+    byte[] envelope = File.ReadAllBytes(Path.Combine(backup, "00000000.aqr")); envelope[^1] ^= 1; File.WriteAllBytes(Path.Combine(backup, "00000000.aqr"), envelope);
+    string tampered = Path.Combine(temporary, "tampered");
+    try { SuiteRecords.Restore(backup, tampered, password); throw new Exception("tampered record accepted"); } catch (InvalidDataException) { Check(!Directory.Exists(tampered), "tampered record publishes no directory"); }
+    using (var canceled = new CancellationTokenSource())
+    { canceled.Cancel(); try { SuiteRecords.Capture(data, Path.Combine(temporary, "canceled"), password, canceled.Token); throw new Exception("cancellation ignored"); } catch (OperationCanceledException) { Check(!Directory.Exists(Path.Combine(temporary, "canceled")), "cancellation publishes no final directory"); } }
+    var malicious = captured with { Records = [captured.Records[0] with { App = "../outside" }] };
+    string maliciousPlain = Path.Combine(temporary, "malicious.json"); File.WriteAllBytes(maliciousPlain, JsonSerializer.SerializeToUtf8Bytes(malicious));
+    string maliciousBackup = Path.Combine(temporary, "malicious-backup"); Directory.CreateDirectory(maliciousBackup); Recovery.Create(maliciousPlain, Path.Combine(maliciousBackup, "manifest.aqr"), password);
+    try { SuiteRecords.Restore(maliciousBackup, Path.Combine(temporary, "malicious-restored"), password); throw new Exception("traversal accepted"); } catch (InvalidDataException) { checks++; }
+    byte[] report = HubFiles.Support(new Dictionary<string, PackageObservation> { ["fishnet-shoal"] = new(Availability.Installed, "/private/path/password", "0.1-1"), ["private-name"] = new(Availability.Installed, "secret") },
+        [new(DateTimeOffset.UtcNow, "app-opened") { Extra = new() { ["secret"] = JsonSerializer.SerializeToElement("do-not-export") } }]);
+    string text = Encoding.UTF8.GetString(report);
+    Check(!text.Contains("private") && !text.Contains("secret") && !text.Contains("do-not-export") && text.Contains("fishnet-shoal"), "support projects fixed fields without errors or extensions");
+    string export = Path.Combine(temporary, "support.json"); HubFiles.WriteNew(export, report);
+    try { HubFiles.WriteNew(export, []); throw new Exception("support export overwritten"); } catch (IOException) { Check(File.ReadAllBytes(export).SequenceEqual(report), "new export refuses overwrite"); }
+    Check(Directory.EnumerateDirectories(temporary, "*.stage").Count() == 0, "owned staging directories cleaned after failure and cancellation");
+    if (!OperatingSystem.IsWindows()) Check((File.GetUnixFileMode(Path.Combine(restored, "AquariumLinux", "preferences-v1.json")) & (UnixFileMode.GroupRead | UnixFileMode.OtherRead)) == 0, "recovered record is private");
+}
+finally { Directory.Delete(temporary, true); }
+Console.WriteLine($"{checks} Aquarium Linux package, profile, export and authenticated suite recovery checks passed.");

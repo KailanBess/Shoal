@@ -45,16 +45,20 @@ public sealed partial class UtilityWindow : Window
     private CancellationTokenSource? operation;
     private bool closeAfterOperation;
     private readonly string profile;
+    private readonly Shoal.Shared.UI.CornerLauncher corner;
     public UtilityWindow(string mode)
     {
         Title = mode switch { "inventory" => "Device Inventory", "workspaces" => "Workspace Launcher", _ => "File Organizer" };
         Width = 1040; Height = 760; MinWidth = 640; MinHeight = 480; Background = Brush.Parse("#09151D");
         Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Shoal.Utilities/Assets/Aquarium.ico")));
         profile = Paths.DataRoot(mode switch { "inventory" => "AquariumDeviceInventory", "workspaces" => "AquariumWorkspaceLauncher", _ => "AquariumFileOrganizer" });
+        using (var artwork = Avalonia.Platform.AssetLoader.Open(new Uri("avares://Shoal.Utilities/Assets/Aquarium.ico")))
+            corner = new(this, Title, Path.Combine(profile, "corner-v1.json"), artwork, mode switch { "inventory" => 5, "workspaces" => 6, _ => 4 }, message => status.Text = message);
         var outer = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
         outer.Children.Add(Text(Title, 28));
         outer.Children.Add(Text(mode switch { "inventory" => "Devices, receipts and maintenance reminders", "workspaces" => "Save and review groups of applications", _ => "Browse folders, compare files and review changes" }, 13));
         outer.Children.Add(body);
+        outer.Children.Add(corner.Option());
         var cancel = Action("Cancel current operation", () => { operation?.Cancel(); return Task.CompletedTask; }, false);
         outer.Children.Add(cancel); outer.Children.Add(status);
         Content = new ScrollViewer { Content = outer, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -62,9 +66,15 @@ public sealed partial class UtilityWindow : Window
         {
             if (mode == "inventory") Inventory(); else if (mode == "workspaces") Workspaces(); else Organizer();
         }
-        catch { foreach (var store in stores) store.Dispose(); throw; }
+        catch { corner.Dispose(); foreach (var store in stores) store.Dispose(); throw; }
         Closing += (_, e) => { if (operation != null) { e.Cancel = true; closeAfterOperation = true; operation.Cancel(); status.Text = "Stopping the current operation before closing…"; } };
-        Closed += (_, _) => { foreach (var store in stores) store.Dispose(); };
+        Closed += (_, _) => { corner.Dispose(); foreach (var store in stores) store.Dispose(); };
+        KeyDown += (_, e) =>
+        {
+            if (e.KeyModifiers == Avalonia.Input.KeyModifiers.Control && e.Key == Avalonia.Input.Key.Q) { Close(); e.Handled = true; return; }
+            if (operation == null && e.KeyModifiers == (Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Shift) && e.Key == Avalonia.Input.Key.M) { corner.SetEnabled(!corner.Enabled); e.Handled = true; }
+        };
+        if (corner.Warning != null) status.Text = corner.Warning;
     }
     private RecordFile<T> Store<T>(string name, Func<T, bool> valid, int maximum = 10000)
     { var file = new RecordFile<T>(Path.Combine(profile, name), valid, maximum); stores.Add(file); return file; }

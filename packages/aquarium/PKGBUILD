@@ -1,8 +1,8 @@
 # Native Shoal Linux subset; the Windows application is not modified or required.
 pkgname=aquarium-shoal
 pkgver=0.1.0pre1
-pkgrel=2
-pkgdesc='Aquarium Linux preview: suite package observations and update delegation'
+pkgrel=3
+pkgdesc='Aquarium Linux: suite launcher, native package review and authenticated record recovery'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
 license=('LicenseRef-Shoal-owner-review-pending')

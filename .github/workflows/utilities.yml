@@ -1,9 +1,9 @@
 name: Native Linux utilities
 on:
   push:
-    paths: ['src/Shoal.Utilities*/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
+    paths: ['src/Shoal.Utilities*/**', 'src/Shared.Avalonia/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
   pull_request:
-    paths: ['src/Shoal.Utilities*/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
+    paths: ['src/Shoal.Utilities*/**', 'src/Shared.Avalonia/**', 'tests/Shoal.Utilities.Checks/**', 'packages/utilities/**', 'scripts/check-utilities-ui.sh', '.github/workflows/utilities.yml', 'desktop/*organizer.desktop', 'desktop/*inventory.desktop', 'desktop/*launcher.desktop']
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Install disposable display dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool openbox imagemagick desktop-file-utils libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
           desktop-file-validate desktop/fileorganizer.desktop desktop/deviceinventory.desktop desktop/workspacelauncher.desktop
       - name: Observe three native application windows
         run: xvfb-run -a -s '-screen 0 1280x900x24' bash scripts/check-utilities-ui.sh

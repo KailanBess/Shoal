@@ -29,7 +29,7 @@ jobs:
           python -m py_compile desktop/shoal-welcome.py
           python -m py_compile desktop/shoal-installer.py desktop/shoal-install-finalize.py scripts/check-installer-profile.py
           python -m unittest discover -s tests -p 'test_*.py'
-          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD; do bash -n "$file"; done
+          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/check-aquarium-workflows.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD; do bash -n "$file"; done
           node scripts/validate-release-request.mjs
           node --check scripts/publish-preview.mjs
           node --check scripts/verify-public-download.mjs
@@ -70,12 +70,12 @@ jobs:
       - name: Validate the desktop launcher
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends desktop-file-utils xvfb xauth xdotool imagemagick libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+          sudo apt-get install -y --no-install-recommends desktop-file-utils xvfb xauth xdotool openbox imagemagick libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
           desktop-file-validate desktop/shoal-welcome.desktop
           desktop-file-validate desktop/aquarium.desktop
           desktop-file-validate desktop/shoal-installer.desktop
       - name: Observe the native Linux UI under Xvfb
-        run: xvfb-run -a -s '-screen 0 1280x900x24' bash scripts/check-aquarium-ui.sh
+        run: xvfb-run -a -s '-screen 0 1280x900x24' bash scripts/check-aquarium-workflows.sh
       - name: Retain the native UI smoke evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

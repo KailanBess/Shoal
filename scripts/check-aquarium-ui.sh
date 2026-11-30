@@ -12,11 +12,11 @@ cleanup() {
 }
 trap cleanup EXIT
 export LIBGL_ALWAYS_SOFTWARE=1
-before=$(xdotool search --onlyvisible --name '^Aquarium$' 2>/dev/null || true)
+before=$(xdotool search --onlyvisible --name '^Aquarium' 2>/dev/null || true)
 [[ -z $before ]] || { echo 'The test display already has an Aquarium window.'; exit 1; }
 dotnet src/Aquarium.Linux/bin/Release/net10.0/Aquarium.Linux.dll > reports/aquarium-ui/runtime.log 2>&1 &
 app_pid=$!
-windows=$(timeout 45s xdotool search --sync --onlyvisible --name '^Aquarium$')
+windows=$(timeout 45s xdotool search --sync --onlyvisible --name '^Aquarium')
 window=${windows%%$'\n'*}
 [[ $windows == "$window" && $window =~ ^[0-9]+$ ]] || { echo 'Expected exactly one newly visible Aquarium window.'; exit 1; }
 observed_pid=$(xdotool getwindowpid "$window" 2>/dev/null || true)

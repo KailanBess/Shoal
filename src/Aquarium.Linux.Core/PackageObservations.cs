@@ -15,11 +15,11 @@ public static class Suite
     {
         new SuiteApp("Aquarium", "aquarium-shoal", "/usr/bin/aquarium", "Your Aquarium apps and system package review."),
         new SuiteApp("FishBowl", "fishbowl-shoal", "/usr/bin/fishbowl", "Your game library and Living Room interface."),
-        new SuiteApp("FishNet", "fishnet-shoal", "/usr/bin/fishnet", "Media library and playback. Linux edition still in development."),
-        new SuiteApp("FishTank", "fishtank-shoal", "/usr/bin/fishtank", "Linux security and recovery edition still in development."),
-        new SuiteApp("File Organizer", "aquarium-file-organizer", "/usr/bin/aquarium-file-organizer", "Linux file organization edition still in development."),
-        new SuiteApp("Device Inventory", "aquarium-device-inventory", "/usr/bin/aquarium-device-inventory", "Linux device records edition still in development."),
-        new SuiteApp("Workspace Launcher", "aquarium-workspace-launcher", "/usr/bin/aquarium-workspace-launcher", "Linux workspace edition still in development.")
+        new SuiteApp("FishNet", "fishnet-shoal", "/usr/bin/fishnet", "Music, video, photo and document libraries with native playback."),
+        new SuiteApp("FishTank", "fishtank-shoal", "/usr/bin/fishtank", "Observed Linux health, explicit scans and authenticated record recovery."),
+        new SuiteApp("File Organizer", "fileorganizer-shoal", "/usr/bin/aquarium-file-organizer", "Browse folders, compare contents and review moves."),
+        new SuiteApp("Device Inventory", "deviceinventory-shoal", "/usr/bin/aquarium-device-inventory", "Devices, receipts, warranties and maintenance reminders."),
+        new SuiteApp("Workspace Launcher", "workspacelauncher-shoal", "/usr/bin/aquarium-workspace-launcher", "Save application groups and review exact launches.")
     });
 }
 
@@ -88,7 +88,7 @@ public static partial class PackageObservations
         { return new(Availability.Unavailable, [], "Updates are unavailable, the tool is missing, or the check timed out."); }
     }
 
-    private static async Task<(int Code, string Output, string Error)> RunAsync(string program, string[] arguments, int limit, TimeSpan timeout, CancellationToken cancellation)
+    internal static async Task<(int Code, string Output, string Error)> RunAsync(string program, string[] arguments, int limit, TimeSpan timeout, CancellationToken cancellation)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(timeout);
