@@ -9,10 +9,12 @@ namespace FishNet.Linux.Core;
 public sealed record ProcessResult(int ExitCode, string Output, string Error, bool Truncated);
 public static class NativeProcess
 {
-    public static async Task<ProcessResult> Run(string executable, IEnumerable<string> arguments, TimeSpan limit, CancellationToken token)
+    public static async Task<ProcessResult> Run(string executable, IEnumerable<string> arguments, TimeSpan limit, CancellationToken token, byte[]? input = null)
     {
         token.ThrowIfCancellationRequested();
-        var start = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(limit);
+        var start = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = input != null };
+        start.Environment["LC_ALL"] = "C";
         foreach (string arg in arguments) start.ArgumentList.Add(arg);
         using var process = Process.Start(start) ?? throw new IOException("The native media tool could not start.");
         bool truncated = false;
@@ -24,13 +26,16 @@ public static class NativeProcess
             return output.ToString();
         }
         var stdout = Read(process.StandardOutput); var stderr = Read(process.StandardError);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(limit);
+        async Task Feed()
+        { if (input != null) { try { await process.StandardInput.BaseStream.WriteAsync(input, timeout.Token); } finally { process.StandardInput.Close(); } } }
+        var feed = Feed();
         try { await process.WaitForExitAsync(timeout.Token); }
         catch
         {
             if (!process.HasExited) process.Kill(false);
-            await process.WaitForExitAsync(CancellationToken.None); await Task.WhenAll(stdout, stderr); throw;
+            await process.WaitForExitAsync(CancellationToken.None); await Task.WhenAll(stdout, stderr); try { await feed; } catch (Exception) { } throw;
         }
+        try { await feed; } catch (IOException) when (process.HasExited) { } // a decoder may intentionally stop reading after its selected frame
         return new(process.ExitCode, await stdout, await stderr, truncated);
     }
 }

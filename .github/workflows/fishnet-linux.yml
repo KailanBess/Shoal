@@ -20,6 +20,6 @@ jobs:
       - name: Install native system media tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mpv ffmpeg
+          sudo apt-get install -y --no-install-recommends mpv ffmpeg imagemagick poppler-utils
       - name: Test real decoder and conversion with generated local media
         run: dotnet run --project tests/FishNet.Linux.Checks -c Release

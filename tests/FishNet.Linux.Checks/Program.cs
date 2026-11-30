@@ -38,7 +38,11 @@ try
             for (int i = 0; i < 50 && snapshot.Duration == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
             Check(snapshot.Duration is >= 1.9 and <= 2.1 && snapshot.Error == null, "actual generated WAV decode");
             await player.Pause(true); Check((await player.Snapshot()).Paused == true, "real pause roundtrip");
-            await player.Seek(0.5); await Task.Delay(100); Check((await player.Snapshot()).Position is >= 0.4 and <= 0.7, "real seek roundtrip");
+            Console.WriteLine("Paused before seek: " + System.Text.Json.JsonSerializer.Serialize(await player.Snapshot()));
+            await player.Seek(0.5); snapshot = await player.Snapshot();
+            for (int i = 0; i < 50 && snapshot.Position is not (>= 0.4 and <= 0.7); i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
+            Console.WriteLine("Observed after seek: " + System.Text.Json.JsonSerializer.Serialize(snapshot));
+            Check(snapshot.Position is >= 0.4 and <= 0.7, "real seek roundtrip");
             await player.Volume(25); await player.Speed(1.25); Check(true, "actual volume/speed commands accepted");
             await Refuses(() => player.Volume(double.NaN), "invalid volume refused");
             await Refuses(() => player.PlayRadio("http://example.invalid"), "radio refuses insecure address without connection");
@@ -57,6 +61,29 @@ try
         string invalidSource = Path.Combine(root, "invalid.mp3"); File.WriteAllText(invalidSource, "not an mp3");
         await Refuses(() => MediaConversion.Convert(invalidSource, Path.Combine(root, "failed.wav"), MediaFormat.Wav, []), "actual decoder failure in conversion");
         Check(!File.Exists(Path.Combine(root, "failed.wav")) && !Directory.EnumerateFiles(root, ".fishnet-convert-*").Any(), "failed conversion cleans temporary output");
+        string photo = Path.Combine(root, "generated.png");
+        var makePhoto = await NativeProcess.Run("/usr/bin/convert", ["-size", "3x2", "xc:red", "-set", "comment", "Generated metadata fixture", photo], TimeSpan.FromSeconds(10), default);
+        Check(makePhoto.ExitCode == 0, "generated raster fixture"); string photoHash = Paths.Hash(photo);
+        var info = await VisualMedia.Information(photo); Check(info.Width == 3 && info.Height == 2 && info.Frames == 1, "actual raster metadata");
+        var preview = await VisualMedia.PreviewPhoto(photo); Check(preview.Length > 0, "bounded auto-oriented photo preview");
+        string edited = Path.Combine(root, "edited.png"); await VisualMedia.ExportPhoto(photo, edited, new(1, 0, 0, 2, 2, 10), []);
+        info = await VisualMedia.Information(edited); Check(info.Width == 2 && info.Height == 2 && Paths.Hash(photo) == photoHash, "actual crop/rotate/brightness export preserves source");
+        var metadata = await NativeProcess.Run("/usr/bin/identify", ["-verbose", edited], TimeSpan.FromSeconds(10), default);
+        Check(!metadata.Output.Contains("Generated metadata fixture", StringComparison.Ordinal), "photo copy strips source metadata");
+        await Refuses(() => VisualMedia.ExportPhoto(photo, photo, new(), []), "photo source overwrite refused");
+        await Refuses(() => VisualMedia.ExportPhoto(photo, Path.Combine(root, "outside.png"), new(0, 10), []), "out-of-bounds crop refused");
+        string pdf = Path.Combine(root, "generated.pdf");
+        var objects = new[] { "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>", "<< /Length 24 >>\nstream\n1 0 0 rg 0 0 100 100 re f\nendstream", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 6 0 R >>", "<< /Length 24 >>\nstream\n0 0 1 rg 0 0 100 100 re f\nendstream" };
+        string red = "1 0 0 rg 0 0 100 100 re f\n", blue = "0 0 1 rg 0 0 100 100 re f\n";
+        objects[3] = $"<< /Length {red.Length} >>\nstream\n{red}endstream"; objects[5] = $"<< /Length {blue.Length} >>\nstream\n{blue}endstream";
+        var document = new StringBuilder("%PDF-1.4\n"); var offsets = new List<int>();
+        for (int i = 0; i < objects.Length; i++) { offsets.Add(document.Length); document.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n"); }
+        int xref = document.Length; document.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n"); foreach (int offset in offsets) document.Append(offset.ToString("D10") + " 00000 n \n");
+        document.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"); File.WriteAllText(pdf, document.ToString(), Encoding.ASCII);
+        Check(await VisualMedia.PdfPages(pdf) == 2, "actual two-page PDF metadata");
+        byte[] first = await VisualMedia.PreviewPdf(pdf, 1), second = await VisualMedia.PreviewPdf(pdf, 2);
+        Check(first.Length > 0 && second.Length > 0 && !first.SequenceEqual(second), "actual PDF page navigation renders distinct pages");
+        await Refuses(() => VisualMedia.PreviewPdf(pdf, 3), "invalid PDF page refused");
     }
     Console.WriteLine($"Passed {checks} FishNet Linux checks. Generated local media only; null audio/video output is not physical playback acceptance.");
 }
