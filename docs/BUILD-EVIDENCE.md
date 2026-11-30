@@ -2,6 +2,12 @@
 
 Updated 2026-11-30. Evidence here distinguishes generated artifacts, observed application rendering and a usable booted desktop.
 
+## Published development preview
+
+[Shoal OS 0.1.0-preview.2 is public](https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.2). [Publication and unauthenticated public-byte verification](https://github.com/KailanBess/Shoal/actions/runs/46490533120) completed successfully: all 19 remote asset digests matched, all four public ISO parts were streamed without authentication, and their reconstructed SHA-256 matched `3b250dfc96d337f2c85abdf419f2bf7e7251c5ad777f5991f93ab221c2114be8`. The [verification receipt](evidence/preview2-public-download.json) is retained in this repository. Public manifests, checksum files, source metadata and the Windows join helper were also downloaded/hash-checked independently.
+
+The release tag points to reviewed publication source `e84d8b3b8afb0b2b6bf9efd94f8f24b7a00bc893`; exact ISO build source remains `002a9c68b542e9e5d229f10e7a2b473c7d15919b`, with unchanged runtime/package/profile inputs verified and both identities attached. The fulfilled publication request is now disabled. Published assets/tags are preserved; a future build needs a new explicit request/evidence record.
+
 ## Current preview.2 image
 
 - Exact build source: `002a9c68b542e9e5d229f10e7a2b473c7d15919b`.
@@ -28,7 +34,13 @@ The ISO's live package manager requires repository signatures, while Aquarium's 
 - [Build evidence](https://github.com/KailanBess/Shoal/actions/runs/46471779438/artifacts/15403123469): build log, package inventory, package hashes, repository database copies, source locks, build tool source and resource measurements.
 - Actual ISO inventory includes `aquarium-shoal 0.1.0pre1-1`, `fishbowl-shoal 1.33.0-1`, `linux-cachyos 7.3.5-2`, `plasma-login-manager 6.8.3-1` and `xorg-xwayland 24.1.15-1`.
 
-The unchanged upstream baseline reached ISO generation, then its wrapper failed final ownership handling. It is retained as failure evidence, not counted as a successful reference baseline. The later Shoal build uses its own guarded wrapper and completed.
+An earlier unchanged upstream baseline reached ISO generation, then its wrapper failed final ownership handling. That attempt remains failure evidence. The subsequent reference build below completed after fixing the disposable builder's root identity environment.
+
+## Successful unchanged upstream reference
+
+[Baseline build and UEFI observation](https://github.com/KailanBess/Shoal/actions/runs/46486599760) both completed successfully. The exact locked CachyOS source `b0ebcae291b104765a60e330a5d25a26a69a2234` ran through its original desktop wrapper/profile with its original XZ compression and no Shoal overlay/apps. The recorded filesystem size was 2,908,656.65 KiB compressed / 7,250,544.72 KiB uncompressed. Its original ISO checksum was verified before observation. These values describe a different payload/profile from Shoal; they are not an isolated codec benchmark or reproducibility claim.
+
+[Reference ISO](https://github.com/KailanBess/Shoal/actions/runs/46486599760/artifacts/15410733804), [build reports](https://github.com/KailanBess/Shoal/actions/runs/46486599760/artifacts/15412331278) and [UEFI frames/logs](https://github.com/KailanBess/Shoal/actions/runs/46486599760/artifacts/15412337524) are retained under the workflow's bounded artifact policy. Reviewed frame 180 shows the stock KDE desktop/CachyOS Hello in a diskless, networkless KVM fixture with virtio graphics, two virtual CPUs and 8 GiB RAM. No Shoal app-launch acceptance is attributed to the baseline, and no installed system or physical hardware was tested.
 
 ## Native application rendering
 

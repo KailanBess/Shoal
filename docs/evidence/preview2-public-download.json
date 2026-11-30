@@ -1,0 +1,27 @@
+{
+  "verification": "passed",
+  "tag": "v0.1.0-preview.2",
+  "imageSha256": "3b250dfc96d337f2c85abdf419f2bf7e7251c5ad777f5991f93ab221c2114be8",
+  "parts": [
+    {
+      "name": "shoal-2026.11.30-x86_64.iso.part01",
+      "bytes": 1073741824,
+      "sha256": "907c092d92e13067d2e0127ca15bed2937b07afffb4e68a94c6e3e81c1a77f65"
+    },
+    {
+      "name": "shoal-2026.11.30-x86_64.iso.part02",
+      "bytes": 1073741824,
+      "sha256": "ba57c58ef34985ff893b465773926a3e93b3112cb312aad05a8675646303d26d"
+    },
+    {
+      "name": "shoal-2026.11.30-x86_64.iso.part03",
+      "bytes": 1073741824,
+      "sha256": "1ac8e61fdb15bb830e20ed57cba1c54750b53b6c4015a6c7cc924e0fec5e39fe"
+    },
+    {
+      "name": "shoal-2026.11.30-x86_64.iso.part04",
+      "bytes": 447119360,
+      "sha256": "e8beecb307f04a8a4ae57e330c7daea87fecfc0e566cb5780b260b8ffe45f64f"
+    }
+  ]
+}

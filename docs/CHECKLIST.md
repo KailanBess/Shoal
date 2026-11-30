@@ -23,13 +23,14 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 
 - [x] Pin upstream ISO-builder revision and review build entry points/configuration; [license and dynamic-input findings](FOUNDATION.md) remain release work.
 - [x] Add source-lock validation, regression tests and a read-only source-check workflow.
-- [ ] Resolve upstream license notices and dynamic build inputs before redistribution/reproducibility claims.
+- [x] Retain component-specific notices and exact integration source metadata/archives; see [third-party records](THIRD-PARTY.md).
+- [ ] Complete the full corresponding-source audit and freeze dynamic package inputs before claiming full audit/reproducibility.
 - [x] Validate a disposable Linux builder; record capacity and privileges.
-- [ ] Build an unchanged upstream baseline.
-- [ ] Record source/package/repository inputs and baseline hashes.
+- [x] Build an unchanged upstream baseline and review its stock UEFI desktop.
+- [x] Record source/package/repository inputs and baseline hashes.
 - [x] Implement development live-ISO profile staging, pinned FishBowl package, isolated build wrapper and Shoal Welcome; real build/boot acceptance remains open.
 - [ ] Verify live-session and installed-system content separately.
-- [ ] Integrate a fixed FishBowl Linux revision with license/source obligations.
+- [x] Build/package a fixed FishBowl Linux revision with retained dependency notices and exact source metadata.
 - [ ] Test controller-first launch, crash recovery and desktop fallback.
 - [ ] Implement PC and handheld configuration profiles.
 - [ ] Validate first-run controls, keyboard/touch, audio, display and networking.
@@ -58,9 +59,9 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [ ] Physical compatibility matrix has honest tested/untested results.
 - [ ] Signing/Secure Boot status documented and tested if claimed.
 - [ ] License inventory, notices, source obligations and Shoal license resolved.
-- [ ] Exact source tag, ISO, hashes, manifests and known issues prepared.
-- [ ] GitHub asset size/storage limits checked; public downloads verified.
-- [ ] Preview published with VM-first instructions and previous-build recovery.
+- [x] Release tag/build-source identities, ISO parts, hashes, manifests and known issues prepared.
+- [x] GitHub per-asset limits checked; all public parts/reconstructed image verified.
+- [x] Development preview published with VM-first joining/use instructions and preserved source/evidence records; no earlier stable release exists.
 
 ## Not required now
 
