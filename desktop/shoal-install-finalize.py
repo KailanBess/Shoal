@@ -73,6 +73,7 @@ def prepare():
     write_target("/etc/xdg/autostart/cachyos-hello.desktop", hidden)
     write_target("/etc/sudoers.d/10-shoal-wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
     subprocess.run(["/usr/bin/visudo", "--check"], check=True)
+    subprocess.run(["/usr/bin/usermod", "--lock", "root"], check=True)
     # Offline images include both supported kernel packages, whose presets refer
     # to /boot. Copy their package-owned kernel payloads before initcpio runs.
     for modules in Path("/usr/lib/modules").iterdir():

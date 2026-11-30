@@ -57,6 +57,7 @@ class InstallerProfileChecks(unittest.TestCase):
             self.assertNotIn("bootloaderOverrides:", partition)
             self.assertIn('style: "none"', (target / "modules/locale.conf").read_text())
             self.assertIn("- liveuser", (target / "modules/users.conf").read_text())
+            self.assertIn("setRootPassword: false", (target / "modules/users.conf").read_text())
             self.assertIn('productName: "Shoal OS"', (target / "branding/shoal/branding.desc").read_text())
             self.assertNotIn("uploadServer", (target / "branding/shoal/branding.desc").read_text())
             self.assertFalse((root / "source/settings.conf").exists())

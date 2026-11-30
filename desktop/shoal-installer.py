@@ -68,6 +68,8 @@ def prepare_configuration(source, target, lock, version):
     (modules / "locale.conf").write_text(locale)
     users = (modules / "users.conf").read_text()
     users = replace_once(users, r'^([ \t]+)forbidden_names:[ \t]*$', r'\1forbidden_names:\n\1  - liveuser')
+    users = replace_once(users, r'^setRootPassword:[ \t]*true$', 'setRootPassword: false')
+    users = replace_once(users, r'^doReusePassword:[ \t]*true$', 'doReusePassword: false')
     (modules / "users.conf").write_text(users)
     (modules / "welcome.conf").write_text('---\nshowSupportUrl: true\nshowKnownIssuesUrl: true\nrequirements:\n  requiredStorage: 28\n  requiredRam: 2\n  check: [storage, ram, power, root, screen]\n  required: [storage, ram, root]\ngeoip:\n  style: none\n')
     branding = target / "branding/shoal"
@@ -83,7 +85,7 @@ def main():
     arguments = parser.parse_args()
     if not Path("/run/archiso/bootmnt").is_dir() or not Path("/sys/firmware/efi").is_dir():
         raise ValueError("Use the Shoal UEFI live environment for offline installation")
-    if not arguments.authorized:
+    if not arguments.authorized and os.geteuid() != 0:
         # Normal product authorization in a visible terminal. No hidden password
         # entry, unattended disk selection or parent chat approval is involved.
         return subprocess.run(["/usr/bin/konsole", "--hold", "-e", "/usr/bin/sudo",
