@@ -4,5 +4,6 @@
     <ProjectReference Include="../FishTank.Linux.Core/FishTank.Linux.Core.csproj" />
     <PackageReference Include="Avalonia" Version="11.3.22" /><PackageReference Include="Avalonia.Desktop" Version="11.3.22" /><PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
     <AvaloniaResource Include="Assets/**" />
+    <Compile Include="../Shared.Avalonia/CornerLauncher.cs" Link="CornerLauncher.cs" />
   </ItemGroup>
 </Project>

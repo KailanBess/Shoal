@@ -1,0 +1,54 @@
+name: Native family corner launchers
+on:
+  push:
+    paths: ['src/Shared.Avalonia/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
+  pull_request:
+    paths: ['src/Shared.Avalonia/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: KailanBess/FishBowl
+          ref: bbb634c9f781db5999b8a2d1e31ad5c22dde45f4
+          path: .cache/fishbowl
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare actual native display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool openbox imagemagick libfontconfig1 libice6 libsm6 libx11-6 libxcb1 libgl1 libegl1 libxrandr2 libxrender1 libxi6 libxfixes3 libxkbcommon0 libxcursor1
+      - name: Apply hash-locked overlay, check decoder and build actual interfaces
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+        run: |
+          python scripts/apply-fishbowl-corner.py .cache/fishbowl .
+          dotnet run --project tests/FishBowl.Corner.Checks -c Release
+          dotnet build .cache/fishbowl/FishBowl.Avalonia -c Release --nologo
+          dotnet build src/FishTank.Linux -c Release --nologo
+          dotnet build tests/FishTank.Linux.Checks -c Release --nologo
+          bash -n scripts/check-family-corners.sh
+      - name: Observe real minimize, animation and same-window restoration
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+          DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+        run: xvfb-run -a -s '-screen 0 1440x1000x24' bash scripts/check-family-corners.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-family-corners-${{ github.run_id }}
+          path: |
+            reports/native-corners/
+            .cache/fishbowl/SHOAL-CORNER-OVERLAY.json
+          if-no-files-found: warn
+          retention-days: 14

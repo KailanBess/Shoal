@@ -34,6 +34,11 @@ public sealed class CornerLauncher : IDisposable
     public bool Enabled => current.Enabled;
     public bool Writable => preferences != null && bitmap != null;
     public string? Warning { get; }
+    public bool IsVisible => !disposed && popup.IsVisible;
+    // Caller owns bounded decoded frames and updates only on the UI thread.
+    // Null restores the original app artwork; owner/authentication semantics stay
+    // entirely in the existing restore callback above.
+    public void SetCharacterFrame(IImage? frame) { if (!disposed) icon.Source = frame ?? bitmap; }
 
     public CornerLauncher(Window owner, string appName, string preferenceFile, Stream artwork, int slot, Action<string> report, Func<Task>? restore = null)
     {
