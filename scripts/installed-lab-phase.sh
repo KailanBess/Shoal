@@ -24,8 +24,13 @@ case "$phase" in
   first)
     [[ $(findmnt -n -o FSROOT /) == /@ ]]
     shoal-system status
-    shoal-system checkpoint
-    btrfs subvolume snapshot / /run/shoal-top/@recovery
+    shoal-system checkpoint | tee /home/shoal-lab-checkpoint.json
+    checkpoint_id=$(python -c 'import json;print(json.load(open("/home/shoal-lab-checkpoint.json"))["checkpoint"]["id"])')
+    [[ $checkpoint_id =~ ^[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}$ ]]
+    checkpoint_path=/run/shoal-top/@shoal-recovery/$checkpoint_id
+    python -c 'import hashlib,json,pathlib,sys;p=pathlib.Path(sys.argv[1]);r=json.loads((p/"checkpoint.json").read_text());assert r["state"]=="complete";assert hashlib.file_digest((p/"boot.tar").open("rb"),"sha256").hexdigest()==r["bootSha256"]' "$checkpoint_path"
+    # Boot a writable fork of the actual helper-produced read-only checkpoint.
+    btrfs subvolume snapshot "$checkpoint_path/root" /run/shoal-top/@recovery
     pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-2.pkg.tar
     [[ $(cat /usr/share/shoal-lab/package-version) == 2 ]]
     pacman --config /etc/aquarium/pacman-query.conf --color never --query shoal-lab-fixture | grep -Fx 'shoal-lab-fixture 2.0-1'
