@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: shoal-development-iso
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.label.name == 'shoal-build-baseline' || github.event.label.name == 'shoal-build-preview') && 'shoal-development-iso' || format('ignored-build-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:

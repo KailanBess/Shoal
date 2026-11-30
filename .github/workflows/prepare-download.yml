@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: shoal-download-preparation
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.event.label.name == 'shoal-prepare-download') && 'shoal-download-preparation' || format('ignored-download-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:

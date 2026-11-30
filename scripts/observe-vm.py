@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import socket
 import subprocess
 import time
@@ -117,6 +118,7 @@ def observe(image, output, duration, inspect_session=False):
               "network": "disabled", "writableSystemDisk": "none", "frames": []}
     result["fixture"] = {"accelerator": accelerator, "memoryMiB": 8192,
                          "graphics": "virtio-vga", "processors": 2}
+    (output / "observation.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     process = None
     connection = None
     qmp = None
@@ -197,6 +199,9 @@ def observe(image, output, duration, inspect_session=False):
 
 
 if __name__ == "__main__":
+    def stop_observer(_signal, _frame):
+        raise KeyboardInterrupt("Observer cancellation requested")
+    signal.signal(signal.SIGTERM, stop_observer)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image")
     parser.add_argument("output")
