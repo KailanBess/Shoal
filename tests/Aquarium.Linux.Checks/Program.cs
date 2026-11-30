@@ -52,14 +52,16 @@ try
         try { store.Save([store.Records[0]]); throw new Exception("outside edit overwritten"); } catch (IOException) { Check(File.ReadAllBytes(record).SequenceEqual(changed), "outside preference edit preserved"); }
     }
     byte[] source = File.ReadAllBytes(record);
+    string nested = Path.Combine(data, "FishBowl", "Launcher", "corner-v1.json"); Directory.CreateDirectory(Path.GetDirectoryName(nested)!); File.WriteAllText(nested, "{\"Version\":1,\"Records\":[{\"Enabled\":true,\"Unknown\":\"kept\"}]}");
     string backup = Path.Combine(temporary, "encrypted"); const string password = "fixture-only strong passphrase";
     var captured = SuiteRecords.Capture(data, backup, password);
-    Check(captured.Records.Length == 1 && File.Exists(Path.Combine(backup, "manifest.aqr")) && !File.Exists(Path.Combine(backup, "manifest.json")), "encrypted manifest and known records only");
+    Check(captured.Records.Length == 2 && File.Exists(Path.Combine(backup, "manifest.aqr")) && !File.Exists(Path.Combine(backup, "manifest.json")), "encrypted manifest and known records only");
     string restored = Path.Combine(temporary, "restored");
     try { SuiteRecords.Restore(backup, restored, "incorrect fixture passphrase"); throw new Exception("bad password accepted"); } catch (InvalidDataException) { Check(!Directory.Exists(restored), "wrong password publishes no recovery directory"); }
     SuiteRecords.Restore(backup, restored, password);
     Check(File.ReadAllBytes(Path.Combine(restored, "AquariumLinux", "preferences-v1.json")).SequenceEqual(source), "exact bytes and unknown fields restored");
     Check(File.ReadAllBytes(record).SequenceEqual(source), "active profile unchanged");
+    Check(File.ReadAllBytes(Path.Combine(restored, "FishBowl", "Launcher", "corner-v1.json")).SequenceEqual(File.ReadAllBytes(nested)), "known nested launcher records preserve exact bytes");
     var recoveredLaunch = SuiteRecords.ReviewLaunch("aquarium-shoal", restored);
     Check(!recoveredLaunch.UseShellExecute && recoveredLaunch.FileName == "/usr/bin/aquarium" && recoveredLaunch.ArgumentList.Count == 0 && recoveredLaunch.Environment["XDG_DATA_HOME"] == restored && recoveredLaunch.Environment["FISHNET_DATA_ROOT"] == Path.Combine(restored, "FishNet"), "recovered instance uses explicit separate roots and fixed executable without shell");
     try { SuiteRecords.ReviewLaunch("/bin/other", restored); throw new Exception("outside launch accepted"); } catch (InvalidDataException) { checks++; }

@@ -30,7 +30,7 @@ public static class SuiteRecords
     public static readonly IReadOnlyDictionary<string, string[]> Files = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         ["AquariumLinux"] = ["preferences-v1.json", "appearance-undo-v1.json", "activity-v1.json", "corner-v1.json", "recovery-profiles-v1.json"],
-        ["FishBowl"] = ["library.json", "window-layout.json", "linux-integrations.json", "corner-v1.json"],
+        ["FishBowl"] = ["library.json", "window-layout.json", "linux-integrations.json", "Launcher/corner-v1.json", "Launcher/character-v1.json"],
         ["FishNet"] = ["media-v1.json", "playlists-v1.json", "radio-v1.json", "settings-v1.json", "watches-v1.json", "activity-v1.json", "albums-v1.json", "feeds-v1.json", "episodes-v1.json", "conversion-v1.json", "links-v1.json", "corner-v1.json"],
         ["FishTankLinux"] = ["corner-v1.json"],
         ["AquariumDeviceInventory"] = ["inventory-v1.json", "corner-v1.json"],
@@ -89,8 +89,11 @@ public static class SuiteRecords
             foreach (var record in manifest.Records)
             {
                 token.ThrowIfCancellationRequested(); string folder = Path.Combine(stage, record.App); Directory.CreateDirectory(folder); if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-                string target = Path.Combine(folder, record.File); var info = Recovery.Restore(Path.Combine(backupDirectory, record.Stored), target, password, token);
-                if (info.Bytes != record.Bytes || info.Sha256 != record.Sha256 || info.Name != record.File) throw new InvalidDataException("Recovery record differs from the authenticated manifest.");
+                string target = Path.Combine(folder, record.File.Replace('/', Path.DirectorySeparatorChar));
+                string parent = Path.GetDirectoryName(target)!;
+                if (OperatingSystem.IsWindows()) Directory.CreateDirectory(parent); else Directory.CreateDirectory(parent, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                var info = Recovery.Restore(Path.Combine(backupDirectory, record.Stored), target, password, token);
+                if (info.Bytes != record.Bytes || info.Sha256 != record.Sha256 || info.Name != Path.GetFileName(target)) throw new InvalidDataException("Recovery record differs from the authenticated manifest.");
             }
             token.ThrowIfCancellationRequested(); Paths.RefuseLinks(destination); Directory.Move(stage, destination); return manifest;
         }
@@ -122,9 +125,21 @@ public static class SuiteRecords
         {
             Paths.RefuseLinks(directory);
             if (!Files.TryGetValue(Path.GetFileName(directory), out var allowed)) throw new IOException("Unexpected staging directory was preserved for review.");
-            foreach (var file in Directory.EnumerateFiles(directory)) { if (!allowed.Contains(Path.GetFileName(file), StringComparer.Ordinal)) throw new IOException("Unexpected staged record was preserved for review."); Paths.Regular(file); File.Delete(file); }
-            Directory.Delete(directory, false);
+            ClearRecords(directory, "", allowed);
         }
         Directory.Delete(stage, false);
+    }
+    private static void ClearRecords(string directory, string relative, string[] allowed)
+    {
+        Paths.RefuseLinks(directory);
+        foreach (string file in Directory.EnumerateFiles(directory))
+        { if (!allowed.Contains(relative + Path.GetFileName(file), StringComparer.Ordinal)) throw new IOException("Unexpected staged record was preserved for review."); Paths.Regular(file); File.Delete(file); }
+        foreach (string child in Directory.EnumerateDirectories(directory))
+        {
+            Paths.RefuseLinks(child); string prefix = relative + Path.GetFileName(child) + "/";
+            if (!allowed.Any(p => p.StartsWith(prefix, StringComparison.Ordinal))) throw new IOException("Unexpected staging directory was preserved for review.");
+            ClearRecords(child, prefix, allowed);
+        }
+        Directory.Delete(directory, false);
     }
 }

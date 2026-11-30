@@ -51,14 +51,26 @@ choose_folder() {
   xdotool key --clearmodifiers ctrl+l
   sleep 0.3
   xdotool type --clearmodifiers --delay 2 "$path"
+  sleep 1
   xdotool key Return
   sleep 0.7
   still=$(xdotool search --onlyvisible --name "^$caption$" 2>/dev/null || true)
   if [[ $still == "$picker" ]]; then
+    xdotool key Return
+    sleep 0.7
+    still=$(xdotool search --onlyvisible --name "^$caption$" 2>/dev/null || true)
+  fi
+  if [[ $still == "$picker" ]]; then
+    import -window "$picker" reports/aquarium-ui/last-folder-picker-selected.png
     geometry=$(xdotool getwindowgeometry "$picker")
     [[ $geometry =~ Geometry:\ ([0-9]+)x([0-9]+) ]] || exit 1
     xdotool mousemove --window "$picker" "$((BASH_REMATCH[1]-140))" "$((BASH_REMATCH[2]-23))" click 1
   fi
+  for _ in {1..50}; do
+    if ! xdotool search --onlyvisible --name "^$caption$" >/dev/null 2>&1; then return; fi
+    sleep 0.1
+  done
+  echo 'Native folder picker did not accept the generated existing directory.'; exit 1
 }
 xdotool mousemove --window "$window" 350 424 click 1
 for attempt in incorrect correct; do
