@@ -1,0 +1,19 @@
+pkgname=shoal-installer
+pkgver=0.1.0pre3
+pkgrel=1
+pkgdesc='Reviewed offline Shoal UEFI/Btrfs installer integration'
+arch=('any')
+url='https://github.com/KailanBess/Shoal'
+license=('custom:owner-source-and-component-notices')
+depends=('python' 'cachyos-calamares-staging' 'shoal-system' 'konsole' 'dbus' 'aquarium-shoal' 'fishbowl-shoal' 'fishnet-shoal' 'fishtank-shoal' 'fileorganizer-shoal' 'deviceinventory-shoal' 'workspacelauncher-shoal')
+source=()
+sha256sums=()
+
+package() {
+  install -Dm755 "$startdir/source/desktop/shoal-installer.py" "$pkgdir/usr/bin/shoal-installer"
+  install -Dm755 "$startdir/source/desktop/shoal-install-finalize.py" "$pkgdir/usr/lib/shoal-installer/finalize"
+  install -Dm644 "$startdir/source/config/installer-upstream.json" "$pkgdir/usr/share/shoal-installer/installer-upstream.json"
+  install -Dm644 "$startdir/source/config/installed-required-packages.json" "$pkgdir/usr/share/shoal-installer/required-packages.json"
+  install -Dm644 "$startdir/source/desktop/shoal-installer.desktop" "$pkgdir/usr/share/applications/shoal-installer.desktop"
+  install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+}

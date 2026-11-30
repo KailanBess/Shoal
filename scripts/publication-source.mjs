@@ -1,5 +1,6 @@
 export const IMAGE_INPUTS = Object.freeze([
   'config/source-lock.json', 'config/preview.json', 'desktop', 'src', 'packages',
+  'config/installer-upstream.json', 'config/installed-required-packages.json',
   'scripts/bootstrap-builder.sh', 'scripts/build-preview.sh', 'scripts/stage-preview.mjs',
   'scripts/prepare-profile.sh', 'scripts/validate-foundation.mjs',
   'scripts/collect-dependency-notices.py', 'tests/Aquarium.Linux.Checks'

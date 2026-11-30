@@ -49,6 +49,8 @@ def status():
     boot = mount_info("/boot")
     home = mount_info("/home")
     return {"schemaVersion": 1, "root": root, "boot": boot, "home": home,
+            "packageDatabase": mount_info("/var/lib/pacman"), "systemPrograms": mount_info("/usr"),
+            "systemConfiguration": mount_info("/etc"),
             "liveSession": Path("/run/archiso").exists(),
             "packageDatabaseLocked": Path("/var/lib/pacman/db.lck").exists(),
             "systemUpgrades": "pacman-full-upgrade-with-pretransaction-checkpoint",
@@ -110,6 +112,9 @@ def remove_captured_lock(snapshot):
 
 def checkpoint(observation):
     source = installed_root(observation["root"], observation["liveSession"])
+    for key in ("packageDatabase", "systemPrograms", "systemConfiguration"):
+        if observation[key].get("target") != "/" or observation[key].get("source") != observation["root"].get("source"):
+            raise ValueError("Package database, system programs and configuration must be covered by the same root snapshot")
     # An EFI backup that silently includes the whole root is not meaningful.
     if observation["boot"].get("target") != "/boot":
         raise ValueError("This checkpoint edition requires a separately mounted /boot")

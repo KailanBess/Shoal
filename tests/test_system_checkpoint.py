@@ -10,6 +10,13 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_separate_package_database_cannot_be_omitted_from_root_checkpoint(self):
+        mount = {"fstype": "btrfs", "target": "/", "source": "/dev/vda2[/@]", "fsroot": "/@"}
+        observation = {"root": mount, "liveSession": False, "packageDatabase": {**mount, "target": "/var"},
+                       "systemPrograms": mount, "systemConfiguration": mount}
+        with self.assertRaises(ValueError):
+            system.checkpoint(observation)
+
     def test_captured_transient_lock_is_removed_only_for_exact_checkpoint_pid(self):
         with tempfile.TemporaryDirectory() as directory:
             snapshot = Path(directory)

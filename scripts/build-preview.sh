@@ -54,6 +54,7 @@ cp "$(command -v mkarchiso)" build/reports/mkarchiso-source.sh
 grep -Fq 'pkglist.${arch}.txt' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso package-list filename contract.'; exit 1; }
 grep -Fq 'isofs_dir="${work_dir}/iso"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso ISO-directory contract.'; exit 1; }
 grep -Fq '"${isofs_dir}/${install_dir}/pkglist.${arch}.txt"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso report-directory contract.'; exit 1; }
+grep -Fq 'pacstrap_dir="${work_dir}/${arch}/airootfs"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized built-root layout contract.'; exit 1; }
 mkdir -p build/compression-probe/root
 printf 'Shoal generated compression fixture\n' > build/compression-probe/root/fixture.txt
 mksquashfs build/compression-probe/root build/compression-probe/probe.sqfs \
@@ -110,6 +111,16 @@ runuser -u shoal-build -- bash -c 'cd /work/build/system && makepkg --noconfirm 
 mapfile -t system_packages < <(find build/system -maxdepth 1 -type f -name 'shoal-system-*.pkg.tar.zst')
 [[ ${#system_packages[@]} == 1 ]] || { echo 'Expected one system helper package.'; exit 1; }
 cp "${system_packages[0]}" build/packages/
+
+mkdir -p build/installer/source
+cp packages/installer/PKGBUILD build/installer/
+git archive HEAD desktop config | tar -x -C build/installer/source
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nOffline installer integration; Calamares and its configuration retain their own notices. Original configuration fixtures are CC0-1.0 and preserve SPDX headers.\n' "$(git rev-parse HEAD)" > build/installer/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/installer
+runuser -u shoal-build -- bash -c 'cd /work/build/installer && makepkg --noconfirm --nodeps'
+mapfile -t installer_packages < <(find build/installer -maxdepth 1 -type f -name 'shoal-installer-*.pkg.tar.zst')
+[[ ${#installer_packages[@]} == 1 ]] || { echo 'Expected one offline installer package.'; exit 1; }
+cp "${installer_packages[0]}" build/packages/
 repo-add build/packages/shoal-local.db.tar.gz build/packages/*.pkg.tar.zst
 sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
 cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
@@ -127,6 +138,7 @@ git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
 mkarchiso -v -w /work/build/archiso-work -o /work/out /work/build/profile
+python scripts/check-installer-profile.py /work/build/archiso-work/x86_64/airootfs /work/build/reports/validated-installer-profile
 mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
 [[ ${#images[@]} == 1 ]] || { echo 'Expected one Shoal ISO.'; exit 1; }
 [[ -s build/archiso-work/iso/arch/pkglist.x86_64.txt ]] || { echo 'mkarchiso did not emit its preflighted package-list report.'; exit 1; }

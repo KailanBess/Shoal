@@ -86,6 +86,8 @@ def main():
     ]
     for label, command in tools:
         ttk.Button(body, text=label, command=lambda args=command: run_program(root, args)).pack(fill="x", pady=3)
+    if live_session:
+        ttk.Button(body, text="Open the offline Shoal installer…", command=lambda: run_program(root, ["shoal-installer"])).pack(fill="x", pady=3)
 
     def update():
         explanation = "Open a terminal to review a full upgrade of this live session? This does not create a save backup or qualify installed-system recovery." if live_session else "Open a terminal to prepare a system checkpoint and review a full upgrade? The checkpoint requires installed Btrfs with separate /boot and /home. User saves require their own backup; no automatic rollback or reboot follows."
