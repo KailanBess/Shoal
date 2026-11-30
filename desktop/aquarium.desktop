@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aquarium
+Comment=Aquarium Linux preview: suite packages, launch routes and system update review
+Exec=/usr/bin/aquarium
+Icon=/usr/share/pixmaps/aquarium.ico
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

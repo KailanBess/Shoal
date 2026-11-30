@@ -1,0 +1,65 @@
+# Development live ISO
+
+Status: a development ISO built successfully and boots a KDE desktop in the documented diskless UEFI/KVM fixture. Shoal Welcome, native Aquarium package observations and FishBowl launch/render are observed in preview.2. See the [actual build and observation record](BUILD-EVIDENCE.md), including initial failed/partial captures. Installation, full-suite and physical-device acceptance remain separate evidence gates.
+
+## What this increment implements
+
+- A manually dispatched, read-only-token GitHub workflow on a disposable Ubuntu runner. A digest-pinned privileged Arch container performs the build; no persistent privileged runner or personal disk is involved.
+- Exact CachyOS and FishBowl source commits, reviewed CachyOS file hashes and a full CachyOS signing-key fingerprint check. Arch/CachyOS package signatures remain required.
+- A package-managed FishBowl Linux build with its core/schema tests, a desktop shortcut and explicit Living Room action. The locally built package is unsigned and enters only a separate local repository inside the isolated builder.
+- A native [Aquarium Linux subset](AQUARIUM-LINUX.md), with the existing Aquarium icon/palette/sidebar/card design, actual suite package observations/library, app launch routes and explicit package-update review/delegation. It is independently packaged and has bounded status-parser checks; Windows Store/offline/recovery/appearance parity remains open.
+- A Shoal-named ISO profile retaining upstream KDE, driver and recovery components. The **shoal** build calls `mkarchiso` directly; it does not execute the upstream destructive build wrapper, patch the builder's installed `mkarchiso`, or fetch its moving mirrorlist. The separate **baseline** mode deliberately runs that exact upstream wrapper inside the disposable container to establish a comparison, recording its downloaded mirrorlist.
+- Shoal Welcome: real launch routes to FishBowl, KDE settings, files and system information. Its reviewed full-system-upgrade action opens `sudo pacman -Syu` in a terminal; the package manager asks for the final package confirmation. Closing Welcome returns to the desktop. No game, fullscreen loop or privileged operation autostarts.
+- Removal of the upstream SSH enablement/password-login override and broad passwordless polkit rule. The live ISO still deliberately inherits **local autologin and local passwordless sudo for rescue**; it is not a hardened installed OS. This is stated in its welcome/motd documentation.
+- Capacity/mount/loop preflight, build logs, exact package inventory, repository database copies, NuGet hashes, source records and ISO SHA-256 checksums. Failed attempts retain reports where available.
+- After a successful ISO build, a separate diskless/networkless QEMU UEFI observer verifies the artifact checksum, captures screenshots at 60/180/360 seconds and retains serial/QEMU logs. This uses a throwaway firmware-variable file, no installed disk, and no host devices. Frames require review; a running VM process is not automatically a boot or desktop pass.
+
+No games, console firmware, keys, emulators or scraped artwork are bundled by this integration. Upstream system packages and their license obligations still require inventory/review.
+
+## Run source checks
+
+```sh
+node scripts/validate-foundation.mjs
+node --test tests/*.test.mjs
+bash -n scripts/bootstrap-builder.sh scripts/build-preview.sh packages/fishbowl/PKGBUILD
+python -m py_compile desktop/shoal-welcome.py
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+The source workflow also stages the real pinned profile and checks package configuration. Fixtures establish staging and refusal behavior, not a bootable image or GUI accessibility.
+
+## Request a development build
+
+After reviewing this branch, select **Actions → Development live ISO → Run workflow** on the intended source ref. Select **baseline** first (the default); record its successful logs/checksum, then request **shoal** in a separate run. The workflow is manual and never publishes a Release. Download the `shoal-*-development-live-*` and `shoal-build-evidence-*` artifacts from the run. Verify `SHA256SUMS` against the downloaded ISO before using it in a disposable VM.
+
+Before the workflow exists on the default branch, a maintainer can explicitly add **shoal-build-baseline** or **shoal-build-preview** to a same-repository review PR. That label event builds the exact PR head in the same isolated runner. Fork PR labels do not qualify, unrelated labels do nothing, and ordinary source pushes do not start an ISO build. Remove/re-add the chosen label to request another attempt after fixing a build failure. This keeps preview builds possible without merging unverified source or enabling privileged `pull_request_target` execution. GitHub documents the default-branch requirement for [manual workflow dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+
+A later explicit development-build request supersedes an older in-progress request through workflow concurrency. Its source/run logs remain available; the workflow's always-run evidence step retains partial reports where possible. Source-only pushes do not supersede or restart an ISO build. No release or disk installation is part of this policy.
+
+The initial attempt requires at least 50 GB available on its disposable builder and has a three-hour job timeout. These are engineering preflight settings, not measured final requirements. A hosted disk/loop/package failure must be fixed from retained evidence; it is not a reason to install a builder on a daily-use PC or buy capacity without measurements.
+
+The pipeline requires a fresh checkout and refuses any existing `build` tree. It does not recursively delete old source/build trees. Local execution of the privileged script is deliberately rejected unless inside the marked disposable container at `/work`. The environment marker is a guard against accidental execution, not a security boundary against a malicious caller.
+
+## Qualification still required
+
+1. Build an unchanged upstream baseline and record its ISO/checksum and measured requirements; run the Shoal build and inspect its exact contents.
+2. Boot in a disposable UEFI VM; test KDE, input, audio, networking, application launch, application crash and desktop fallback. Test controller/touch accessibility and real physical hardware separately.
+3. Build and verify an installed-system integration. **The upstream CachyOS installer does not establish that Shoal's package and customizations survive installation.** Do not use this live preview to install Shoal on a real computer. Retained upstream installer/recovery components are not Shoal installer acceptance.
+4. Complete and qualify Aquarium's remaining Linux capabilities, and port FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher. The five remaining editions are absent here; Shoal Welcome is a separate setup surface, and Aquarium's initial native subset is not full feature parity.
+5. Review FishBowl's owner license and third-party redistribution/source obligations, upstream per-file GPL notices, bundled package licenses, branding and Shoal's license before a public binary release. FishBowl's pinned source currently has no selected root license. This workflow is development tooling for the source owner, not a declaration of general redistribution rights.
+6. Freeze or retain package inputs for repeatable builds. The builder image/source commits are fixed; rolling pacman repositories and NuGet restore still change. Inventories/hashes are evidence, not a reproducibility guarantee.
+7. Verify system update/interruption, boot recovery/snapshots and user-save backup independently. Updating a live session is not installed-system update acceptance. No signing/Secure Boot or device compatibility is claimed.
+
+`config/preview.json` retains all acceptance booleans as false. Successful workflow output creates a per-run result report rather than silently editing source qualification claims.
+
+## Development compression
+
+The unchanged upstream baseline retains its reviewed XZ preset. Shoal's development ISO uses **zstd level 6, 1 MiB blocks**, explicitly recorded in `config/preview.json` and the staged profile. The initial hosted baseline reached only 46% of root-filesystem compression after roughly 23 minutes, so the faster development preset reduces turnaround for artifact/VM checks at the cost of a larger ISO. The builder refuses a missing zstd capability. This is a preview performance choice; successful kernel decompression and boot still require the VM observation, and no byte-for-byte comparison to the XZ baseline is implied.
+
+Profile preparation and a tiny real zstd encode/read probe run before compiling either app package. Source CI exercises the actual locked staged profile, checks the generated display-manager link and refuses to overwrite an existing target. `plasma-login-manager` supplies `usr/lib/systemd/system/plasmalogin.service` in the [official package file list](https://archlinux.org/packages/extra/x86_64/plasma-login-manager/files/); this also matches the pinned upstream desktop preparation. The build records its installed mkarchiso source and checks its `iso/arch/pkglist.x86_64.txt` contract before expensive work, then requires the actual report after building. This catches layout assumptions without presenting source checks as desktop-boot acceptance.
+
+## Trust references
+
+- CachyOS signing fingerprint: [official download validation](https://wiki.cachyos.org/cachyos_basic/download/), `882DCFE48E2051D48E2562ABF3B607488DB35A47`.
+- CachyOS profile and build sources: exact revision in `config/source-lock.json`.
+- Arch builder digest: resolved from Docker Hub's official `library/archlinux` `base-devel` OCI index on 2026-11-30; exact digest is retained in `config/preview.json`.

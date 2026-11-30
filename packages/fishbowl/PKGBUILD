@@ -1,0 +1,48 @@
+# Shoal integration of the owner's pinned FishBowl Linux source.
+# Public binary redistribution is gated on owner/dependency license review.
+pkgname=fishbowl-shoal
+pkgver=1.34.0
+pkgrel=1
+pkgdesc='FishBowl game library for the Shoal development live environment'
+arch=('x86_64')
+url='https://github.com/KailanBess/FishBowl'
+license=('LicenseRef-FishBowl-owner-review-pending')
+depends=('fontconfig' 'libx11' 'libice' 'libsm' 'zlib' 'icu')
+makedepends=('dotnet-sdk>=10')
+provides=('fishbowl')
+conflicts=('fishbowl' 'fishbowl-git')
+options=('!strip' '!debug')
+# Source is checked out separately at config/preview.json's exact commit and
+# copied here by build-preview.sh; makepkg never follows a moving branch.
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/source"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  export DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet publish FishBowl.Avalonia/FishBowl.Avalonia.csproj -c Release -r linux-x64 --self-contained true \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
+    -o "$srcdir/publish" --nologo
+  python "$startdir/collect-dependency-notices.py" "$srcdir/nuget" "$srcdir/dependency-notices" "$startdir/MIT-permission.txt"
+}
+
+check() {
+  cd "$startdir/source"
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_HOME="$srcdir/dotnet-home" NUGET_PACKAGES="$srcdir/nuget"
+  dotnet run --project tests/FishBowl.Tests -c Release
+  dotnet run --project tests/FishBowl.SchemaTests -c Release
+}
+
+package() {
+  cd "$startdir/source"
+  install -d "$pkgdir/usr/lib/fishbowl" "$pkgdir/usr/bin"
+  cp -a "$srcdir/publish/." "$pkgdir/usr/lib/fishbowl/"
+  ln -s /usr/lib/fishbowl/FishBowl "$pkgdir/usr/bin/fishbowl"
+  install -Dm644 FishBowl.png "$pkgdir/usr/share/pixmaps/fishbowl.png"
+  sed 's|@EXEC@|/usr/bin/fishbowl|g' linux/fishbowl.desktop > "$srcdir/fishbowl.desktop"
+  install -Dm644 "$srcdir/fishbowl.desktop" "$pkgdir/usr/share/applications/fishbowl.desktop"
+  install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
+  cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
+}

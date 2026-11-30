@@ -1,6 +1,6 @@
 # Shoal development roadmap
 
-All milestones below are planned; source locking and validation are now implemented, but ISO building and app integration remain pending. See [the source foundation](FOUNDATION.md). Follow the [step-by-step build guide](BUILD-GUIDE.md) for the full sequence and responsibilities, and the [project checklist](CHECKLIST.md) for evidence-based progress.
+Milestones remain subject to acceptance. Source locking, profile staging, a manual development ISO workflow, pinned FishBowl packaging and Shoal Welcome are implemented; real ISO builds/boot, installed-system integration and the remaining Linux suite ports are still pending. See [the development preview](PREVIEW.md). Follow the [step-by-step build guide](BUILD-GUIDE.md) and [project checklist](CHECKLIST.md) for evidence-based progress.
 
 ## 1. Build foundation
 

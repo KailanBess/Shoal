@@ -4,3 +4,8 @@
 *.yml text eol=lf
 *.md text eol=lf
 *.sh text eol=lf
+*.py text eol=lf
+*.desktop text eol=lf
+PKGBUILD text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf

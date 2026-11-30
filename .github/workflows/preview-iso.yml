@@ -1,0 +1,144 @@
+name: Development live ISO
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Build the unchanged upstream baseline first, then Shoal on a separate run
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - shoal
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.label.name == 'shoal-build-baseline' || github.event.label.name == 'shoal-build-preview'))) && 'shoal-development-iso' || format('ignored-build-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.label.name == 'shoal-build-baseline' || github.event.label.name == 'shoal-build-preview'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BUILD_KIND: ${{ github.event_name == 'workflow_dispatch' && inputs.kind || github.event.label.name == 'shoal-build-baseline' && 'baseline' || 'shoal' }}
+    steps:
+      - name: Check out reviewed Shoal source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate configuration and read fixed sources
+        id: lock
+        run: |
+          node scripts/validate-foundation.mjs
+          node --test tests/*.test.mjs
+          node --input-type=module -e 'import fs from "node:fs";import {validatePreview} from "./scripts/stage-preview.mjs";const p=validatePreview(JSON.parse(fs.readFileSync("config/preview.json")));const s=JSON.parse(fs.readFileSync("config/source-lock.json"));fs.appendFileSync(process.env.GITHUB_OUTPUT,`upstream=${s.upstream.commit}\nfishbowl=${p.fishbowl.commit}\nimage=${p.builderImage}\n`);'
+      - name: Check out exact CachyOS builder source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: CachyOS/CachyOS-Live-ISO
+          ref: ${{ steps.lock.outputs.upstream }}
+          path: .cache/cachyos-live-iso
+          persist-credentials: false
+      - name: Check out exact FishBowl Linux source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: KailanBess/FishBowl
+          ref: ${{ steps.lock.outputs.fishbowl }}
+          path: .cache/fishbowl
+          persist-credentials: false
+      - name: Record host resources
+        run: |
+          df -h .
+          free -h
+          docker info
+      - name: Build in a disposable privileged container
+        env:
+          BUILDER_IMAGE: ${{ steps.lock.outputs.image }}
+        run: |
+          docker pull "$BUILDER_IMAGE"
+          docker image inspect "$BUILDER_IMAGE" --format '{{json .RepoDigests}}'
+          docker run --rm --privileged --name "shoal-build-${GITHUB_RUN_ID}" \
+            --env SHOAL_EPHEMERAL_BUILDER=yes --env "SHOAL_BUILD_KIND=$BUILD_KIND" \
+            --volume "$GITHUB_WORKSPACE:/work" --workdir /work \
+            "$BUILDER_IMAGE" bash scripts/bootstrap-builder.sh
+      - name: Retain development ISO and checksums
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-${{ env.BUILD_KIND }}-development-live-${{ github.run_id }}
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Retain measured build evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-build-evidence-${{ github.run_id }}
+          path: |
+            build/reports/
+            reports/bootstrap.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize scope
+        if: always()
+        run: |
+          {
+            echo '## Shoal development build'
+            echo 'Manual source build; no public release, installation or host-disk changes.'
+            echo 'A successful ISO job does not establish boot, installer, hardware, Secure Boot or full-suite readiness.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  observe-uefi:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BUILD_KIND: ${{ github.event_name == 'workflow_dispatch' && inputs.kind || github.event.label.name == 'shoal-build-baseline' && 'baseline' || 'shoal' }}
+    steps:
+      - name: Check out the same reviewed source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Download this run's ISO
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: shoal-${{ env.BUILD_KIND }}-development-live-${{ github.run_id }}
+          path: out/
+      - name: Verify the ISO before observing it
+        run: cd out && sha256sum -c SHA256SUMS
+      - name: Install the disposable VM observer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil
+      - name: Capture diskless networkless UEFI boot observations
+        run: |
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          observation=("${images[0]}" reports/vm --seconds 180)
+          if [[ $BUILD_KIND == shoal ]]; then observation+=(--inspect-session); fi
+          bash scripts/run-observer.sh "${observation[@]}"
+      - name: Retain VM frames and logs for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-${{ env.BUILD_KIND }}-uefi-observation-${{ github.run_id }}
+          path: reports/vm/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: State observation limits
+        if: always()
+        run: |
+          echo 'VM frames/logs require review. A running QEMU process is not a boot, GUI, controller, installation or physical-device pass.' >> "$GITHUB_STEP_SUMMARY"

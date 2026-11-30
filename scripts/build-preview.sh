@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Runs ONLY inside the ephemeral privileged Arch builder created by the workflow.
+set -Eeuo pipefail
+umask 022
+[[ $(uname -s) == Linux && $(uname -m) == x86_64 && $EUID == 0 ]] || { echo 'Requires the isolated Linux x86-64 root builder.' >&2; exit 1; }
+[[ ${SHOAL_EPHEMERAL_BUILDER:-} == yes && -f /.dockerenv ]] || { echo 'Refusing to run outside the disposable build container.' >&2; exit 1; }
+[[ $(pwd -P) == /work && -f config/preview.json && ! -e build ]] || { echo 'Requires a fresh Shoal checkout mounted at /work; never reuses/deletes build trees.' >&2; exit 1; }
+kind=${SHOAL_BUILD_KIND:-shoal}
+[[ $kind == shoal || $kind == baseline ]] || { echo 'Unknown build kind.' >&2; exit 1; }
+for tool in node git mkarchiso mksquashfs unsquashfs pacman repo-add dotnet runuser mount umount losetup; do command -v "$tool" >/dev/null; done
+mkdir -p build/reports out
+exec > >(tee build/reports/build.log) 2>&1
+trap 'result=$?; df -h /work > build/reports/disk-after.txt; du -sh build > build/reports/build-size.txt; exit "$result"' EXIT
+date -u --iso-8601=seconds > build/reports/started.txt
+uname -a > build/reports/kernel.txt
+df -h /work > build/reports/disk-before.txt
+free -h > build/reports/memory.txt
+[[ $(df --output=avail -k /work | tail -1) -ge 50000000 ]] || { echo 'At least 50 GB free builder space is required for this first measured attempt.'; exit 1; }
+# Qualify the mount/loop operations before spending time on the package/ISO build.
+mkdir build/mount-test
+mount -t tmpfs -o size=1m tmpfs build/mount-test
+umount build/mount-test
+truncate -s 4M build/loop-test.img
+loop=$(losetup --find --show build/loop-test.img)
+losetup -d "$loop"
+node scripts/validate-foundation.mjs .cache/cachyos-live-iso
+node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));const cp=require("child_process");if(cp.execFileSync("git",["-C",".cache/fishbowl","rev-parse","HEAD"],{encoding:"utf8"}).trim()!==c.fishbowl.commit)throw Error("FishBowl source mismatch");'
+cp config/source-lock.json config/preview.json build/reports/
+git rev-parse HEAD > build/reports/shoal-source.txt
+pacman -Q > build/reports/builder-packages.txt
+cp /etc/pacman.conf build/reports/builder-pacman.conf
+
+if [[ $kind == baseline ]]; then
+    # Deliberately execute the exact upstream baseline only in this disposable
+    # container. Its source-relative cleanup and installed-mkarchiso edits must
+    # never run on a personal/persistent host. No Shoal overlay is applied.
+    [[ $(realpath .cache/cachyos-live-iso) == /work/.cache/cachyos-live-iso ]] || exit 1
+    [[ ! -e .cache/cachyos-live-iso/build && ! -e .cache/cachyos-live-iso/out ]] || exit 1
+    (cd .cache/cachyos-live-iso && bash buildiso.sh -p desktop)
+    cp .cache/cachyos-live-iso/out/desktop/* out/
+    cp .cache/cachyos-live-iso/archiso/airootfs/etc/pacman.d/cachyos-mirrorlist build/reports/baseline-downloaded-mirrorlist.txt
+    cp -a /var/lib/pacman/sync build/reports/repository-databases
+    (cd out && sha256sum ./*.iso > SHA256SUMS && sha256sum -c SHA256SUMS)
+    printf '{"baselineBuild":"completed","vmBoot":"not-tested","signing":"unsigned"}\n' > build/reports/result.json
+    echo 'Upstream baseline build completed; boot and hardware acceptance remain untested.'
+    exit 0
+fi
+
+# Fail inexpensive layout/compressor assumptions before compiling app packages.
+node scripts/stage-preview.mjs .cache/cachyos-live-iso /work/build/profile
+bash scripts/prepare-profile.sh build/profile
+cp build/profile/shoal-layout.txt build/reports/profile-layout.txt
+cp "$(command -v mkarchiso)" build/reports/mkarchiso-source.sh
+grep -Fq 'pkglist.${arch}.txt' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso package-list filename contract.'; exit 1; }
+grep -Fq 'isofs_dir="${work_dir}/iso"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso ISO-directory contract.'; exit 1; }
+grep -Fq '"${isofs_dir}/${install_dir}/pkglist.${arch}.txt"' build/reports/mkarchiso-source.sh || { echo 'Unrecognized mkarchiso report-directory contract.'; exit 1; }
+mkdir -p build/compression-probe/root
+printf 'Shoal generated compression fixture\n' > build/compression-probe/root/fixture.txt
+mksquashfs build/compression-probe/root build/compression-probe/probe.sqfs \
+  -noappend -no-progress -comp zstd -Xcompression-level 6 -b 1M -processors 1 > build/reports/squashfs-capabilities.txt 2>&1
+unsquashfs -s build/compression-probe/probe.sqfs >> build/reports/squashfs-capabilities.txt
+
+# Only the source package build runs as an unprivileged account. It has no sudo
+# permission, workflow token or access to host files outside this container mount.
+useradd --create-home --user-group shoal-build
+mkdir -p build/fishbowl build/packages
+cp packages/fishbowl/PKGBUILD build/fishbowl/
+cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishbowl/
+cp -a .cache/fishbowl build/fishbowl/source
+node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/fishbowl/SOURCE-NOTICE.txt",`FishBowl source: ${c.fishbowl.repository}\nCommit: ${c.fishbowl.commit}\nDevelopment build for the source owner. Redistribution/license review remains open.\nThird-party runtime and Avalonia notices remain in the published payload.\n`);'
+chown -R shoal-build:shoal-build build/fishbowl
+runuser -u shoal-build -- bash -c 'cd /work/build/fishbowl && makepkg --noconfirm --nodeps'
+mapfile -t packages < <(find build/fishbowl -maxdepth 1 -type f -name 'fishbowl-shoal-*.pkg.tar.zst')
+[[ ${#packages[@]} == 1 ]] || { echo 'Expected one FishBowl package.'; exit 1; }
+cp "${packages[0]}" build/packages/
+
+# Build the native Aquarium subset from this exact Shoal commit, not from the
+# mutable working tree or the independent Windows app repository.
+mkdir -p build/aquarium/source
+cp packages/aquarium/PKGBUILD packages/aquarium/pacman-query.conf desktop/aquarium.desktop build/aquarium/
+cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/aquarium/
+git archive HEAD src tests/Aquarium.Linux.Checks | tar -x -C build/aquarium/source
+node -e 'const fs=require("fs");const cp=require("child_process");const sha=cp.execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();fs.writeFileSync("build/aquarium/SOURCE-NOTICE.txt",`Shoal source: https://github.com/KailanBess/Shoal\nCommit: ${sha}\nAquarium Linux is an initial native subset, not Windows feature parity.\nOriginal icon reference is recorded in config/preview.json.\nOwner and dependency redistribution review remains open.\n`);'
+chown -R shoal-build:shoal-build build/aquarium
+runuser -u shoal-build -- bash -c 'cd /work/build/aquarium && makepkg --noconfirm --nodeps'
+mapfile -t aquarium_packages < <(find build/aquarium -maxdepth 1 -type f -name 'aquarium-shoal-*.pkg.tar.zst')
+[[ ${#aquarium_packages[@]} == 1 ]] || { echo 'Expected one Aquarium package.'; exit 1; }
+cp "${aquarium_packages[0]}" build/packages/
+repo-add build/packages/shoal-local.db.tar.gz build/packages/*.pkg.tar.zst
+sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
+cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
+find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; > build/reports/nuget-package-hashes.txt
+find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
+tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-dependency-notices.tar.gz .
+tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
+cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
+cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
+
+git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
+export SOURCE_DATE_EPOCH
+SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+mkarchiso -v -w /work/build/archiso-work -o /work/out /work/build/profile
+mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
+[[ ${#images[@]} == 1 ]] || { echo 'Expected one Shoal ISO.'; exit 1; }
+[[ -s build/archiso-work/iso/arch/pkglist.x86_64.txt ]] || { echo 'mkarchiso did not emit its preflighted package-list report.'; exit 1; }
+cp build/archiso-work/iso/arch/pkglist.x86_64.txt build/reports/iso-packages.txt
+cp build/profile/pacman.conf build/reports/iso-build-pacman.conf
+cp -a /var/lib/pacman/sync build/reports/repository-databases
+(cd out && sha256sum shoal-*.iso > SHA256SUMS && sha256sum -c SHA256SUMS)
+node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/reports/result.json",JSON.stringify({version:c.version,isoBuild:"completed",vmBoot:"not-tested",installedSystem:"not-tested",hardware:"not-tested",signing:"unsigned",packageInputs:"rolling-repositories-recorded-not-frozen"},null,2)+"\n");'
+echo 'ISO build completed. This is not boot, installation, hardware or full-suite qualification.'

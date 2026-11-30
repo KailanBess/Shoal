@@ -1,6 +1,6 @@
 # Source foundation and upstream review
 
-Status: first engineering increment. This adds source locking and validation; it does not build or boot an ISO.
+Status: first engineering increment, retained as the upstream review record. Source locking does not build or boot an ISO. The subsequent [development preview](PREVIEW.md) adds the separate executable build implementation; its build/boot qualification remains open.
 
 ## Selected inputs
 
@@ -48,7 +48,7 @@ The **Source foundation** workflow validates the lock, runs regression checks, f
 
 That inventory does not qualify loop mounts, privileged containers, package downloads, a successful ISO build or VM boot. There is no ISO artifact or publish job in this workflow.
 
-The Windows development host has no installed WSL environment; this project does not install one. The next engineering increment is a disposable hosted Linux baseline builder, addressing the findings above and recording actual resource requirements and package inputs. Then build the upstream baseline before adding Shoal branding or app packages.
+The Windows development host has no installed WSL environment; this project does not install one. The subsequent development preview implements a disposable hosted builder, avoids the moving mirror download and installed-builder patch, and records package inputs. An unchanged upstream baseline, successful preview build and boot qualification are still required.
 
 ## Upstream references
 

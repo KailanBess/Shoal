@@ -2,9 +2,9 @@
 
 Your games. One current.
 
-Shoal OS is a planned fish-themed Linux gaming distribution for PCs and handhelds, centered on emulation and the Aquarium app family.
+Shoal OS is a fish-themed Linux gaming distribution in development for PCs and handhelds, centered on emulation and the Aquarium app family.
 
-**Status: early design. No bootable image, installer or supported-device certification is available yet.** Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
+**Status: the development live ISO boots a KDE desktop in the tested diskless UEFI/KVM fixture. Shoal Welcome, Aquarium's native Linux subset and FishBowl launch and render; installed-package observations are verified in the live image. This is an initial live preview, with five Linux suite apps and full Aquarium parity still open. Installed systems, physical hardware/controllers and Secure Boot are unqualified.** See the [measured build record](docs/BUILD-EVIDENCE.md). Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
 
 ## Experience
 
@@ -30,9 +30,9 @@ The selected foundation is **CachyOS**, with Shoal-specific ISO profiles, packag
 
 ## Documentation
 
-Engineering has started: [source foundation and upstream review](docs/FOUNDATION.md). The source-validation workflow does not yet build an ISO.
+Engineering has started: [source foundation and upstream review](docs/FOUNDATION.md), followed by the [development live-ISO build](docs/PREVIEW.md). Source validation stages/checks the profile; the separate manually requested **Development live ISO** workflow attempts the ISO build and retains evidence. Neither workflow publishes a Release.
 
-Start with the [step-by-step build guide](docs/BUILD-GUIDE.md): it lists owner setup, Codex implementation work, prerequisites and acceptance evidence in order. Track progress in the [project checklist](docs/CHECKLIST.md). These documents do not indicate that an ISO or workflow has been built.
+Start with the [step-by-step build guide](docs/BUILD-GUIDE.md): it lists owner setup, Codex implementation work, prerequisites and acceptance evidence in order. Track progress in the [project checklist](docs/CHECKLIST.md). The current live preview does not implement the complete Linux suite or prove installed-system persistence.
 
 - [System design and app integration](docs/DESIGN.md)
 - [Development roadmap](docs/ROADMAP.md)

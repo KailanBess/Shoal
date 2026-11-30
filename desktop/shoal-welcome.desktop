@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Shoal Welcome
+Comment=Set up the desktop and open FishBowl
+Exec=/usr/bin/shoal-welcome
+Icon=applications-games
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
