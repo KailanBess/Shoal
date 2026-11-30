@@ -77,7 +77,7 @@ cp "${packages[0]}" build/packages/
 # Build the native Aquarium subset from this exact Shoal commit, not from the
 # mutable working tree or the independent Windows app repository.
 mkdir -p build/aquarium/source
-cp packages/aquarium/PKGBUILD desktop/aquarium.desktop build/aquarium/
+cp packages/aquarium/PKGBUILD packages/aquarium/pacman-query.conf desktop/aquarium.desktop build/aquarium/
 cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/aquarium/
 git archive HEAD src tests/Aquarium.Linux.Checks | tar -x -C build/aquarium/source
 node -e 'const fs=require("fs");const cp=require("child_process");const sha=cp.execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();fs.writeFileSync("build/aquarium/SOURCE-NOTICE.txt",`Shoal source: https://github.com/KailanBess/Shoal\nCommit: ${sha}\nAquarium Linux is an initial native subset, not Windows feature parity.\nOriginal icon reference is recorded in config/preview.json.\nOwner and dependency redistribution review remains open.\n`);'

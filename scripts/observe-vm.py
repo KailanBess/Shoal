@@ -165,6 +165,8 @@ def observe(image, output, duration, inspect_session=False):
                 for name, command in (
                     ("login-journal", "sudo journalctl -b -u plasmalogin --no-pager -n 20"),
                     ("boot-errors", "sudo journalctl -b -p err --no-pager -n 20"),
+                    ("package-query", "pacman --color never -Q aquarium-shoal fishbowl-shoal"),
+                    ("user-journal", "journalctl --user -b --no-pager -n 20"),
                     ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
                 ):
                     type_command(qmp, command)

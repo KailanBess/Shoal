@@ -76,12 +76,26 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
     rmSync(resolve(target, path), { force: true });
   }
   put('airootfs/etc/ssh/sshd_config.d/10-shoal.conf', 'PermitRootLogin no\nPasswordAuthentication no\n');
+  const livePacmanPath = resolve(target, 'airootfs/etc/pacman.conf');
+  let livePacman = readFileSync(livePacmanPath, 'utf8');
+  if (!livePacman.includes('SigLevel = Optional TrustAll')) throw new Error('Unrecognized upstream live repository trust declaration');
+  livePacman = livePacman.replace(/^SigLevel\s*=\s*Optional TrustAll\s*$/gm, 'SigLevel = Required DatabaseOptional');
+  if (/^\s*SigLevel\s*=\s*(?:Optional\b|Never\b|.*\bTrustAll\b)/m.test(livePacman)) throw new Error('Unsafe live repository signature policy');
+  put('airootfs/etc/pacman.conf', livePacman);
   put('airootfs/etc/shoal-release', JSON.stringify({ name: 'Shoal OS', ...config, upstreamCommit: lock.upstream.commit }, null, 2) + '\n');
   put('airootfs/etc/motd', 'Shoal OS development live environment — Your games. One current.\nCachyOS/Arch derivative. No qualified hardware or installed-system support yet.\nThis live session has local autologin and passwordless local sudo for recovery.\nSSH is disabled. Do not use this development session for secrets.\n');
   put('airootfs/usr/bin/shoal-welcome', readFileSync(resolve(project, 'desktop/shoal-welcome.py')));
   put('airootfs/usr/share/applications/shoal-welcome.desktop', readFileSync(resolve(project, 'desktop/shoal-welcome.desktop')));
   // Desktop autostart runs once per session and never starts a game or privileged task.
   put('airootfs/etc/xdg/autostart/shoal-welcome.desktop', readFileSync(resolve(project, 'desktop/shoal-welcome.desktop')));
+  // User-level entries can override a system-wide autostart. Mask the duplicate
+  // upstream welcome in both locations; keep the upstream tool installed.
+  const hiddenHello = '[Desktop Entry]\nType=Application\nName=CachyOS Hello\nHidden=true\n';
+  put('airootfs/etc/xdg/autostart/cachyos-hello.desktop', hiddenHello);
+  put('airootfs/etc/skel/.config/autostart/cachyos-hello.desktop', hiddenHello);
+  put('airootfs/home/liveuser/.config/autostart/cachyos-hello.desktop', hiddenHello);
+  profile += '\nfile_permissions["/home/liveuser"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart/cachyos-hello.desktop"]="1000:1000:644"\n';
+  put('profiledef.sh', profile);
   put('airootfs/usr/share/doc/shoal/PREVIEW.md', readFileSync(resolve(project, 'docs/PREVIEW.md')));
   put('airootfs/etc/edition-tag', 'shoal-desktop-live\n');
   return { target, version: config.version, qualification: config.qualification };

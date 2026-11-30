@@ -35,6 +35,7 @@ package() {
   ln -s /usr/lib/aquarium/Aquarium.Linux "$pkgdir/usr/bin/aquarium"
   install -Dm644 "$startdir/source/src/Aquarium.Linux/Assets/Aquarium.ico" "$pkgdir/usr/share/pixmaps/aquarium.ico"
   install -Dm644 "$startdir/aquarium.desktop" "$pkgdir/usr/share/applications/aquarium.desktop"
+  install -Dm644 "$startdir/pacman-query.conf" "$pkgdir/etc/aquarium/pacman-query.conf"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
   install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
   cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"

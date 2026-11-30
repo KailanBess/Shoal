@@ -33,6 +33,8 @@ function fixture() {
     writeFileSync(file, data); lock.reviewedFiles[path] = createHash('sha256').update(data).digest('hex');
   }
   writeFileSync(join(app, 'config/source-lock.json'), JSON.stringify(lock));
+  mkdirSync(join(upstream, 'archiso/airootfs/etc'), { recursive: true });
+  writeFileSync(join(upstream, 'archiso/airootfs/etc/pacman.conf'), '[options]\nSigLevel = Required DatabaseOptional\n[cachyos]\nSigLevel = Optional TrustAll\n');
   for (const path of ['etc/systemd/system/multi-user.target.wants/sshd.service', 'etc/polkit-1/rules.d/49-nopasswd_global.rules', 'etc/ssh/sshd_config.d/10-archiso.conf']) {
     const file = join(upstream, 'archiso/airootfs', path); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, 'upstream fixture');
   }
@@ -57,6 +59,9 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     assert.equal(existsSync(join(f.target, 'airootfs/etc/systemd/system/multi-user.target.wants/sshd.service')), false);
     assert.equal(existsSync(join(f.target, 'airootfs/etc/polkit-1/rules.d/49-nopasswd_global.rules')), false);
     assert.match(readFileSync(join(f.target, 'airootfs/etc/ssh/sshd_config.d/10-shoal.conf'), 'utf8'), /PasswordAuthentication no/);
+    assert.doesNotMatch(readFileSync(join(f.target, 'airootfs/etc/pacman.conf'), 'utf8'), /^SigLevel = Optional TrustAll/m);
+    assert.match(readFileSync(join(f.target, 'airootfs/etc/pacman.conf'), 'utf8'), /\[cachyos\]\nSigLevel = Required DatabaseOptional/);
+    assert.match(readFileSync(join(f.target, 'airootfs/home/liveuser/.config/autostart/cachyos-hello.desktop'), 'utf8'), /Hidden=true/);
     assert.ok(existsSync(join(f.target, 'airootfs/usr/bin/shoal-welcome')));
     assert.throws(() => stagePreview(f.upstream, f.target, f.app), /new directory/);
     assert.equal(readFileSync(join(f.upstream, 'archiso/profiledef.sh'), 'utf8').includes('iso_name="cachyos"'), true);

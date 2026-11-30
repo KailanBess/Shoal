@@ -67,7 +67,7 @@ public static partial class PackageObservations
         if (!OperatingSystem.IsLinux()) return new(Availability.Unsupported, "Package observations require Linux.");
         try
         {
-            var response = await RunAsync("/usr/bin/pacman", ["-Q", "--", package], 4096, TimeSpan.FromSeconds(5), cancellation);
+            var response = await RunAsync("/usr/bin/pacman", ["--color", "never", "--config", "/etc/aquarium/pacman-query.conf", "-Q", "--", package], 4096, TimeSpan.FromSeconds(5), cancellation);
             return ParsePackage(package, response.Code, response.Output, response.Error);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }

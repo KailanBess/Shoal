@@ -19,11 +19,15 @@ Aquarium's native Linux subset passed its core checks and an actual Xvfb launch/
 
 The suite's remaining five Linux applications and full Aquarium feature parity are still open in the [Linux acceptance ledger](LINUX-APPS.md).
 
-## Initial UEFI observation: desktop not accepted
+## UEFI observation: working desktop and application launches
 
 The initial diskless/networkless QEMU run used UEFI, TCG, two virtual CPUs, 4 GiB RAM and legacy VGA. Serial evidence shows the Shoal-branded GRUB menu and selected CachyOS kernel. The 180- and 360-second frames show a black screen with a graphical cursor. A working KDE desktop or app launch was not established.
 
-The observation job's success means screenshots and logs were captured; it is not a desktop pass. The [retained-ISO replay](https://github.com/KailanBess/Shoal/actions/runs/46475602926) uses virtio graphics, 8 GiB RAM and KVM only if already accessible, with a 540-second capture interval. It reuses and verifies the original artifact; it does not rebuild or install the OS.
+The initial observation job's success means screenshots and logs were captured; it is not a desktop pass. A later replay was canceled by a workflow concurrency defect; the fixed groups now ensure unrelated labels cannot cancel active observation/build work. A process-group selection attempt also failed before QEMU because of sudo policy; the final helper immediately drops to the runner UID/GID with process-scoped KVM access and preflights that identity before downloading the image.
+
+The [completed retained-ISO replay](https://github.com/KailanBess/Shoal/actions/runs/46479679148) used KVM, virtio graphics, 8 GiB RAM and two virtual CPUs. Reviewed frames show a normal KDE desktop by 60 seconds, persistent through 300 seconds. Aquarium and FishBowl both opened through normal KRunner launch routes and rendered their actual interfaces. The journal records successful liveuser authentication and Wayland session startup. This establishes the observed diskless live desktop and initial application launch milestone on this fixture. It does not establish installed-system or physical-device acceptance.
+
+The same frames found two integration defects: Aquarium's installed-package responses were unrecognized, and CachyOS Hello covered the first desktop instead of making Shoal Welcome prominent. Preview.2 source uses an explicit no-color, local-only package query configuration and masks the duplicate upstream welcome. It also pins FishBowl 1.34 and retains hash-verified restored dependency notices. Those fixes require their own rebuilt ISO and reviewed captures before publication.
 
 ## Limits and publication
 
