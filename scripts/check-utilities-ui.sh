@@ -10,7 +10,7 @@ cleanup() {
 }
 trap cleanup EXIT
 export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1
-for mode in inventory workspaces organizer; do
+for mode in inventory workspaces organizer inventory; do
   case "$mode" in inventory) title='Device Inventory';; workspaces) title='Workspace Launcher';; organizer) title='File Organizer';; esac
   before=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null || true)
   [[ -z $before ]] || exit 1
@@ -23,6 +23,18 @@ for mode in inventory workspaces organizer; do
   [[ -z $pid || $pid == "$app_pid" ]] || exit 1
   sleep 2
   kill -0 "$app_pid"
+  if [[ $mode == inventory && ! -f $XDG_DATA_HOME/AquariumDeviceInventory/inventory-v1.json ]]; then
+    # Exercise the actual Save button, then reopen this profile in the final pass.
+    xdotool mousemove --window "$window" 200 360 click 1
+    xdotool type --clearmodifiers --delay 5 'Generated UI fixture'
+    xdotool mousemove --window "$window" 370 645 click 1
+    sleep 1
+    node --input-type=module - "$XDG_DATA_HOME/AquariumDeviceInventory/inventory-v1.json" <<'NODE'
+import fs from 'node:fs';
+const saved = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+if (saved.Version !== 1 || saved.Records.length !== 1 || saved.Records[0].Name !== 'Generated UI fixture') throw new Error('Actual inventory Save did not publish the reviewed generated record.');
+NODE
+  fi
   import -window "$window" "reports/utilities-ui/$mode.png"
   colors=$(identify -format '%k' "reports/utilities-ui/$mode.png")
   [[ $colors =~ ^[0-9]+$ && $colors -gt 16 ]] || exit 1
@@ -30,6 +42,13 @@ for mode in inventory workspaces organizer; do
   xdotool mousemove --window "$window" 950 650 click --repeat 15 --delay 35 5
   sleep 1
   import -window "$window" "reports/utilities-ui/$mode-bottom.png"
+  xdotool windowsize "$window" 680 520
+  sleep 1
+  xdotool mousemove --window "$window" 630 400 click --repeat 20 --delay 25 4
+  import -window "$window" "reports/utilities-ui/$mode-small.png"
+  xdotool mousemove --window "$window" 630 400 click --repeat 35 --delay 25 5
+  sleep 1
+  import -window "$window" "reports/utilities-ui/$mode-small-bottom.png"
   kill "$app_pid"; wait "$app_pid" 2>/dev/null || true; app_pid=
   for _ in {1..30}; do
     if ! xdotool getwindowname "$window" >/dev/null 2>&1; then break; fi

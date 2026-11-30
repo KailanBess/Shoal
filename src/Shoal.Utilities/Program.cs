@@ -53,7 +53,7 @@ public sealed partial class UtilityWindow : Window
         profile = Paths.DataRoot(mode switch { "inventory" => "AquariumDeviceInventory", "workspaces" => "AquariumWorkspaceLauncher", _ => "AquariumFileOrganizer" });
         var outer = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
         outer.Children.Add(Text(Title, 28));
-        outer.Children.Add(Text("Independent Linux edition · local records · no account required", 13));
+        outer.Children.Add(Text(mode switch { "inventory" => "Devices, receipts and maintenance reminders", "workspaces" => "Save and review groups of applications", _ => "Browse folders, compare files and review changes" }, 13));
         outer.Children.Add(body);
         var cancel = Action("Cancel current operation", () => { operation?.Cancel(); return Task.CompletedTask; }, false);
         outer.Children.Add(cancel); outer.Children.Add(status);
@@ -69,7 +69,11 @@ public sealed partial class UtilityWindow : Window
     private RecordFile<T> Store<T>(string name, Func<T, bool> valid, int maximum = 10000)
     { var file = new RecordFile<T>(Path.Combine(profile, name), valid, maximum); stores.Add(file); return file; }
     private static TextBlock Text(string text, double size = 14) => new() { Text = text, FontSize = size, TextWrapping = TextWrapping.Wrap };
-    private static TextBox Input(string hint, int max = 4096) => new() { Watermark = hint, MaxLength = max, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private static TextBox Input(string hint, int max = 4096)
+    {
+        var input = new TextBox { Watermark = hint, MaxLength = max, HorizontalAlignment = HorizontalAlignment.Stretch };
+        Avalonia.Automation.AutomationProperties.SetName(input, hint); return input;
+    }
     private static StackPanel Row(params Control[] controls)
     { var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 }; foreach (var c in controls) row.Children.Add(c); return row; }
     private static WrapPanel Actions(params Control[] controls)

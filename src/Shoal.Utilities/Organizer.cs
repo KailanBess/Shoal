@@ -50,7 +50,7 @@ public sealed partial class UtilityWindow
             var path = Input("Folder path"); path.Text = initial; var filter = Input("Filter entry names");
             var listing = new ListBox { Height = 155, SelectionMode = SelectionMode.Multiple };
             var coverage = Text(""); var entries = new List<BrowserEntry>(); string observedFolder = initial;
-            var tab = new TabItem();
+            var tab = new TabItem { Header = Path.GetFileName(initial) is { Length: > 0 } initialName ? initialName : initial };
             void Filter() => listing.ItemsSource = entries.Where(e => e.Name.Contains(filter.Text ?? "", StringComparison.OrdinalIgnoreCase)).ToArray();
             async Task Browse()
             {
@@ -98,7 +98,7 @@ public sealed partial class UtilityWindow
                         Content = new TextBox { Text = text, IsReadOnly = true, AcceptsReturn = true, Margin = new Avalonia.Thickness(16), TextWrapping = Avalonia.Media.TextWrapping.Wrap } };
                     await dialog.ShowDialog(this);
                 }), Action("Close folder tab", () => Do(() => { tabs.Remove(tab); browserTabs.ItemsSource = tabs.ToArray(); }))));
-            content.Children.Add(listing); content.Children.Add(coverage); tab.Content = content; tabs.Add(tab); browserTabs.ItemsSource = tabs.ToArray(); browserTabs.SelectedItem = tab;
+            content.Children.Add(listing); content.Children.Add(coverage); tab.Content = new ScrollViewer { Content = content }; tabs.Add(tab); browserTabs.ItemsSource = tabs.ToArray(); browserTabs.SelectedItem = tab;
             // Loading is explicit: opening a tab does not start filesystem work outside the operation guard.
         }
         prefix.TextChanged += (_, _) => plan = []; destination.TextChanged += (_, _) => plan = [];
