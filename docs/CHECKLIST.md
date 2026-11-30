@@ -15,7 +15,7 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 ## Owner setup / decisions
 
 - [x] Use x86-64/desktop as the working first prototype target; no device or CPU minimum qualified.
-- [ ] Verify Actions availability and enable/approve if GitHub requests it.
+- [x] Verify Actions availability through actual source/build/observation runs.
 - [ ] Select extra runner capacity only if a measured build limitation requires it.
 - [ ] Arrange named physical test devices/testers later.
 
@@ -24,7 +24,7 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [x] Pin upstream ISO-builder revision and review build entry points/configuration; [license and dynamic-input findings](FOUNDATION.md) remain release work.
 - [x] Add source-lock validation, regression tests and a read-only source-check workflow.
 - [ ] Resolve upstream license notices and dynamic build inputs before redistribution/reproducibility claims.
-- [ ] Validate a disposable Linux builder; record capacity and privileges.
+- [x] Validate a disposable Linux builder; record capacity and privileges.
 - [ ] Build an unchanged upstream baseline.
 - [ ] Record source/package/repository inputs and baseline hashes.
 - [x] Implement development live-ISO profile staging, pinned FishBowl package, isolated build wrapper and Shoal Welcome; real build/boot acceptance remains open.
@@ -44,7 +44,7 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [ ] Implement/package Workspace Launcher Linux.
 - [ ] Verify all seven built-in Linux editions in the installed OS; list absent apps in intermediate previews.
 - [x] Add read-only PR/source checks and a manual development live-ISO workflow; no automatic publication.
-- [ ] Complete a real build run and verify downloaded artifact checksums.
+- [x] Complete a real Shoal build run and verify downloaded artifact checksums; [measured evidence](BUILD-EVIDENCE.md).
 
 ## Preview acceptance — all pending
 
@@ -68,4 +68,4 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - Supplying personal access tokens or signing keys in chat.
 - Choosing a specific device merely to continue hardware-neutral design.
 
-The development ISO workflow is implemented; a successful build and bootable Shoal release are not yet established. Update acceptance using actual per-run evidence.
+The development ISO built successfully. Initial UEFI captures did not establish a usable desktop; boot acceptance and the remaining release gates stay open. Update acceptance using actual per-run evidence.

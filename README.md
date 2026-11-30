@@ -4,7 +4,7 @@ Your games. One current.
 
 Shoal OS is a planned fish-themed Linux gaming distribution for PCs and handhelds, centered on emulation and the Aquarium app family.
 
-**Status: development build implementation. A manual live-ISO workflow, pinned FishBowl package, native Aquarium Linux subset and Shoal Welcome are in source; no successful ISO/boot, installer or supported-device certification is claimed yet.** Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
+**Status: a development live ISO has built successfully with FishBowl, a native Aquarium Linux subset and Shoal Welcome. Desktop boot acceptance is still under diagnosis; this is not a completed or device-qualified OS.** See the [measured build record](docs/BUILD-EVIDENCE.md). Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
 
 ## Experience
 

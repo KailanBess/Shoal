@@ -1,6 +1,6 @@
 # Development live ISO
 
-Status: executable build implementation, not a qualified bootable release. The first successful build, VM boot, installation and physical-device acceptance remain separate evidence gates.
+Status: a development ISO built successfully; initial UEFI observations reached a black graphical cursor rather than an accepted desktop. See the [actual build and observation record](BUILD-EVIDENCE.md). Installation and physical-device acceptance remain separate evidence gates.
 
 ## What this increment implements
 

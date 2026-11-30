@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("observe_vm", Path(__file__).resolve().parent.parent / "scripts/observe-vm.py")
 observer = importlib.util.module_from_spec(spec)
@@ -36,6 +37,20 @@ class QmpChecks(unittest.TestCase):
     def test_observer_refuses_arbitrary_system_image(self):
         with self.assertRaises(ValueError):
             observer.observe(Path(__file__), Path("reports/fixture"), 30)
+
+    def test_lab_typing_uses_qmp_keys_and_refuses_shell_punctuation(self):
+        class Commands:
+            def __init__(self):
+                self.commands = []
+            def execute(self, command, arguments):
+                self.commands.append((command, arguments))
+        qmp = Commands()
+        with patch.object(observer.time, "sleep"):
+            observer.type_command(qmp, "a -n 2")
+        self.assertEqual([c[1]["keys"][0]["data"] for c in qmp.commands], ["a", "spc", "minus", "n", "spc", "2", "ret"])
+        self.assertTrue(all(c[0] == "send-key" for c in qmp.commands))
+        with self.assertRaises(ValueError):
+            observer.type_command(qmp, "a; b")
 
 
 if __name__ == "__main__":

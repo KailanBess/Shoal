@@ -56,7 +56,13 @@ jobs:
         run: |
           images=(out/*.iso)
           test "${#images[@]}" = 1 && test -f "${images[0]}"
-          /usr/bin/python3 scripts/observe-vm.py "${images[0]}" reports/vm --seconds 540
+          observer=(/usr/bin/python3)
+          if [[ -c /dev/kvm ]] && ! [[ -r /dev/kvm && -w /dev/kvm ]] && getent group kvm; then
+            # Add the existing KVM group only to this unprivileged process, without
+            # changing group membership or device permissions on the host.
+            observer=(sudo --user="$(id -un)" --group=kvm /usr/bin/python3)
+          fi
+          "${observer[@]}" scripts/observe-vm.py "${images[0]}" reports/vm --seconds 540 --inspect-session
       - name: Retain frames and logs for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -53,7 +53,32 @@ class Qmp:
         raise ValueError("Too many QMP events without a command response")
 
 
-def observe(image, output, duration):
+def send_key(qmp, *keys):
+    qmp.execute("send-key", {"keys": [{"type": "qcode", "data": key} for key in keys], "hold-time": 100})
+    time.sleep(0.15)
+
+
+def type_command(qmp, command):
+    # Fixed lab commands only; QMP never invokes a host shell.
+    punctuation = {" ": "spc", "-": "minus", "/": "slash", ".": "dot"}
+    if any(not (c.isascii() and (c.islower() or c.isdigit())) and c not in punctuation for c in command):
+        raise ValueError("Unsupported lab command character")
+    for character in command:
+        send_key(qmp, punctuation.get(character, character))
+    send_key(qmp, "ret")
+
+
+def capture(qmp, output, name, result):
+    filename = output / (name + ".ppm")
+    qmp.execute("screendump", {"filename": str(filename)})
+    from PIL import Image
+    with Image.open(filename) as frame:
+        frame.save(filename.with_suffix(".png"))
+    filename.unlink()
+    result["frames"].append(filename.with_suffix(".png").name)
+
+
+def observe(image, output, duration, inspect_session=False):
     project = Path(__file__).resolve().parent.parent
     image = Path(image)
     if image.is_symlink() or not image.is_file() or image.suffix != ".iso":
@@ -112,13 +137,37 @@ def observe(image, output, duration):
                     if process.poll() is not None:
                         raise RuntimeError("The observed VM exited before the capture completed")
                     time.sleep(1)
-                filename = output / ("frame-%03d.ppm" % second)
-                qmp.execute("screendump", {"filename": str(filename)})
-                from PIL import Image
-                with Image.open(filename) as frame:
-                    frame.save(filename.with_suffix(".png"))
-                filename.unlink()
-                result["frames"].append(filename.with_suffix(".png").name)
+                capture(qmp, output, "frame-%03d" % second, result)
+            if inspect_session:
+                # Attempt normal KDE launch routes, preserving images as evidence rather
+                # than calling a keystroke sequence a successful application launch.
+                result["inputAttempts"] = ["KRunner aquarium", "KRunner fishbowl", "virtual terminal diagnostics"]
+                for app in ("aquarium", "fishbowl"):
+                    send_key(qmp, "alt", "f2")
+                    time.sleep(2)
+                    type_command(qmp, app)
+                    time.sleep(30)
+                    capture(qmp, output, "attempt-" + app, result)
+                send_key(qmp, "ctrl", "alt", "f3")
+                time.sleep(3)
+                capture(qmp, output, "virtual-terminal-before-login", result)
+                type_command(qmp, "liveuser")
+                time.sleep(2)
+                send_key(qmp, "ret")
+                time.sleep(2)
+                # This goes only to the freshly booted, diskless guest. No personal data
+                # or persistent host configuration is involved.
+                type_command(qmp, "systemctl --failed --no-pager")
+                time.sleep(3)
+                capture(qmp, output, "virtual-terminal-status", result)
+                for name, command in (
+                    ("login-journal", "sudo journalctl -b -u plasmalogin --no-pager -n 20"),
+                    ("boot-errors", "sudo journalctl -b -p err --no-pager -n 20"),
+                    ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
+                ):
+                    type_command(qmp, command)
+                    time.sleep(3)
+                    capture(qmp, output, name, result)
             result["qemuState"] = qmp.execute("query-status")
             result["observation"] = "captured"
     finally:
@@ -152,5 +201,6 @@ if __name__ == "__main__":
     parser.add_argument("image")
     parser.add_argument("output")
     parser.add_argument("--seconds", type=int, default=360, choices=range(30, 601))
+    parser.add_argument("--inspect-session", action="store_true")
     options = parser.parse_args()
-    print(json.dumps(observe(options.image, options.output, options.seconds), indent=2))
+    print(json.dumps(observe(options.image, options.output, options.seconds, options.inspect_session), indent=2))

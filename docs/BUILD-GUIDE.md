@@ -1,6 +1,6 @@
 # Shoal OS: step-by-step build and release guide
 
-Status: implementation checklist, updated 2026-11-30. The [source foundation](FOUNDATION.md) validates inputs, and the subsequent [development preview](PREVIEW.md) implements a manual live-ISO workflow, FishBowl packaging and Shoal Welcome. No successful ISO build/boot, Shoal installer or qualified device is claimed. A checked source item is not evidence of a working OS.
+Status: implementation checklist, updated 2026-11-30. The [development preview](PREVIEW.md) has produced an actual ISO with FishBowl, native Aquarium and Shoal Welcome. The [measured build record](BUILD-EVIDENCE.md) separates that success from desktop diagnosis, installed-system and device acceptance. A checked source item is not evidence of a working OS.
 
 ## 1. Keep the project boundaries
 
