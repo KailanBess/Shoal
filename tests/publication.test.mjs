@@ -15,10 +15,13 @@ test('publication refuses unreviewed captures, mismatched image evidence and uns
   const paths = { [request.buildRun]: '.github/workflows/preview-iso.yml', 2: '.github/workflows/observe-iso.yml', 3: '.github/workflows/prepare-download.yml' };
   let image = request.buildRun;
   let conclusion = 'success';
-  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal' })).toString('base64') } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
+  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal' })).toString('base64') } : endpoint.includes('/jobs?') ? { jobs: ['build', 'observe', 'observe-uefi', 'prepare'].map(name => ({name, status:'completed', conclusion})) } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
   const ancestors = [];
   checkPublicationRuns(request, api, sha => ancestors.push(sha));
   assert.equal(ancestors.length, 3);
+  request.observationRun = request.buildRun;
+  checkPublicationRuns(request, api, () => {});
+  request.observationRun = 2;
   image = 99;
   assert.throws(() => checkPublicationRuns(request, api, () => {}), /different image/);
   conclusion = 'cancelled';

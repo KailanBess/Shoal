@@ -92,9 +92,8 @@ export function stagePreview(upstream, destination, project = resolve(dirname(fi
   // upstream welcome in both locations; keep the upstream tool installed.
   const hiddenHello = '[Desktop Entry]\nType=Application\nName=CachyOS Hello\nHidden=true\n';
   put('airootfs/etc/xdg/autostart/cachyos-hello.desktop', hiddenHello);
-  put('airootfs/etc/skel/.config/autostart/cachyos-hello.desktop', hiddenHello);
   put('airootfs/home/liveuser/.config/autostart/cachyos-hello.desktop', hiddenHello);
-  profile += '\nfile_permissions["/home/liveuser"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart/cachyos-hello.desktop"]="1000:1000:644"\n';
+  profile += '\nfile_permissions["/home/liveuser"]="1000:1000:750"\nfile_permissions["/home/liveuser/.config"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart"]="1000:1000:755"\nfile_permissions["/home/liveuser/.config/autostart/cachyos-hello.desktop"]="1000:1000:644"\n';
   put('profiledef.sh', profile);
   put('airootfs/usr/share/doc/shoal/PREVIEW.md', readFileSync(resolve(project, 'docs/PREVIEW.md')));
   put('airootfs/etc/edition-tag', 'shoal-desktop-live\n');
