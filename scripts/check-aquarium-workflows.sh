@@ -48,6 +48,9 @@ choose_folder() {
   [[ $picker =~ ^[0-9]+$ ]] || exit 1
   import -window "$picker" reports/aquarium-ui/last-folder-picker.png
   timeout 10s xdotool windowactivate --sync "$picker"
+  # Leave GTK's empty Recent view using its observed Home sidebar item.
+  xdotool mousemove --window "$picker" 55 60 click 1
+  sleep 0.5
   xdotool key --clearmodifiers ctrl+l
   sleep 0.3
   xdotool type --clearmodifiers --delay 2 "$path"

@@ -26,8 +26,9 @@ public sealed partial class AquariumWindow
         }));
         body.Children.Add(AsyncButton("Restore into a new directory…", async token =>
         {
-            var selected = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Choose the encrypted suite backup folder" });
+            var selected = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Choose the encrypted suite backup folder", SuggestedStartLocation = await PickerHome() });
             if (selected.Count == 0) return; string source = selected[0].TryGetLocalPath() ?? throw new System.IO.IOException("Choose a local folder.");
+            Paths.Regular(Path.Combine(source, "manifest.aqr"));
             string? destination = await ChooseNewDirectory("Choose a parent for recovered records", "aquarium-recovered"); if (destination == null) return;
             string? password = await Password("Authenticate suite recovery", false); if (password == null) return;
             try
@@ -65,7 +66,7 @@ public sealed partial class AquariumWindow
     }
     private async Task<string?> ChooseNewDirectory(string title, string prefix)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title }); if (folders.Count == 0) return null;
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, SuggestedStartLocation = await PickerHome() }); if (folders.Count == 0) return null;
         string parent = folders[0].TryGetLocalPath() ?? throw new System.IO.IOException("Choose a local folder.");
         string destination = Path.Combine(parent, prefix + "-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
         return await Confirm("Review new directory", destination + "\nA new directory will be created only after the operation finishes. Existing profiles will remain in place.") ? destination : null;

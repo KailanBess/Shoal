@@ -77,9 +77,11 @@ public sealed partial class AquariumWindow
     private static WrapPanel Row(params Control[] controls)
     { var row = new WrapPanel(); foreach (var control in controls) { control.Margin = new Thickness(0, 4, 8, 4); row.Children.Add(control); } return row; }
     private async Task<string?> PickNew(string title, string name)
-    { var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = title, SuggestedFileName = name }); return file?.TryGetLocalPath(); }
+    { var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { Title = title, SuggestedFileName = name, SuggestedStartLocation = await PickerHome() }); return file?.TryGetLocalPath(); }
     private async Task<string?> PickOne(string title)
-    { var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title }); return files.Count == 0 ? null : files[0].TryGetLocalPath() ?? throw new IOException("Choose a local file."); }
+    { var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, SuggestedStartLocation = await PickerHome() }); return files.Count == 0 ? null : files[0].TryGetLocalPath() ?? throw new IOException("Choose a local file."); }
+    private async Task<IStorageFolder?> PickerHome()
+    { try { return await StorageProvider.TryGetFolderFromPathAsync(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; } }
     private async Task<bool> Confirm(string title, string text)
     {
         var dialog = new Window { Title = title, Width = 680, Height = 420, MinWidth = 420, MinHeight = 300, WindowStartupLocation = WindowStartupLocation.CenterOwner };
