@@ -33,7 +33,7 @@ jobs:
           bash -n scripts/install-lab.sh
           bash -n scripts/installed-lab-phase.sh
           bash -n scripts/recover-lab.sh
-          python3 -m py_compile scripts/observe-installed.py
+          python3 -m py_compile scripts/observe-installed.py scripts/lab-app-launch.py
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
@@ -43,6 +43,8 @@ jobs:
           JS
       - name: Prepare unprivileged KVM fixture
         run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil
           bash scripts/run-observer.sh --check

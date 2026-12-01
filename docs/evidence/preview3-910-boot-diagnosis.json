@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "scope": "Superseded910 actual-Calamares diagnostic only; no installed-login qualification",
+  "buildRun": 46681500905,
+  "buildSource": "910d96f5e6e4e56a559f05cc442fa299b62a5a97",
+  "inspectionRun": 46703369884,
+  "inspectionArtifact": 15518082603,
+  "inspectionZipSha256": "025baf8a0450f187551ec3783fef4e56651046cc532afd34b6362fe52a9f5f7a",
+  "actualEfiFiles": {
+    "initramfs-linux-cachyos-lts.img": {
+      "bytes": 18379973
+    },
+    "initramfs-linux-cachyos.img": {
+      "bytes": 18307236
+    },
+    "vmlinuz-linux-cachyos": {
+      "bytes": 17575936
+    },
+    "vmlinuz-linux-cachyos-lts": {
+      "bytes": 17826304
+    }
+  },
+  "generatedKernelCommandLinePresent": false,
+  "persistentKeyring": {
+    "etc/pacman.d/gnupg": {
+      "exists": false
+    },
+    "etc/pacman.d/gnupg/pubring.gpg": {
+      "exists": false
+    },
+    "etc/pacman.d/gnupg/pubring.kbx": {
+      "exists": false
+    },
+    "etc/pacman.d/gnupg/trustdb.gpg": {
+      "exists": false
+    }
+  },
+  "exactIsoModule": {
+    "run": 46706205557,
+    "artifact": 15519335824,
+    "zipSha256": "c609087338a0a27a15f9a7973fac152c01aac65a39c21c680139b60c46680853",
+    "path": "usr/lib/calamares/modules/bootloader/main.py",
+    "bytes": 45087,
+    "sha256": "115ebfd7be061bc703e14c0b1ca2c1b07faaced5fd9df220801cac4ba97468c1",
+    "matchesVerifiedPackage": true,
+    "laterAuditStep": "Failed looking up unrelated hardcoded package metadata; bounded earlier module extraction/hash remains valid"
+  },
+  "diagnosis": "A present empty efiBootLoaderVar selects a nonexistent global-storage key and returns without installing a bootloader; remove the key to select configured systemd-boot. Live ephemeral trust was not installed as persistent target trust."
+}

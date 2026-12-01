@@ -108,7 +108,11 @@ EOF
 ln -s ../shoal-installed-lab.service "$target/etc/systemd/system/multi-user.target.wants/shoal-installed-lab.service"
 printf 'installed\n' > "$target/etc/shoal-lab-marker"
 printf 'first\n' > "$target/home/shoal-lab-phase"
-install -d -o 1000 -g 1000 "$target/home/shoal/.local/share/shoal-lab"
+install -d -m 700 -o 1000 -g 1000 "$target/home/shoal/.local" "$target/home/shoal/.local/share" "$target/home/shoal/.local/share/shoal-lab"
+arch-chroot "$target" /usr/bin/runuser -u shoal -- /usr/bin/test -w /home/shoal/.local/share
+arch-chroot "$target" /usr/bin/runuser -u shoal -- /usr/bin/mkdir /home/shoal/.local/share/shoal-write-probe
+arch-chroot "$target" /usr/bin/runuser -u shoal -- /usr/bin/rmdir /home/shoal/.local/share/shoal-write-probe
+install -Dm755 /mnt/shoal-fixture/lab-app-launch.py "$target/usr/local/bin/shoal-lab-open"
 printf 'persistent-user-data\n' > "$target/home/shoal/.local/share/shoal-lab/save.txt"
 chown 1000:1000 "$target/home/shoal/.local/share/shoal-lab/save.txt"
 if arch-chroot "$target" /usr/bin/pacman --config /etc/aquarium/pacman-query.conf --query deviceinventory-shoal >/dev/null 2>&1; then

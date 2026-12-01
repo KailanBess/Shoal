@@ -6,27 +6,27 @@ Your games. One current.
 
 Shoal OS is a fish-themed Linux gaming distribution in development for PCs and handhelds, centered on emulation and the Aquarium app family.
 
-**Status: the development live ISO boots a KDE desktop in the tested diskless UEFI/KVM fixture. Shoal Welcome, Aquarium's native Linux subset and FishBowl launch and render; installed-package observations are verified in the live image. This is an initial live preview, with five Linux suite apps and full Aquarium parity still open. Installed systems, physical hardware/controllers and Secure Boot are unqualified.** See the [measured build record](docs/BUILD-EVIDENCE.md). Hardware-neutral planning does not mean compatibility with every device or CPU architecture.
+**Current development source: all seven Linux applications are implemented and packaged in the [retained preview.3 candidate](https://github.com/KailanBess/Shoal/actions/runs/46681500905). Its native applications have Linux source/UI checks, and the actual packaged Calamares wizard opens. Full installation, normal-user profile writes, reboot and matching-image recovery acceptance remain separate release gates.** The public preview.2 download above contains the earlier two-app live subset. See the [measured build record](docs/BUILD-EVIDENCE.md). Physical hardware, controllers and Secure Boot are unqualified; hardware-neutral planning does not mean compatibility with every device or CPU architecture.
 
 ## Experience
 
 - FishBowl as the controller-friendly game library and living-room interface.
 - A normal desktop for setup, media and troubleshooting.
 - Consistent appearance, controller navigation and readable dialogs.
-- Separate PC and handheld profiles, with touch, battery and docking support planned for handhelds.
-- Reviewed emulator setup, save recovery and system updates with rollback.
+- Optional Desktop, Living Room and Handheld startup profiles, with a normal desktop fallback; see [session profiles](docs/SESSION-PROFILES.md). Physical touch, battery and docking behavior needs device-specific acceptance.
+- Reviewed emulator setup, authenticated record recovery and checkpointed native package operations. System recovery has explicit filesystem and boot-layout limits.
 
 ## Built-in Linux applications
 
-The complete Shoal system will include Linux editions of **Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher**. These are built-in OS applications, with Linux packaging and adaptations maintained here. FishBowl-first prototypes are intermediate milestones, not the complete suite. See [Linux editions and acceptance requirements](docs/LINUX-APPS.md). These editions are not all implemented yet.
+The current candidate includes Linux editions of **Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher**, plus their shared runtime, system helper and offline installer. Linux packaging and adaptations are maintained here. Implementation and source/UI checks do not replace installed-image acceptance or establish every Windows feature on Linux. See [Linux editions and acceptance requirements](docs/LINUX-APPS.md) and the individual capability ledgers.
 
 Existing apps retain their names and established shell/UI designs; the work is to port them to Linux. New apps and system interfaces use fish, ocean or body-of-water themed names and visuals. See the [naming and visual direction](docs/LINUX-APPS.md#naming-and-visual-direction).
 
 ## Project boundaries
 
-Shoal is a separate project. Existing Aquarium, FishBowl, FishNet and FishTank repositories and release workflows remain unchanged. Reference their public releases or pinned source as external dependencies; keep Shoal-specific integration and adaptations here.
+Shoal is a separate project. The Aquarium, FishBowl, FishNet and FishTank Windows repositories retain their own releases. Shoal-specific Linux integration lives here; FishBowl uses an exact pinned Linux base with a recorded Shoal corner-launcher overlay.
 
-FishBowl already has a Linux application. Aquarium, FishNet, FishTank and the smaller Windows tools require platform review and Linux adaptations before inclusion. Their existing Windows functionality is not automatically available on Linux.
+Native Linux editions use Linux services, permissions and package ownership. They do not claim that Windows-only Defender, DPAPI, display embedding or other platform behavior is automatically available on Linux.
 
 The selected foundation is **CachyOS**, with Shoal-specific ISO profiles, packages and integration maintained in this repository. Desktop and handheld configurations share the product design; hardware-neutral planning does not override upstream CPU requirements or certify every device. Pin upstream ISO-builder revisions and record package versions before releasing builds. No games, console BIOS, console firmware, keys or other content without redistribution permission are included.
 
@@ -34,11 +34,11 @@ The selected foundation is **CachyOS**, with Shoal-specific ISO profiles, packag
 
 Engineering has started: [source foundation and upstream review](docs/FOUNDATION.md), followed by the [development live-ISO build](docs/PREVIEW.md). Source validation stages/checks the profile; the separate manually requested **Development live ISO** workflow attempts the ISO build and retains evidence. Neither workflow publishes a Release.
 
-Start with the [step-by-step build guide](docs/BUILD-GUIDE.md): it lists owner setup, Codex implementation work, prerequisites and acceptance evidence in order. Track progress in the [project checklist](docs/CHECKLIST.md). The current live preview does not implement the complete Linux suite or prove installed-system persistence.
+Start with the [step-by-step build guide](docs/BUILD-GUIDE.md) and [installed-system acceptance](docs/INSTALLATION.md). Track the broader hardware and distribution work in the [project checklist](docs/CHECKLIST.md); use the measured evidence above for the exact accepted scope.
 
 - [System design and app integration](docs/DESIGN.md)
 - [Development roadmap](docs/ROADMAP.md)
 
-System packages use CachyOS/Arch's pacman update model, with complete system upgrades rather than partial upgrades. Shoal must not overwrite package-owned apps through a separate ZIP updater. Btrfs recovery depends on the selected filesystem, snapshot coverage and boot configuration; it is not an atomic image update or a backup of user saves.
+Native command-line **pacman** and Konsole are included. Ordinary full upgrades use `sudo pacman -Syu`; optional `shoal-system` commands add a reviewed installed-layout checkpoint before their interactive pacman transaction. No separate pacman service or competing ZIP updater is introduced. A signed custom-app update repository is not configured. Btrfs recovery depends on snapshot coverage and matching boot files; it does not provide power-failure atomicity or back up user saves.
 
 Upstream references: [CachyOS ISO builder](https://github.com/CachyOS/CachyOS-Live-ISO), [Handheld Edition](https://wiki.cachyos.org/installation/installation_handheld/) and [snapshot recovery](https://wiki.cachyos.org/configuration/btrfs_snapshots/).

@@ -1,0 +1,57 @@
+{
+  "scope": "visible packaged Calamares on a new private 40GiB disk; generated user/app fixtures only",
+  "qualification": "incomplete",
+  "physicalHardware": "not-tested",
+  "imageSha256": "5aa3a5b4df9cbac7d738c6f45ee1ef03f6beac0bdb778153fbad173cc62e1c53",
+  "image": "shoal-2026.12.01-x86_64.iso",
+  "installRequested": true,
+  "phases": [
+    {
+      "name": "live-installer",
+      "frames": [
+        "live-desktop.png",
+        "installer-welcome.png",
+        "installer-location.png",
+        "installer-keyboard.png",
+        "installer-partition-review.png",
+        "partition-choice.png",
+        "partition-selected.png",
+        "partition-review.png",
+        "users-empty.png",
+        "users-field-0.png",
+        "users-field-1.png",
+        "users-field-2.png",
+        "users-field-3.png",
+        "users-field-4.png",
+        "users-complete.png",
+        "users-populated.png",
+        "installation-summary.png",
+        "summary-reviewed.png",
+        "final-confirmation.png",
+        "install-progress-00.png",
+        "install-progress-01.png",
+        "install-progress-02.png",
+        "install-progress-03.png",
+        "install-progress-04.png",
+        "install-progress-05.png",
+        "install-progress-06.png",
+        "installation-complete.png",
+        "final-state.png"
+      ],
+      "installer": "completed-visible-ui-manual-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "installed-first",
+      "frames": [
+        "password-login.png",
+        "user-desktop.png",
+        "inventory-empty.png",
+        "final-state.png"
+      ],
+      "opticalMedia": "detached",
+      "hostFixture": "read-only acceptance script only",
+      "processExitCode": 0
+    }
+  ]
+}

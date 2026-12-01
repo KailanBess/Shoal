@@ -1,0 +1,107 @@
+{
+  "qualification": "guest-checks-passed-display-review-required",
+  "display": "manual-review-required",
+  "physicalHardware": "not-tested",
+  "fixture": "private-32GiB-qcow2-UEFI-KVM-8GiB-2cpu-network-disabled",
+  "phases": [
+    {
+      "name": "install",
+      "frames": [
+        "live-before-install.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "first",
+      "frames": [
+        "desktop.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "recovery",
+      "frames": [
+        "desktop.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "restored",
+      "frames": [
+        "desktop.png",
+        "attempt-aquarium.png",
+        "attempt-fishbowl.png",
+        "attempt-fileorganizer.png",
+        "attempt-deviceinventory.png",
+        "attempt-workspacelauncher.png",
+        "attempt-fishnet.png",
+        "attempt-fishtank.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "appLaunchAttempts": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "appOwnedWindows": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "processExitCode": 0
+    },
+    {
+      "name": "paired-recovery",
+      "frames": [
+        "live-before-install.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "paired-restored",
+      "frames": [
+        "desktop.png",
+        "attempt-aquarium.png",
+        "attempt-fishbowl.png",
+        "attempt-fileorganizer.png",
+        "attempt-deviceinventory.png",
+        "attempt-workspacelauncher.png",
+        "attempt-fishnet.png",
+        "attempt-fishtank.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "appLaunchAttempts": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "appOwnedWindows": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "processExitCode": 0
+    }
+  ],
+  "scope": "offline laboratory extraction and controlled paired EFI/root damage recovery; not Calamares, online kernel upgrades or interruption acceptance"
+}

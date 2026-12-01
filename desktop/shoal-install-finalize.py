@@ -2,9 +2,10 @@
 """Fixed offline-installer target hooks; refuses the running system's root."""
 import argparse
 import grp
+import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import pwd
 import re
 import stat
@@ -112,6 +113,98 @@ def populate_persistent_keyring():
     initialize_keyring_commands()
 
 
+def boot_entry_references(text, command_line):
+    directives = []
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        match = re.fullmatch(r'\s*([a-z][a-z0-9-]*)\s+(.+?)\s*', line)
+        if not match:
+            raise ValueError('Unrecognized generated boot entry')
+        directives.append(match.groups())
+    kernels = [value for key, value in directives if key == 'linux']
+    initrds = [value for key, value in directives if key == 'initrd']
+    options = [value.split() for key, value in directives if key == 'options']
+    expected = command_line.split()
+    roots = [value for value in expected if value.startswith('root=')]
+    if len(roots) != 1 or len(kernels) != 1 or not initrds or len(options) != 1 or any(key == 'efi' for key, _ in directives):
+        raise ValueError('Generated plain-kernel boot entry is incomplete')
+    if any(value not in options[0] for value in expected) or [value for value in options[0] if value.startswith('root=')] != roots:
+        raise ValueError('Boot entry lost the installer-generated kernel parameters')
+    for value in [*kernels, *initrds]:
+        if not re.fullmatch(r'/[A-Za-z0-9_./+-]{1,512}', value) or any(part in ('', '.', '..') for part in value[1:].split('/')):
+            raise ValueError('Invalid boot payload reference')
+    return kernels[0], initrds
+
+
+def require_boot_mount(device, mountinfo):
+    identifier = str(os.major(device)) + ':' + str(os.minor(device))
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        if len(fields) >= 10 and '-' in fields:
+            separator = fields.index('-')
+            if fields[2] == identifier and fields[3] == '/' and fields[4].endswith('/boot') and fields[separator + 1] == 'vfat':
+                return
+    raise ValueError('Installed /boot must be the mounted FAT EFI filesystem')
+
+
+def boot_regular(path, maximum):
+    for parent in reversed(path.parents):
+        value = parent.lstat()
+        if not stat.S_ISDIR(value.st_mode) or value.st_uid != 0 or value.st_mode & 0o022:
+            raise ValueError('Unprotected generated boot parent')
+    value = path.lstat()
+    if not stat.S_ISREG(value.st_mode) or value.st_uid != 0 or value.st_mode & 0o022 or not 0 < value.st_size <= maximum:
+        raise ValueError('Missing or invalid installed boot payload')
+    return path
+
+
+def boot_digest(path, maximum=100 * 1024 * 1024):
+    with boot_regular(path, maximum).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def verify_installed_boot():
+    # Read-only postcondition on the real target. A silently skipped native
+    # bootloader step must fail installation before the completion page.
+    boot = Path('/boot')
+    require_boot_mount(boot.stat().st_dev, Path('/proc/self/mountinfo').read_text())
+    source = Path('/usr/lib/systemd/boot/efi/systemd-bootx64.efi')
+    signed = source.with_name(source.name + '.signed')
+    if signed.exists() or signed.is_symlink():
+        source = signed  # bootctl prefers the packaged signed payload, if any.
+    expected = boot_digest(source, 32 * 1024 * 1024)
+    for name in ('EFI/BOOT/BOOTX64.EFI', 'EFI/systemd/systemd-bootx64.efi'):
+        if boot_digest(boot / name, 32 * 1024 * 1024) != expected:
+            raise ValueError('Installed EFI loader does not match the packaged systemd loader')
+    boot_regular(boot / 'loader/loader.conf', 65536)
+    command_line = boot_regular(Path('/etc/kernel/cmdline'), 65536).read_text()
+    if not command_line.strip() or '\x00' in command_line:
+        raise ValueError('Missing generated kernel command line')
+    kernels = {}
+    for directory in Path('/usr/lib/modules').iterdir():
+        base = directory / 'pkgbase'
+        if base.is_file() and base.read_text().strip() in ('linux-cachyos', 'linux-cachyos-lts'):
+            name = base.read_text().strip()
+            if name in kernels:
+                raise ValueError('Ambiguous installed kernel package versions')
+            kernels[name] = boot_digest(directory / 'vmlinuz')
+    if set(kernels) != {'linux-cachyos', 'linux-cachyos-lts'}:
+        raise ValueError('Both supported packaged kernels are required')
+    entries = sorted((boot / 'loader/entries').glob('*.conf'))
+    if not 2 <= len(entries) <= 16:
+        raise ValueError('Both installed kernel boot entries are required')
+    seen = set()
+    for entry in entries:
+        text = boot_regular(entry, 65536).read_text()
+        kernel, initrds = boot_entry_references(text, command_line)
+        seen.add(boot_digest(boot / PurePosixPath(kernel).relative_to('/')))
+        for initrd in initrds:
+            boot_regular(boot / PurePosixPath(initrd).relative_to('/'), 512 * 1024 * 1024)
+    if seen != set(kernels.values()):
+        raise ValueError('Boot entries do not cover the exact installed kernel payloads')
+
+
 def prepare():
     for name in (
         "/etc/mkinitcpio.conf.d/archiso.conf", "/etc/mkinitcpio.d/linux.preset",
@@ -190,12 +283,14 @@ def finish(info):
     os.chmod(journal, 0o2755)
     write_target("/etc/edition-tag", "shoal-desktop-installed\n")
     write_target("/etc/motd", "Shoal OS development installed environment. CachyOS/Arch derivative.\nAdministrator changes require normal authentication. Keep separate user-save backups.\nHardware, encryption, kernel rollback and Secure Boot remain separately qualified.\n")
-    write_target("/var/lib/shoal-system/installation.json", json.dumps({"schemaVersion": 1, "version": info["version"],
-                 "installer": "shoal-offline-calamares", "packages": observed.splitlines(),
-                 "physicalHardware": "not-qualified", "secureBoot": "unsigned-not-qualified"}, indent=2) + "\n", 0o600)
     # Calamares generated the configured (including any selected encryption)
     # hooks earlier. Regenerate only the supported primary kernel after cleanup.
     subprocess.run(["/usr/bin/mkinitcpio", "-p", "linux-cachyos"], check=True, timeout=900)
+    verify_installed_boot()
+    write_target("/var/lib/shoal-system/installation.json", json.dumps({"schemaVersion": 1, "version": info["version"],
+                 "installer": "shoal-offline-calamares", "packages": observed.splitlines(),
+                 "bootPayloads": "verified", "persistentKeyring": "initialized-from-packaged-public-seeds",
+                 "physicalHardware": "not-qualified", "secureBoot": "unsigned-not-qualified"}, indent=2) + "\n", 0o600)
 
 
 def main():

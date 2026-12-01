@@ -1,0 +1,90 @@
+name: Packaged Calamares UI acceptance
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-calamares-lab')) && 'shoal-calamares-lab' || format('ignored-calamares-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  observe:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-calamares-lab')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Check out reviewed observation source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate retained image selection
+        id: request
+        run: |
+          python3 -m py_compile scripts/observe-calamares.py scripts/observe-installed.py scripts/observe-vm.py scripts/calamares-app-monitor.py scripts/check-installed-signatures.py scripts/inspect-calamares-disk.py
+          bash -n scripts/run-observer.sh
+          bash -n scripts/calamares-installed-check.sh
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('config/calamares-request.json','utf8'));
+          if(!Number.isSafeInteger(r.runId)||r.runId<=0||r.kind!=='shoal') throw Error('Requires retained Shoal image');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-shoal-development-live-${r.runId}\n`);
+          JS
+      - name: Download retained image without rebuilding
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.run }}
+          repository: KailanBess/Shoal
+          name: ${{ steps.request.outputs.artifact }}
+          path: out/
+      - name: Verify image and prepare disposable VM tools
+        run: |
+          (cd out && sha256sum -c SHA256SUMS)
+          # The regional EC2 mirror measured only 68kB/s in the prior runner.
+          # Use Ubuntu's official HTTPS archive for these test dependencies;
+          # ordinary signed apt metadata and package verification stay enabled.
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs
+          bash scripts/run-observer.sh --check
+      - name: Observe actual packaged installer UI on a new private disk
+        run: |
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          bash scripts/run-observer.sh --calamares "${images[0]}" reports/calamares --install
+      - name: Inspect only the new private disk read-only after QEMU stops
+        if: always()
+        run: |
+          if test -f reports/calamares/calamares.qcow2; then
+            sudo --preserve-env=GITHUB_ACTIONS python3 scripts/inspect-calamares-disk.py
+          fi
+      - name: Retain visible wizard and failure frames
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-calamares-${{ github.run_id }}
+          path: |
+            reports/calamares-disk-inspection.json
+            reports/calamares/*.json
+            reports/calamares/*.png
+            reports/calamares/*.log
+            reports/calamares/*.tsv
+            reports/calamares/*/*.png
+            reports/calamares/*/*.log
+            reports/calamares/*/*.tsv
+          if-no-files-found: warn
+          retention-days: 14
+      - name: State current observation scope
+        if: always()
+        run: echo 'Packaged Calamares visible installation onto a new private 40GiB virtual disk only; normal generated-user login, seven native app launches, actual UI device record Save and disk-only reboot checks. Review all frames and serial markers. Read-only acceptance script share on first installed boot only, detached on second. No physical disk/network/Secure Boot acceptance.' >> "$GITHUB_STEP_SUMMARY"

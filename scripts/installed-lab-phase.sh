@@ -8,6 +8,10 @@ trap 'echo "SHOAL_LAB_BOOT_FAILED line=$LINENO"' ERR
 phase=$(cat /home/shoal-lab-phase)
 echo "SHOAL_LAB_BOOT_PHASE=$phase"
 [[ $(cat /home/shoal/.local/share/shoal-lab/save.txt) == persistent-user-data ]]
+[[ $(stat -c '%u' /home/shoal/.local) == 1000 && $(stat -c '%u' /home/shoal/.local/share) == 1000 ]]
+runuser -u shoal -- test -w /home/shoal/.local/share
+runuser -u shoal -- mkdir /home/shoal/.local/share/shoal-write-probe
+runuser -u shoal -- rmdir /home/shoal/.local/share/shoal-write-probe
 [[ $(cat /etc/shoal-lab-marker) == installed ]]
 [[ $(findmnt -n -o FSTYPE /) == btrfs ]]
 [[ $(findmnt -n -o FSROOT /home) == /@home ]]
@@ -135,7 +139,55 @@ esac
 umount /run/shoal-top
 sync
 # Keep the real display/apps available for manually reviewed QMP captures.
-if [[ $phase == restored || $phase == paired-restored ]]; then sleep 420; else sleep 180; fi
+if [[ $phase == restored || $phase == paired-restored ]]; then
+  python - <<'PY'
+import json,os,pathlib,stat,subprocess,time
+root=pathlib.Path('/home/shoal/.local/share/shoal-lab')
+boot=pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+for app in ('aquarium','fishbowl','fileorganizer','deviceinventory','workspacelauncher','fishnet','fishtank'):
+    present=subprocess.run(['/usr/bin/pacman','--config','/etc/aquarium/pacman-query.conf','--query',app+'-shoal'],capture_output=True).returncode==0
+    if not present:
+        continue
+    path=root/('app-'+app+'.json')
+    deadline=time.monotonic()+90
+    record=None
+    while time.monotonic()<deadline:
+        try:
+            value=path.lstat()
+            assert stat.S_ISREG(value.st_mode) and value.st_uid==1000 and value.st_size<=8192,app
+            candidate=json.loads(path.read_text())
+            if candidate.get('bootId')==boot:
+                if candidate.get('state')=='failed':
+                    raise RuntimeError(candidate)
+                if candidate.get('state')=='window-observed':
+                    record=candidate
+                    break
+        except FileNotFoundError:
+            pass
+        time.sleep(.2)
+    assert record is not None,('Owned application window deadline',app)
+    assert record['state']=='window-observed' and record['bootId']==boot and record['app']==app,record
+    assert record['uid']==1000 and type(record['pid']) is int and record['pid']>1
+    assert record['profileWritable'] is True
+    assert '/' not in record['profile'] and record['profile'] not in ('.','..')
+    profile=root.parent/record['profile']
+    assert profile.is_dir() and not profile.is_symlink() and profile.stat().st_uid==1000
+    assert pathlib.Path('/proc',str(record['pid'])).stat().st_uid==1000,record
+    assert pathlib.Path('/proc',str(record['pid']),'stat').read_text().rsplit(') ',1)[1].split()[19]==record['startTicks'],record
+    os.kill(record['pid'],0)
+    print('SHOAL_LAB_APP_WINDOW='+json.dumps(record,ensure_ascii=True),flush=True)
+    log=root/('app-'+app+'.log')
+    assert log.is_file() and not log.is_symlink() and log.stat().st_uid==1000 and log.stat().st_size<=65536,app
+    if log.stat().st_size:
+        print('SHOAL_LAB_APP_STDERR='+app+'\n'+log.read_text(errors='replace')[-16384:],flush=True)
+    print('SHOAL_LAB_APP_READY='+app,flush=True)
+print('SHOAL_LAB_OWNED_APP_WINDOWS_PASSED',flush=True)
+PY
+  # Keep all observed windows available for the host's final display captures.
+  sleep 90
+else
+  sleep 180
+fi
 if [[ $phase == restored ]]; then
   # This additional scenario exercises actual paired EFI/root replacement from
   # a live image. The old recovery entry points at another root and is excluded
