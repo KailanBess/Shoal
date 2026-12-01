@@ -22,12 +22,16 @@ public sealed class AquariumApp : Application
     public override void Initialize() { Styles.Add(new FluentTheme()); RequestedThemeVariant = ThemeVariant.Dark; }
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) desktop.MainWindow = new AquariumWindow();
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            try { desktop.MainWindow = new AquariumWindow(); }
+            catch (Exception e) { desktop.MainWindow = new Window { Title = "Aquarium — profile preserved", Width = 760, Height = 300, Content = new TextBlock { Text = "Aquarium could not open its profile. Existing records were preserved.\n\n" + e.Message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24) } }; }
+        }
         base.OnFrameworkInitializationCompleted();
     }
 }
 
-public sealed class AquariumWindow : Window
+public sealed partial class AquariumWindow : Window
 {
     private readonly CancellationTokenSource lifetime = new();
     private readonly StackPanel body = new() { Spacing = 16 };
@@ -46,10 +50,11 @@ public sealed class AquariumWindow : Window
         Title = "Aquarium"; Width = 1180; Height = 800; MinWidth = 640; MinHeight = 480;
         Background = Brush.Parse("#09151D");
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://Aquarium.Linux/Assets/Aquarium.ico")));
+        InitializeRecords();
         var sidebar = new StackPanel { Spacing = 10, Margin = new Thickness(18, 24) };
         sidebar.Children.Add(Label("◉  Aquarium", 24));
         sidebar.Children.Add(Label("Shoal Linux preview", 12, true));
-        foreach (var name in new[] { "Home", "Library", "Updates", "Settings" })
+        foreach (var name in Pages)
         {
             var button = Button(name, () => { page = name; Render(); });
             button.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -62,7 +67,18 @@ public sealed class AquariumWindow : Window
         var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Grid.SetColumn(scroll, 1); grid.Children.Add(scroll); Content = grid;
         Opened += async (_, _) => await RefreshPackages();
-        Closed += (_, _) => lifetime.Cancel();
+        Closing += (_, e) => { if (operation != null) { e.Cancel = true; closingAfterOperation = true; operation.Cancel(); Say("Stopping the current operation before closing…"); } };
+        Closed += (_, _) => { lifetime.Cancel(); corner.Dispose(); foreach (var store in stores) store.Dispose(); lifetime.Dispose(); };
+        KeyDown += (_, e) =>
+        {
+            if (e.KeyModifiers == Avalonia.Input.KeyModifiers.Control && e.Key == Avalonia.Input.Key.Q) { Close(); e.Handled = true; return; }
+            if (operation != null) return;
+            if (e.KeyModifiers == (Avalonia.Input.KeyModifiers.Control | Avalonia.Input.KeyModifiers.Shift) && e.Key == Avalonia.Input.Key.M) { corner.SetEnabled(!corner.Enabled); e.Handled = true; return; }
+            if (e.KeyModifiers != Avalonia.Input.KeyModifiers.Control) return;
+            int direction = e.Key == Avalonia.Input.Key.PageDown ? 1 : e.Key == Avalonia.Input.Key.PageUp ? -1 : 0;
+            if (direction != 0) { page = Pages[(Array.IndexOf(Pages, page) + direction + Pages.Length) % Pages.Length]; Render(); e.Handled = true; }
+        };
+        ApplyAppearance();
         Render();
     }
 
@@ -86,24 +102,30 @@ public sealed class AquariumWindow : Window
     private void Render()
     {
         title.Text = page;
+        Title = "Aquarium — " + page;
         subtitle.Text = page switch
         {
             "Library" => "Suite packages observed on this Linux system. Refresh to check again.",
             "Updates" => "Pacman owns system apps and full-system upgrades. Checks are explicit.",
-            "Settings" => "Use the desktop's existing setup tools. This preview does not change your app profiles.",
-            _ => "Your Aquarium apps, in one current. Initial Linux subset; full feature parity is still in development."
+            "Settings" => "Independent apps and local preferences.",
+            "Store" => "Review native Linux suite packages.",
+            "Appearance" => "Preview, apply and undo Aquarium's palette and spacing.",
+            "Recovery" => "Authenticated copies of selected app records. Programs and personal media remain separate.",
+            "Activity" => "Local symbolic history and explicit support export.",
+            _ => "Your Aquarium apps, in one current."
         };
         body.Children.Clear();
         if (page is "Home" or "Library")
         {
             var refresh = Button(refreshing ? "Checking packages…" : "Refresh installed packages", () => _ = RefreshPackages());
             refresh.IsEnabled = !refreshing; body.Children.Add(refresh);
-            var apps = Suite.Apps.Where(app => page == "Home" || installed.GetValueOrDefault(app.Package)?.State == Availability.Installed).ToArray();
+            var apps = Suite.Apps.Where(app => page == "Home" || installed.GetValueOrDefault(app.Package)?.State == Availability.Installed).OrderByDescending(app => settings.Favorites!.Contains(app.Package, StringComparer.Ordinal)).ToArray();
             if (apps.Length == 0) body.Children.Add(Label(refreshing ? "Checking package observations…" : "No suite installation has been observed. A failed query does not establish that a package is missing."));
             foreach (var app in apps)
             {
                 var panel = new StackPanel { Spacing = 10 };
                 panel.Children.Add(Label(app.Name, 24)); panel.Children.Add(Label(app.Description, 14, true));
+                panel.Children.Add(Button(settings.Favorites!.Contains(app.Package, StringComparer.Ordinal) ? "Unpin from Home" : "Pin to Home", () => RunSync(() => { var favorites = settings.Favorites!; SavePreferences(settings with { Favorites = favorites.Contains(app.Package, StringComparer.Ordinal) ? favorites.Where(p => p != app.Package).ToArray() : favorites.Append(app.Package).ToArray() }); Render(); })));
                 var observation = installed.GetValueOrDefault(app.Package);
                 panel.Children.Add(Label(observation is null ? "Not checked in this session." : observation.Detail + (observation.Version is null ? "" : " Version " + observation.Version + "."), 13, true));
                 if (app.Name != "Aquarium" && observation?.State == Availability.Installed)
@@ -123,16 +145,10 @@ public sealed class AquariumWindow : Window
             if (updateTime is not null) body.Children.Add(Label("Last observation: " + updateTime.Value.ToLocalTime().ToString("g"), 12, true));
             if (updates?.State == Availability.Available)
                 foreach (var package in updates.Packages) body.Children.Add(Label(package, 13));
-            body.Children.Add(Button("Review a full system upgrade…", ReviewUpgrade));
-            body.Children.Add(Label("The terminal reviews the current transaction and asks before installing. This does not create user-data backups or establish snapshot, rollback or reboot readiness. Live-session changes are temporary.", 13, true));
+            body.Children.Add(Button("Review installed-system upgrade…", ReviewUpgrade));
+            body.Children.Add(Label("Shoal's installed-system helper verifies the supported disk layout and creates a root/EFI checkpoint before the interactive full pacman transaction. It refuses unsupported/live layouts. This is not a backup of home, games, media or saves. A checkpoint does not certify physical-device or power-loss recovery.", 13, true));
         }
-        else
-        {
-            body.Children.Add(Button("Open desktop settings", () => Launch("/usr/bin/systemsettings")));
-            body.Children.Add(Button("Open system information", () => Launch("/usr/bin/kinfocenter")));
-            body.Children.Add(Label("Aquarium Linux currently provides suite package observations, launch routes and package-manager delegation. Windows Store/offline packages, encrypted recovery, appearance Apply/Undo and activity/support export still require Linux implementations.", 14, true));
-            body.Children.Add(Label("Aquarium runs as your desktop account. System programs belong to pacman; games, media, saves and app records remain separate. No Windows profile is imported by this preview.", 14, true));
-        }
+        else RenderAdditional();
     }
 
     private async Task RefreshPackages()
@@ -142,6 +158,7 @@ public sealed class AquariumWindow : Window
         try
         {
             foreach (var app in Suite.Apps) installed[app.Package] = await PackageObservations.QueryAsync(app.Package, lifetime.Token);
+            Log("packages-checked");
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
         finally { refreshing = false; if (!lifetime.IsCancellationRequested) Render(); }
@@ -151,20 +168,16 @@ public sealed class AquariumWindow : Window
     {
         if (checking) return;
         checking = true; Render();
-        try { updates = await PackageObservations.CheckUpdatesAsync(lifetime.Token); updateTime = DateTimeOffset.Now; }
+        try { updates = await PackageObservations.CheckUpdatesAsync(lifetime.Token); updateTime = DateTimeOffset.Now; Log("updates-checked"); }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
         finally { checking = false; if (!lifetime.IsCancellationRequested) Render(); }
     }
 
-    private void ReviewUpgrade()
+    private async void ReviewUpgrade()
     {
-        var content = new StackPanel { Spacing = 16, Margin = new Thickness(24) };
-        var dialog = new Window { Title = "Review full system upgrade", Width = 520, Height = 290, MinWidth = 420, MinHeight = 260, Content = content, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        content.Children.Add(Label("Open a terminal for sudo pacman -Syu?", 20));
-        content.Children.Add(Label("Review package changes and confirm in that terminal. This does not back up games/saves or certify rollback. Live-session changes are temporary."));
-        content.Children.Add(Button("Open upgrade review", () => { dialog.Close(); Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "pacman", "-Syu"); }));
-        content.Children.Add(Button("Cancel", dialog.Close));
-        _ = dialog.ShowDialog(this);
+        if (!OperatingSystem.IsLinux() || !File.Exists("/usr/bin/shoal-system")) { Say("The installed-system upgrade helper is unavailable on this system."); return; }
+        if (await Confirm("Review installed-system upgrade", "Open an authenticated terminal for Shoal's upgrade helper? It validates the supported installed layout and prepares a root/EFI checkpoint, then pacman reviews the current full system transaction. Home, games, media and saves need separate backups. Review the transaction before confirming."))
+            Launch("/usr/bin/konsole", "--hold", "-e", "/usr/bin/sudo", "/usr/bin/shoal-system", "upgrade");
     }
 
     private void Launch(string executable, params string[] arguments)
@@ -176,6 +189,7 @@ public sealed class AquariumWindow : Window
             var start = new ProcessStartInfo(executable) { UseShellExecute = false };
             foreach (var argument in arguments) start.ArgumentList.Add(argument);
             using var process = Process.Start(start);
+            if (process != null) Log("app-launched");
             Say(process is null ? "The desktop could not start the tool." : "Opened the requested tool; its own window controls the next steps.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)

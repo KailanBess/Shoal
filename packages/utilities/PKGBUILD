@@ -2,7 +2,7 @@
 pkgbase=aquarium-utilities-shoal
 pkgname=('aquarium-utilities-runtime-shoal' 'fileorganizer-shoal' 'deviceinventory-shoal' 'workspacelauncher-shoal')
 pkgver=0.1.0pre1
-pkgrel=1
+pkgrel=2
 pkgdesc='Native Aquarium family Linux utilities'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'

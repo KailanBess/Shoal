@@ -11,6 +11,17 @@ async Task RefusesAsync(Func<Task> action, string name) { bool refused = false; 
 string Fixture(string name, string contents) { string path = Path.Combine(root, name); File.WriteAllText(path, contents); return path; }
 try
 {
+    string? originalXdg = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+    try
+    {
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", "");
+        Check(Paths.DataRoot("Generated") == Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share", "Generated"), "empty XDG data home uses the standard absolute fallback");
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", Path.Combine(root, "data"));
+        Check(Paths.DataRoot("Generated") == Path.Combine(root, "data", "Generated"), "explicit absolute data root retained");
+        Environment.SetEnvironmentVariable("XDG_DATA_HOME", "relative-data");
+        Refuses(() => Paths.DataRoot("Generated"), "relative data root never redirects writes to the working directory");
+    }
+    finally { Environment.SetEnvironmentVariable("XDG_DATA_HOME", originalXdg); }
     string records = Path.Combine(root, "inventory.json");
     var device = new DeviceRecord("Generated fixture", "serial", "", new DateOnly(2027, 1, 1), null);
     using (var data = new RecordFile<DeviceRecord>(records, DeviceRecord.Valid))

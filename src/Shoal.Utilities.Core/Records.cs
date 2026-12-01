@@ -11,7 +11,7 @@ public static class Paths
     {
         string? xdg = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
         if (!string.IsNullOrEmpty(xdg) && !Path.IsPathFullyQualified(xdg)) throw new IOException("XDG_DATA_HOME must be an absolute path.");
-        return Path.Combine(xdg ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"), app);
+        return Path.Combine(string.IsNullOrEmpty(xdg) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share") : xdg, app);
     }
     public static string Regular(string path)
     {
