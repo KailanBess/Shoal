@@ -56,19 +56,26 @@ jobs:
           test -f /etc/apt/sources.list.d/ubuntu.sources
           sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs
           bash scripts/run-observer.sh --check
       - name: Observe actual packaged installer UI on a new private disk
         run: |
           images=(out/*.iso)
           test "${#images[@]}" = 1 && test -f "${images[0]}"
           bash scripts/run-observer.sh --calamares "${images[0]}" reports/calamares --install
+      - name: Inspect only the new private disk read-only after QEMU stops
+        if: always()
+        run: |
+          if test -f reports/calamares/calamares.qcow2; then
+            sudo --preserve-env=GITHUB_ACTIONS python3 scripts/inspect-calamares-disk.py
+          fi
       - name: Retain visible wizard and failure frames
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: shoal-calamares-${{ github.run_id }}
           path: |
+            reports/calamares-disk-inspection.json
             reports/calamares/*.json
             reports/calamares/*.png
             reports/calamares/*.log
