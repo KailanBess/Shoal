@@ -1,9 +1,9 @@
 name: Native session profiles and desktop fallback
 on:
   push:
-    paths: ['desktop/shoal-session*', 'desktop/shoal-welcome.py', 'tests/test_session_profiles.py', 'scripts/check-session-ui.sh', '.github/workflows/session-profiles.yml']
+    paths: ['desktop/shoal-session*', 'desktop/shoal-welcome.py', 'src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'src/FishTank.Linux.Core/**', 'src/FishBowl.Corner.Core/**', 'tests/test_session_profiles.py', 'scripts/check-session-ui.sh', '.github/workflows/session-profiles.yml']
   pull_request:
-    paths: ['desktop/shoal-session*', 'desktop/shoal-welcome.py', 'tests/test_session_profiles.py', 'scripts/check-session-ui.sh', '.github/workflows/session-profiles.yml']
+    paths: ['desktop/shoal-session*', 'desktop/shoal-welcome.py', 'src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'src/FishTank.Linux.Core/**', 'src/FishBowl.Corner.Core/**', 'tests/test_session_profiles.py', 'scripts/check-session-ui.sh', '.github/workflows/session-profiles.yml']
 permissions:
   contents: read
 jobs:

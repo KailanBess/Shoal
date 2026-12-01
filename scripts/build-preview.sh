@@ -7,7 +7,7 @@ umask 022
 [[ $(pwd -P) == /work && -f config/preview.json && ! -e build ]] || { echo 'Requires a fresh Shoal checkout mounted at /work; never reuses/deletes build trees.' >&2; exit 1; }
 kind=${SHOAL_BUILD_KIND:-shoal}
 [[ $kind == shoal || $kind == baseline ]] || { echo 'Unknown build kind.' >&2; exit 1; }
-for tool in node git mkarchiso mksquashfs unsquashfs pacman repo-add dotnet runuser mount umount losetup; do command -v "$tool" >/dev/null; done
+for tool in node git mkarchiso mksquashfs unsquashfs pacman repo-add bsdtar dotnet runuser mount umount losetup mpv ffmpeg pdftoppm qpdf clamscan; do command -v "$tool" >/dev/null; done
 mkdir -p build/reports out
 exec > >(tee build/reports/build.log) 2>&1
 trap 'result=$?; df -h /work > build/reports/disk-after.txt; du -sh build > build/reports/build-size.txt; exit "$result"' EXIT
@@ -61,6 +61,16 @@ mksquashfs build/compression-probe/root build/compression-probe/probe.sqfs \
   -noappend -no-progress -comp zstd -Xcompression-level 6 -b 1M -processors 1 > build/reports/squashfs-capabilities.txt 2>&1
 unsquashfs -s build/compression-probe/probe.sqfs >> build/reports/squashfs-capabilities.txt
 
+# Download only the selected signed package, without installing it or running
+# hooks. Fail changed audited templates before the expensive app/image builds.
+mkdir build/installer-preflight-packages
+pacman --sync --downloadonly --nodeps --nodeps --noconfirm --cachedir /work/build/installer-preflight-packages -- cachyos-calamares-staging
+mapfile -t installer_preflight < <(find build/installer-preflight-packages -maxdepth 1 -type f -name 'cachyos-calamares-staging-*.pkg.tar.zst')
+[[ ${#installer_preflight[@]} == 1 ]] || { echo 'Expected exactly one signature-checked installer package.'; exit 1; }
+python scripts/preflight-installer-package.py "${installer_preflight[0]}" build/installer-preflight-root build/reports/preflight-installer-configuration
+sha256sum "${installer_preflight[0]}" > build/reports/preflight-installer-package-sha256.txt
+bsdtar -xOf "${installer_preflight[0]}" .PKGINFO > build/reports/preflight-installer-package-info.txt
+
 # Only the source package build runs as an unprivileged account. It has no sudo
 # permission, workflow token or access to host files outside this container mount.
 useradd --create-home --user-group shoal-build
@@ -92,6 +102,18 @@ runuser -u shoal-build -- bash -c 'cd /work/build/aquarium && makepkg --noconfir
 mapfile -t aquarium_packages < <(find build/aquarium -maxdepth 1 -type f -name 'aquarium-shoal-*.pkg.tar.zst')
 [[ ${#aquarium_packages[@]} == 1 ]] || { echo 'Expected one Aquarium package.'; exit 1; }
 cp "${aquarium_packages[0]}" build/packages/
+
+# Native FishNet's actual media/conversion/PDF adapters are checked against the
+# builder backends installed during its complete initial package transaction.
+mkdir -p build/fishnet/source
+cp packages/fishnet/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishnet/
+git archive HEAD src tests/FishNet.Linux.Checks desktop packages/fishnet | tar -x -C build/fishnet/source
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nNative FishNet Linux; separate replaceable managed dependencies and matching TagLib source/notices are retained.\n' "$(git rev-parse HEAD)" > build/fishnet/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/fishnet
+runuser -u shoal-build -- bash -c 'cd /work/build/fishnet && makepkg --noconfirm --nodeps'
+mapfile -t fishnet_packages < <(find build/fishnet -maxdepth 1 -type f -name 'fishnet-shoal-*.pkg.tar.zst')
+[[ ${#fishnet_packages[@]} == 1 ]] || { echo 'Expected one native FishNet package.'; exit 1; }
+cp "${fishnet_packages[0]}" build/packages/
 
 # Standalone utility packages share one native runtime; each app remains an
 # independently owned executable/desktop entry and observed pacman identity.
@@ -141,6 +163,8 @@ mapfile -t installer_packages < <(find build/installer -maxdepth 1 -type f -name
 cp "${installer_packages[0]}" build/packages/
 repo-add build/packages/shoal-local.db.tar.gz build/packages/*.pkg.tar.zst
 sha256sum build/packages/*.pkg.tar.zst > build/reports/local-package-sha256.txt
+python scripts/write-package-assets.py build/packages out/packages "$(git rev-parse HEAD)"
+cp build/reports/fishbowl-corner-overlay.json out/packages/FISHBOWL-OVERLAY.json
 cp build/fishbowl/source/FishBowl.Avalonia/FishBowl.Avalonia.csproj build/reports/fishbowl-project.xml
 find build/fishbowl/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; > build/reports/nuget-package-hashes.txt
 find build/aquarium/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
@@ -148,12 +172,15 @@ tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-depende
 tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
 tar -C build/utilities/src/dependency-notices -czf build/reports/utilities-dependency-notices.tar.gz .
 tar -C build/fishtank/src/dependency-notices -czf build/reports/fishtank-dependency-notices.tar.gz .
+tar -C build/fishnet/src/dependency-notices -czf build/reports/fishnet-dependency-notices.tar.gz .
 cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
 cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
 cp build/utilities/src/dependency-notices/packages.json build/reports/utilities-nuget-packages.json
 cp build/fishtank/src/dependency-notices/packages.json build/reports/fishtank-nuget-packages.json
+cp build/fishnet/src/dependency-notices/packages.json build/reports/fishnet-nuget-packages.json
 find build/utilities/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 find build/fishtank/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
+find build/fishnet/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH

@@ -15,7 +15,8 @@ pacman-key --lsign-key "$fingerprint"
 printf '\n[cachyos]\nServer = https://mirror.cachyos.org/repo/$arch/$repo\n' >> /etc/pacman.conf
 # Complete upgrade, retaining signature checks. No partial -Sy package upgrade.
 pacman -Syu --noconfirm --needed archiso cachyos-keyring mkinitcpio-archiso squashfs-tools grub \
-  nodejs git dotnet-sdk fontconfig libx11 libice libsm zlib icu python tk pacman-contrib sudo
+  nodejs git dotnet-sdk fontconfig libx11 libice libsm libxcb zlib icu python tk pacman-contrib sudo \
+  mpv ffmpeg imagemagick poppler qpdf clamav
 git config --global --add safe.directory /work
 git config --global --add safe.directory /work/.cache/cachyos-live-iso
 git config --global --add safe.directory /work/.cache/fishbowl
