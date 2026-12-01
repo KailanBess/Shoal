@@ -75,6 +75,10 @@ public sealed class CornerLauncher : IDisposable
             finally { restoring = false; }
         };
         popup.Closing += (_, e) => { if (!disposed) { e.Cancel = true; dismissed = true; popup.Hide(); } };
+        popup.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent,
+            (_, e) => Trace("pointer pressed=" + e.GetPosition(popup) + " enabled=" + button.IsEnabled), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        popup.AddHandler(Avalonia.Input.InputElement.PointerReleasedEvent,
+            (_, e) => Trace("pointer released=" + e.GetPosition(popup) + " over=" + button.IsPointerOver), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
         owner.PropertyChanged += Changed; owner.Closed += Closed;
         timer.Tick += (_, _) => { if (!disposed && popup.IsVisible) Position(); }; timer.Start();
         Update();

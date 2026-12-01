@@ -95,12 +95,15 @@ done
 ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1
 xdotool windowactivate --sync "$owner"
 sleep .5
+xdotool mousemove --sync 0 0
 xdotool windowminimize "$owner"
 corner=$(timeout 15s xdotool search --sync --onlyvisible --name '^FishBowl corner$')
 sleep 1
 import -window "$corner" reports/native-corners/fishbowl-original-icon.png
 [[ $(identify -format '%k' reports/native-corners/fishbowl-original-icon.png) -gt 16 ]]
-xdotool mousemove --window "$corner" 20 20 click 1
+xdotool mousemove --sync --window "$corner" 20 20
+sleep .2
+xdotool click 1
 restored=false
 for attempt in $(seq 1 50); do
   observed=$(xdotool search --onlyvisible --name '^FishBowl$' 2>/dev/null || true)
