@@ -3,12 +3,19 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+export const REQUIRED_REVIEWS = Object.freeze(['desktop', 'aquarium', 'fishbowl', 'fishnet', 'fishtank',
+  'fileOrganizer', 'deviceInventory', 'workspaceLauncher', 'installedSystem', 'calamaresInstaller']);
+
 export function validateReleaseRequest(request) {
   if (request.schemaVersion !== 1 || typeof request.enabled !== 'boolean' || !/^v\d+\.\d+\.\d+-preview\.\d+$/.test(request.tag ?? '') || !/^[a-f0-9]{40}$/.test(request.buildSource ?? '') || !Number.isSafeInteger(request.buildRun) || request.buildRun <= 0) throw Error('Invalid release request');
   if (request.tagSourcePolicy !== 'main-ancestor-with-identical-runtime-inputs') throw Error('Invalid release tag source policy');
   if (!request.reviewed || ['desktop', 'aquarium', 'fishbowl'].some(key => typeof request.reviewed[key] !== 'boolean')) throw Error('Invalid desktop review record');
   for (const key of ['observationRun', 'preparedRun']) if (!Number.isSafeInteger(request[key]) || request[key] < 0) throw Error('Invalid evidence run');
-  if (request.enabled && (request.observationRun === 0 || request.preparedRun === 0 || !Object.values(request.reviewed).every(value => value === true))) throw Error('Publication requires reviewed desktop and app evidence');
+  for (const key of ['installedRun', 'installerRun']) if (request[key] !== undefined && (!Number.isSafeInteger(request[key]) || request[key] < 0)) throw Error('Invalid installed evidence run');
+  if (request.enabled && (request.observationRun === 0 || request.preparedRun === 0 ||
+      !Number.isSafeInteger(request.installedRun) || request.installedRun <= 0 || !Number.isSafeInteger(request.installerRun) || request.installerRun <= 0 ||
+      REQUIRED_REVIEWS.some(key => request.reviewed[key] !== true) || !Object.values(request.reviewed).every(value => value === true)))
+    throw Error('Publication requires reviewed seven-app, installed-system and Calamares evidence');
   return request;
 }
 
@@ -16,8 +23,14 @@ export function checkPublicationRuns(request, api, ancestor) {
   validateReleaseRequest(request);
   if (!request.enabled) throw Error('Publication remains disabled');
   const sameRunObservation = request.observationRun === request.buildRun;
-  const workflows = [['buildRun', '.github/workflows/preview-iso.yml', 'build'], ['observationRun', sameRunObservation ? '.github/workflows/preview-iso.yml' : '.github/workflows/observe-iso.yml', sameRunObservation ? 'observe-uefi' : 'observe'], ['preparedRun', '.github/workflows/prepare-download.yml', 'prepare']];
-  for (const [key, workflow, jobName] of workflows) {
+  const workflows = [
+    ['buildRun', '.github/workflows/preview-iso.yml', 'build', null],
+    ['observationRun', sameRunObservation ? '.github/workflows/preview-iso.yml' : '.github/workflows/observe-iso.yml', sameRunObservation ? 'observe-uefi' : 'observe', sameRunObservation ? null : 'observation-request.json'],
+    ['preparedRun', '.github/workflows/prepare-download.yml', 'prepare', 'observation-request.json'],
+    ['installedRun', '.github/workflows/installed-system.yml', 'install', 'observation-request.json'],
+    ['installerRun', '.github/workflows/calamares.yml', 'observe', 'calamares-request.json']
+  ];
+  for (const [key, workflow, jobName, retainedRequest] of workflows) {
     const run = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}`);
     // A separately corrected observer can qualify an unchanged retained ISO even
     // if its original downstream capture job failed. The actual build job must
@@ -28,8 +41,8 @@ export function checkPublicationRuns(request, api, ancestor) {
     const jobs = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}/jobs?per_page=100`).jobs;
     if (!Array.isArray(jobs) || !jobs.some(job => job.name === jobName && job.status === 'completed' && job.conclusion === 'success')) throw Error('Evidence job did not complete successfully: ' + jobName);
     ancestor(run.head_sha);
-    if (key !== 'buildRun' && !(key === 'observationRun' && sameRunObservation)) {
-      const file = api(`repos/KailanBess/Shoal/contents/config/observation-request.json?ref=${run.head_sha}`);
+    if (retainedRequest) {
+      const file = api(`repos/KailanBess/Shoal/contents/config/${retainedRequest}?ref=${run.head_sha}`);
       if (file.encoding !== 'base64') throw Error('Missing retained-build request');
       const retained = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
       if (retained.runId !== request.buildRun || retained.kind !== 'shoal') throw Error('Evidence refers to a different image');

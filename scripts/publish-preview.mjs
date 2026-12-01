@@ -29,7 +29,7 @@ for(let count=0;tagObject?.type==='tag'&&count<4;count++)tagObject=api(`repos/${
 if(tagObject&&tagObject.type!=='commit')throw Error('Unsupported existing tag object');
 const tagCommit=tagObject?.sha??publicationHead;
 verifyImageSource(request.buildSource,tagCommit,publicationHead,git);
-await writeFile(join(root,'SOURCE-METADATA.json'),JSON.stringify({schemaVersion:1,tag:request.tag,tagCommit,buildSource:request.buildSource,buildRun:request.buildRun,observationRun:request.observationRun,preparedRun:request.preparedRun,imageSha256:manifest.sha256,runtimeInputsUnchanged:true,verifiedRuntimeInputPaths:IMAGE_INPUTS,documentationAndOrchestrationMayDiffer:true},null,2)+'\n');
+await writeFile(join(root,'SOURCE-METADATA.json'),JSON.stringify({schemaVersion:1,tag:request.tag,tagCommit,buildSource:request.buildSource,buildRun:request.buildRun,observationRun:request.observationRun,preparedRun:request.preparedRun,installedRun:request.installedRun,installerRun:request.installerRun,reviewed:request.reviewed,imageSha256:manifest.sha256,runtimeInputsUnchanged:true,verifiedRuntimeInputPaths:IMAGE_INPUTS,documentationAndOrchestrationMayDiffer:true},null,2)+'\n');
 const fixed = ['download.json', 'SHA256SUMS', 'ISO-SHA256SUMS', 'Join-ShoalIso.ps1', 'DOWNLOAD.md', 'THIRD-PARTY.md', 'BUILD-EVIDENCE.md', 'inventory.json', 'iso-notices.tar.gz', 'release-request.json', 'SOURCE-METADATA.json', 'SOURCE-NOTICE-SHA256SUMS', 'source-Shoal.tar.gz', 'source-CachyOS-Live-ISO.tar.gz', 'source-FishBowl.tar.gz'];
 const expected = new Set([...fixed, ...manifest.parts.map(part => part.name), ...packages.files]);
 const files = await readdir(root);
