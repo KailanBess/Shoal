@@ -1,0 +1,9 @@
+# Measured system source retention
+
+The source-retention workflow binds its plan to the exact built ISO's package inventory SHA-256 and build commit. It reads pinned official historical recipes as data, retains their archives and declared source inputs, checks declared hashes for ordinary downloaded files, and records resolved commits for VCS source trees. It does not execute PKGBUILDs, preparation steps, compilation, installation hooks or other upstream scripts.
+
+`SYSTEM-SOURCES.json` binds each collection to its Actions run and image build. Every published bundle has a size and SHA-256. The package mapping records the original license expressions and source declarations; explicit OR alternatives and separate component notices must be reviewed individually. These records do not select a new license for Shoal's owner-written code.
+
+The bounded initial plan covers the 64 exact package-base/version groups whose retained repository metadata indicates GPL-2.0-only or legacy GPL2, including mixed expressions needing component review. It is not a claim that other licenses have no source-access requirements. The exact 1,039-package inventory and 1,029 matched official repository records are retained alongside that focused plan; the ten remaining records are the exact Shoal app/runtime/helper packages.
+
+A successful collection can contain unresolved entries. Failed downloads, floating VCS inputs, submodule source closure, static language dependencies and split kernel-module build-option inputs remain explicit. Firmware license arrays require file-level WHENCE/source review. `completeCorrespondingSourceAudit` stays false; neither an inventory nor a generic upstream homepage is treated as complete corresponding source. Detached signatures are retained where declared, but merely retaining them is not reported as cryptographic signature verification.
