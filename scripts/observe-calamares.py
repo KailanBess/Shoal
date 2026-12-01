@@ -74,16 +74,29 @@ def click_text(qmp, output, label, name, result, lower=True, navigation=False):
     click_at(qmp, *locate_text(qmp, output, label, name, result, lower, navigation))
 
 
+def press_key(qmp, *keys):
+    # Explicit down/up avoids overlapping send-key hold timers while Qt
+    # validates password fields. No modifier remains latched between fields.
+    for down in (True, False):
+        qmp.execute("input-send-event", {"events": [
+            {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": key}}}
+            for key in (keys if down else reversed(keys))]})
+        time.sleep(.08)
+
+
 def type_text(qmp, text, enter=False):
     # Fixed generated fixture fields only; no host shell or clipboard channel.
     if len(text) > 128 or any(not (character.isascii() and character.isalnum()) and character not in " -./" for character in text):
         raise ValueError("Unsupported fixture field")
     punctuation = {" ": "spc", "-": "minus", ".": "dot", "/": "slash"}
+    qmp.execute("input-send-event", {"events": [
+        {"type": "key", "data": {"down": False, "key": {"type": "qcode", "data": key}}}
+        for key in ("ctrl", "alt", "shift")]})
     for character in text:
         code = punctuation.get(character, character.lower())
-        observer.send_key(qmp, *(["shift", code] if character.isupper() else [code]))
+        press_key(qmp, *(["shift", code] if character.isupper() else [code]))
     if enter:
-        observer.send_key(qmp, "ret")
+        press_key(qmp, "ret")
 
 
 @contextmanager
@@ -158,11 +171,18 @@ def install_ui(qmp, process, output, result):
     observer.capture(qmp, output, "users-empty", result)
     # Calamares UsersPage::onActivate focuses full name. The five QLineEdits
     # occur in this reviewed order: full name, login, hostname, password, repeat.
-    for index, value in enumerate(("shoal", "shoal", "shoalvm", PASSWORD, PASSWORD)):
+    for index, value in enumerate(("shoal", "shoal", "shoalvm", PASSWORD)):
         if index:
-            observer.send_key(qmp, "tab")
-        observer.send_key(qmp, "ctrl", "a")
+            press_key(qmp, "tab")
+        press_key(qmp, "ctrl", "a")
         type_text(qmp, value)
+    time.sleep(1)
+    # The reviewed real user-form frame places the empty repeat field beside
+    # the first password. Focus its actual rendered placeholder after validation
+    # settles, rather than advancing Tab while the form is updating.
+    click_text(qmp, output, "Repeat", "repeat-password-focus", result, lower=False)
+    press_key(qmp, "ctrl", "a")
+    type_text(qmp, PASSWORD)
     time.sleep(2)
     click_text(qmp, output, "Next", "users-populated", result, navigation=True)
     observer.capture(qmp, output, "installation-summary", result)
