@@ -76,6 +76,10 @@ def prepare_configuration(source, target, lock, version):
     branding.mkdir(parents=True)
     shutil.copyfile(source / "usr/share/pixmaps/aquarium.ico", branding / "aquarium.ico")
     (branding / "branding.desc").write_text('---\ncomponentName: shoal\nwelcomeStyleCalamares: false\nwindowSize: 980px,600px\nwindowPlacement: center\nsidebar: widget\nnavigation: widget\nstrings:\n  productName: "Shoal OS"\n  shortProductName: "Shoal"\n  version: "' + version + '"\n  shortVersion: "' + version + '"\n  bootloaderEntryName: "Shoal"\n  productUrl: "https://github.com/KailanBess/Shoal"\n  supportUrl: "https://github.com/KailanBess/Shoal/issues"\n  knownIssuesUrl: "https://github.com/KailanBess/Shoal/blob/main/docs/INSTALLATION.md"\nimages:\n  productLogo: aquarium.ico\n  productIcon: aquarium.ico\n  productWelcome: aquarium.ico\nstyle:\n  SidebarBackground: "#102630"\n  SidebarText: "#e6f4f6"\n  SidebarTextCurrent: "#102630"\n  SidebarBackgroundCurrent: "#75d9d2"\n')
+    # Calamares requires a slideshow key even for a static installation page.
+    # An original local image needs no QML engine or downloaded presentation.
+    with (branding / "branding.desc").open("a") as descriptor:
+        descriptor.write('slideshow: ["aquarium.ico"]\nuploadServer:\n  type: none\n')
     return target
 
 

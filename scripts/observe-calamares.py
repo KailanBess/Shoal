@@ -69,6 +69,7 @@ def main():
     sock = output / "qmp.sock"
     arguments = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm", "-cpu", "host", "-smp", "2", "-m", "8192",
                  "-display", "none", "-device", "virtio-vga", "-monitor", "none", "-nic", "none", "-no-reboot",
+                 "-device", "qemu-xhci,id=pointerbus", "-device", "usb-tablet,bus=pointerbus.0",
                  "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
                  "-drive", "if=pflash,format=raw,file=" + str(variables),
                  "-drive", "if=none,id=system,format=qcow2,file=" + str(disk),
