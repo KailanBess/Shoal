@@ -59,6 +59,8 @@ def verify_inputs(directory, contract, keyring):
     statuses = [line.split() for line in verified.stdout.splitlines() if line.startswith('[GNUPG:] ')]
     fingerprints = [line[2] for line in statuses if len(line) > 2 and line[1] == 'VALIDSIG']
     trusted = any(line[1] in ('TRUST_FULLY','TRUST_ULTIMATE') for line in statuses if len(line)>1)
+    print('SHOAL_CALAMARES_GPG_PUBLIC_STATUS=' + json.dumps({'returnCode': verified.returncode,
+          'validFingerprints': fingerprints, 'statuses': [line[1] for line in statuses if len(line)>1]}), flush=True)
     if verified.returncode != 0 or contract['expectedSignerFingerprint'] not in fingerprints or not trusted:
         raise ValueError('Installed keyring did not fully trust the exact retained signature')
     library = ctypes.util.find_library('alpm')
@@ -99,7 +101,9 @@ def verify_inputs(directory, contract, keyring):
                 error = alpm.alpm_errno(handle)
                 message = (alpm.alpm_strerror(error) or b'').decode(errors='replace')[:256]
                 return result, error, message
-            if load(package)[0] != 0:
+            result, error, message = load(package)
+            print('SHOAL_CALAMARES_ALPM_SIGNED_POSITIVE=' + json.dumps({'result': result, 'errno': error, 'message': message}), flush=True)
+            if result != 0:
                 raise ValueError('libalpm Required-signature positive failed')
             altered = root / package.name
             # A valid empty Zstandard skippable frame preserves archive decoding
