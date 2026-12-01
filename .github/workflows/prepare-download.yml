@@ -83,7 +83,10 @@ jobs:
           BUILD_SOURCE: ${{ steps.request.outputs.source }}
           BUILD_RUN: ${{ steps.request.outputs.run }}
           SOURCE_RUN: ${{ steps.request.outputs.sourceRun }}
-        run: node scripts/publication-system-sources.mjs source-assets build/download "$BUILD_SOURCE" "$BUILD_RUN" "$SOURCE_RUN"
+        run: |
+          mkdir -p reports/source-assets
+          node scripts/publication-system-sources.mjs source-assets build/download "$BUILD_SOURCE" "$BUILD_RUN" "$SOURCE_RUN" > reports/source-assets/verification.json
+          cp build/download/SYSTEM-SOURCES.json reports/source-assets/
       - name: Extract actual package notices and metadata
         run: |
           sudo apt-get update -qq
@@ -107,5 +110,13 @@ jobs:
           path: |
             reports/iso-notices/inventory.json
             reports/iso-notices/iso-notices.tar.gz
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Retain compact source validation and measured coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-prepared-source-proof-${{ github.run_id }}
+          path: reports/source-assets/
           if-no-files-found: warn
           retention-days: 14

@@ -41,5 +41,10 @@ export async function stageSystemSources(source, destination, expected) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const result = await stageSystemSources(process.argv[2], process.argv[3], { buildSource: process.argv[4], buildRun: Number(process.argv[5]), sourceRun: Number(process.argv[6]) });
-  console.log(`Retained ${result.manifest.assets.length} exact source assets; audit coverage and unresolved entries preserved.`);
+  console.log(JSON.stringify({ verification: 'passed', buildSource: result.manifest.buildSource,
+    buildRun: result.manifest.buildRun, sourceRun: result.manifest.collectionRun,
+    inventorySha256: result.manifest.inventorySha256, verifiedAssets: result.manifest.assets.length,
+    verifiedBytes: result.manifest.assets.reduce((sum, asset) => sum + asset.bytes, 0),
+    completeCorrespondingSourceAudit: result.manifest.completeCorrespondingSourceAudit,
+    unresolvedEntries: result.manifest.unresolved.length }, null, 2));
 }
