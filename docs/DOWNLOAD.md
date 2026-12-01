@@ -2,6 +2,8 @@
 
 The live preview is larger than GitHub's per-asset limit. A prepared release distributes numbered 1 GiB parts, `download.json`, `SHA256SUMS` for the parts, `ISO-SHA256SUMS` for the reconstructed image, and `Join-ShoalIso.ps1`. Parts are pieces of one ISO; they are not individually bootable.
 
+Seven-app previews also attach the ten exact native package archives used by the image: seven apps, their shared utilities runtime, the system helper and installer. `PACKAGES.json` records each identity, size, SHA-256 and exact build source; `PACKAGE-SHA256SUMS` checks the package bytes. `FISHBOWL-OVERLAY.json` records the pinned FishBowl source and Shoal corner adapter. These archives are unsigned development packages and do not establish a custom update repository. Keep normal pacman signature checks enabled. Downloading or verifying an archive does not install it.
+
 `SOURCE-METADATA.json` identifies the exact ISO build commit and the reviewed release-tag/orchestration commit separately. Runtime/package/profile inputs are checked unchanged; later documentation and publishing helpers may differ. Exact build source archives and the measured build record accompany the image.
 
 Download every part and the manifest/checksum files from the same release into one new folder. Allow approximately twice the ISO size so parts and the joined image fit together. A checksum checks integrity, not publisher identity or Secure Boot trust; this preview has no detached signing key.

@@ -29,12 +29,18 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Validate fixed retained build request
         id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'JS'
-          import fs from 'node:fs';
+          import fs from 'node:fs';import cp from 'node:child_process';
           const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
-          if(!Number.isSafeInteger(r.runId)||r.runId<=0||!['shoal','baseline'].includes(r.kind)) throw Error('Invalid retained build');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\n`);
+          if(!Number.isSafeInteger(r.runId)||r.runId<=0||r.kind!=='shoal') throw Error('Requires retained Shoal build');
+          const run=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${r.runId}`],{encoding:'utf8'}));
+          if(run.path!=='.github/workflows/preview-iso.yml'||run.repository?.full_name!=='KailanBess/Shoal'||!/^[a-f0-9]{40}$/.test(run.head_sha??'')) throw Error('Invalid retained build source');
+          const version=JSON.parse(fs.readFileSync('config/preview.json','utf8')).version;
+          if(!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version))throw Error('Invalid preview version');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\nsource=${run.head_sha}\nversion=${version}\n`);
           JS
       - name: Download exact retained ISO
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -51,6 +57,11 @@ jobs:
           test "${#images[@]}" = 1 && test -f "${images[0]}"
           python3 scripts/prepare-download.py "${images[0]}" out/SHA256SUMS build/download
           cp scripts/Join-ShoalIso.ps1 docs/DOWNLOAD.md docs/THIRD-PARTY.md docs/BUILD-EVIDENCE.md build/download/
+      - name: Verify and retain exact native package assets from that same build
+        env:
+          BUILD_SOURCE: ${{ steps.request.outputs.source }}
+          PREVIEW_VERSION: ${{ steps.request.outputs.version }}
+        run: node scripts/publication-packages.mjs out/packages build/download "$BUILD_SOURCE" "$PREVIEW_VERSION"
       - name: Extract actual package notices and metadata
         run: |
           sudo apt-get update -qq

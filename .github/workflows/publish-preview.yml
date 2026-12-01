@@ -3,7 +3,7 @@ name: Publish reviewed development preview
 on:
   push:
     branches: [main]
-    paths: [config/release-request.json, scripts/publish-preview.mjs, scripts/verify-public-download.mjs, .github/workflows/publish-preview.yml]
+    paths: [config/release-request.json, scripts/publish-preview.mjs, scripts/verify-public-download.mjs, scripts/publication-packages.mjs, scripts/publication-source.mjs, .github/workflows/publish-preview.yml]
   workflow_dispatch:
 
 permissions:
@@ -92,7 +92,7 @@ jobs:
           git -C sources/cachyos archive --format=tar.gz --prefix=CachyOS-Live-ISO/ -o "$GITHUB_WORKSPACE/build/publish/source-CachyOS-Live-ISO.tar.gz" HEAD
           git -C sources/fishbowl archive --format=tar.gz --prefix=FishBowl/ -o "$GITHUB_WORKSPACE/build/publish/source-FishBowl.tar.gz" HEAD
           cp config/release-request.json docs/BUILD-EVIDENCE.md docs/THIRD-PARTY.md docs/DOWNLOAD.md build/publish/
-          (cd build/publish && sha256sum source-*.tar.gz iso-notices.tar.gz inventory.json > SOURCE-NOTICE-SHA256SUMS)
+          (cd build/publish && sha256sum source-*.tar.gz iso-notices.tar.gz inventory.json PACKAGES.json PACKAGE-SHA256SUMS FISHBOWL-OVERLAY.json > SOURCE-NOTICE-SHA256SUMS)
       - name: Create, verify and publish only a development prerelease
         run: node scripts/publish-preview.mjs build/publish
       - name: Stream and verify actual public downloads
