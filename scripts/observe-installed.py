@@ -100,11 +100,14 @@ def run_phase(arguments, output, name, result, install=False):
                     observed_serial = serial.read_text(errors="replace")
                     apps = ["aquarium", "fishbowl"] + [app for app in ("fileorganizer", "deviceinventory", "workspacelauncher", "fishnet", "fishtank") if "SHOAL_LAB_APP_PRESENT=" + app + "\n" in observed_serial.replace("\r", "")]
                     phase_result["appLaunchAttempts"] = apps
+                    phase_result["appOwnedWindows"] = []
                     for app in apps:
                         observer.send_key(qmp, "alt", "f2")
                         time.sleep(2)
-                        observer.type_command(qmp, app)
-                        time.sleep(25)
+                        observer.type_command(qmp, "shoal-lab-open " + app)
+                        wait_marker(process, serial, "SHOAL_LAB_APP_READY=" + app + "\n", 65)
+                        phase_result["appOwnedWindows"].append(app)
+                        time.sleep(2)
                         observer.capture(qmp, phase, "attempt-" + app, phase_result)
                 wait_marker(process, serial, "SHOAL_LAB_PHASE_COMPLETE=" + name, 480)
             process.wait(timeout=90)
@@ -151,7 +154,7 @@ def main():
     output.mkdir(parents=True)
     fixture = output / "fixture"
     fixture.mkdir()
-    for name in ("install-lab.sh", "installed-lab-phase.sh", "recover-lab.sh"):
+    for name in ("install-lab.sh", "installed-lab-phase.sh", "recover-lab.sh", "lab-app-launch.py"):
         shutil.copyfile(project / "scripts" / name, fixture / name)
     shutil.copyfile(project / "desktop/shoal-system.py", fixture / "shoal-system.py")
     shutil.copyfile(project / "desktop/shoal-recovery.py", fixture / "shoal-recovery.py")

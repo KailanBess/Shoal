@@ -23,7 +23,7 @@ spec.loader.exec_module(installed)
 observer = installed.observer
 
 
-def locate_text(qmp, output, label, name, result, lower=True, navigation=False):
+def locate_text(qmp, output, label, name, result, lower=True, navigation=False, bounds=None):
     """Locate one actually rendered label; retain OCR and the original frame."""
     qmp.execute("input-send-event", {"events": [
         {"type": "abs", "data": {"axis": "x", "value": 0}},
@@ -36,8 +36,14 @@ def locate_text(qmp, output, label, name, result, lower=True, navigation=False):
         width, height = image.size
         # The actual 1280x800 wizard frames place its navigation row here.
         # Isolate it from the keyboard drawing and underline-sized OCR noise.
-        left, top = (width // 2, round(height * .82)) if navigation else (0, 0)
-        region = image.crop((left, top, width, round(height * .92) if navigation else height))
+        if bounds is not None:
+            if image.size != (1280,800) or navigation:
+                raise ValueError('Display differs from the reviewed bounded UI region')
+            left,top,right,bottom = bounds
+        else:
+            left, top = (width // 2, round(height * .82)) if navigation else (0, 0)
+            right,bottom = width,round(height * .92) if navigation else height
+        region = image.crop((left, top, right, bottom))
         scaled = region.resize((region.width * 3, region.height * 3), Image.Resampling.LANCZOS)
         ocr = output / (name + "-ocr.png")
         scaled.save(ocr)
@@ -74,16 +80,6 @@ def click_text(qmp, output, label, name, result, lower=True, navigation=False):
     click_at(qmp, *locate_text(qmp, output, label, name, result, lower, navigation))
 
 
-def press_key(qmp, *keys):
-    # Explicit down/up avoids overlapping send-key hold timers while Qt
-    # validates password fields. No modifier remains latched between fields.
-    for down in (True, False):
-        qmp.execute("input-send-event", {"events": [
-            {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": key}}}
-            for key in (keys if down else reversed(keys))]})
-        time.sleep(.08)
-
-
 def type_text(qmp, text, enter=False):
     # Fixed generated fixture fields only; no host shell or clipboard channel.
     if len(text) > 128 or any(not (character.isascii() and character.isalnum()) and character not in " -./" for character in text):
@@ -92,11 +88,12 @@ def type_text(qmp, text, enter=False):
     qmp.execute("input-send-event", {"events": [
         {"type": "key", "data": {"down": False, "key": {"type": "qcode", "data": key}}}
         for key in ("ctrl", "alt", "shift")]})
+    time.sleep(.3)
     for character in text:
         code = punctuation.get(character, character.lower())
-        press_key(qmp, *(["shift", code] if character.isupper() else [code]))
+        observer.send_key(qmp, *(["shift", code] if character.isupper() else [code]))
     if enter:
-        press_key(qmp, "ret")
+        observer.send_key(qmp, "ret")
 
 
 @contextmanager
@@ -169,20 +166,22 @@ def install_ui(qmp, process, output, result):
     observer.capture(qmp, output, "partition-selected", result)
     click_text(qmp, output, "Next", "partition-review", result, navigation=True)
     observer.capture(qmp, output, "users-empty", result)
-    # Calamares UsersPage::onActivate focuses full name. The five QLineEdits
-    # occur in this reviewed order: full name, login, hostname, password, repeat.
-    for index, value in enumerate(("shoal", "shoal", "shoalvm", PASSWORD)):
-        if index:
-            press_key(qmp, "tab")
-        press_key(qmp, "ctrl", "a")
+    from PIL import Image
+    with Image.open(output / "users-empty.png") as image:
+        if image.size != (1280, 800):
+            raise ValueError('User-form geometry differs from the reviewed actual frames')
+    # Grounded in both actual Calamares user-form captures: five real fields.
+    # Pointer focus and a settled clear avoid asynchronous Tab/validation races
+    # and OCR guesses on the low-contrast Repeat Password placeholder.
+    fields = ((426,163,"shoal"),(426,223,"shoal"),(426,283,"shoalvm"),
+              (426,343,PASSWORD),(632,343,PASSWORD))
+    for index, (x, y, value) in enumerate(fields):
+        click_at(qmp, 1280, 800, x, y)
+        observer.send_key(qmp, "ctrl", "a")
+        time.sleep(.5)
         type_text(qmp, value)
-    time.sleep(1)
-    # The reviewed real user-form frame places the empty repeat field beside
-    # the first password. Focus its actual rendered placeholder after validation
-    # settles, rather than advancing Tab while the form is updating.
-    click_text(qmp, output, "Repeat", "repeat-password-focus", result, lower=False)
-    press_key(qmp, "ctrl", "a")
-    type_text(qmp, PASSWORD)
+        time.sleep(.5)
+        observer.capture(qmp, output, 'users-field-%d' % index, result)
     time.sleep(2)
     click_text(qmp, output, "Next", "users-populated", result, navigation=True)
     observer.capture(qmp, output, "installation-summary", result)
@@ -215,7 +214,12 @@ def installed_ui(qmp, process, serial, output, result, phase):
     observer.type_command(qmp, "deviceinventory")
     time.sleep(20)
     if phase == "first":
-        click_text(qmp, output, "name", "inventory-empty", result, lower=False)
+        # Actual retained-ISO Device Inventory frame: the 1040x760 owner is at
+        # x119/y0, with the name textbox spanning x144..1136/y387..420.
+        # Require its normal active title, then focus the reviewed textbox;
+        # avoid relying on low-contrast placeholder OCR again.
+        locate_text(qmp, output, "Inventory", "inventory-empty", result, lower=False, bounds=(320,0,960,40))
+        click_at(qmp, 1280,800,640,403)
         type_text(qmp, "Calamares saved device")
         click_text(qmp, output, "Save", "inventory-entered", result)
     observer.capture(qmp, output, "inventory-persisted", result)
