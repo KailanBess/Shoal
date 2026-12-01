@@ -29,4 +29,8 @@ if [[ ${1:-} == --installed ]]; then
     script=scripts/observe-installed.py
     shift
 fi
+if [[ ${1:-} == --calamares ]]; then
+    script=scripts/observe-calamares.py
+    shift
+fi
 exec "${observer[@]}" "$script" "$@"
