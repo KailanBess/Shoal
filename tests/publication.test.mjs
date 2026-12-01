@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkPublicationRuns, validateReleaseRequest } from '../scripts/validate-release-request.mjs';
+import { checkPublicationRuns, validateReleaseRequest, REQUIRED_REVIEWS } from '../scripts/validate-release-request.mjs';
 
 test('publication refuses unreviewed captures, mismatched image evidence and unsuccessful runs', () => {
   const request = JSON.parse(readFileSync(new URL('../config/release-request.json', import.meta.url)));
@@ -14,14 +14,22 @@ test('publication refuses unreviewed captures, mismatched image evidence and uns
   assert.throws(() => validateReleaseRequest(request), /reviewed/);
   request.observationRun = 2;
   request.preparedRun = 3;
-  request.reviewed = { desktop: true, aquarium: true, fishbowl: true };
-  const paths = { [request.buildRun]: '.github/workflows/preview-iso.yml', 2: '.github/workflows/observe-iso.yml', 3: '.github/workflows/prepare-download.yml' };
+  request.reviewed = Object.fromEntries(REQUIRED_REVIEWS.map(key => [key, true]));
+  request.installedRun = 4;
+  request.installerRun = 5;
+  request.sourceRun = 6;
+  const paths = { [request.buildRun]: '.github/workflows/preview-iso.yml', 2: '.github/workflows/observe-iso.yml', 3: '.github/workflows/prepare-download.yml', 4: '.github/workflows/installed-system.yml', 5: '.github/workflows/calamares.yml', 6: '.github/workflows/source-retention.yml' };
   let image = request.buildRun;
   let conclusion = 'success';
-  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal' })).toString('base64') } : endpoint.includes('/jobs?') ? { jobs: ['build', 'observe', 'observe-uefi', 'prepare'].map(name => ({name, status:'completed', conclusion})) } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
+  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal', buildRun: image, buildSource: request.buildSource })).toString('base64') } : endpoint.includes('/jobs?') ? { jobs: ['build', 'observe', 'observe-uefi', 'prepare', 'install', 'collect'].map(name => ({name, status:'completed', conclusion})) } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
   const ancestors = [];
   checkPublicationRuns(request, api, sha => ancestors.push(sha));
-  assert.equal(ancestors.length, 3);
+  assert.equal(ancestors.length, 6);
+  request.reviewed.calamaresInstaller = false;
+  assert.throws(() => validateReleaseRequest(request), /Calamares/);
+  request.reviewed.calamaresInstaller = true;
+  assert.throws(() => checkPublicationRuns(request, endpoint => endpoint.endsWith('/5') ? { ...api(endpoint), conclusion: 'failure' } : api(endpoint), () => {}), /Unqualified/);
+  assert.throws(() => checkPublicationRuns(request, endpoint => endpoint.includes('calamares-request.json') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: 99, kind: 'shoal' })).toString('base64') } : api(endpoint), () => {}), /different image/);
   checkPublicationRuns(request, endpoint => {
     const value = api(endpoint);
     if (endpoint.endsWith('/' + request.buildRun)) return {...value, conclusion: 'failure'};

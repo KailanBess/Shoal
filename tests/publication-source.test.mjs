@@ -19,6 +19,11 @@ test('publication tag permits later documentation but refuses changed image code
     git(['add','.']);git(['commit','-m','Document evidence']);
     const documented=git(['rev-parse','HEAD']).trim();
     verifyImageSource(built,documented,documented,git);
+    mkdirSync(join(root,'scripts'));
+    writeFileSync(join(root,'scripts/apply-fishbowl-corner.py'),'different runtime overlay\n');
+    git(['add','.']);git(['commit','-m','Changed runtime overlay verifier']);
+    const overlayChanged=git(['rev-parse','HEAD']).trim();
+    assert.throws(()=>verifyImageSource(built,overlayChanged,overlayChanged,git));
     writeFileSync(join(root,'src/app.txt'),'changed code\n');
     git(['add','.']);git(['commit','-m','Different image']);
     const changed=git(['rev-parse','HEAD']).trim();
