@@ -2,7 +2,7 @@
 
 Confirmed product requirement: Shoal includes Linux editions of Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher as OS applications. They are not merely links to Windows downloads.
 
-Status: FishBowl has pinned source packaging and live-preview launch integration in [the development build](PREVIEW.md). Aquarium has an [initial native Linux subset and parity ledger](AQUARIUM-LINUX.md), independently packaged with real package observations and update delegation. Actual ISO/desktop acceptance and Aquarium's remaining capabilities are pending. The five other editions are not implemented here yet. Shoal Welcome is a separate setup interface.
+Status: all seven Linux editions are implemented and packaged in the retained preview.3 candidate. The controlled extraction/recovery VM rendered seven distinct normal-user app windows with writable profiles; this does not qualify the actual Calamares-installed system. The public preview.2 download contains the earlier Aquarium/FishBowl subset. See [measured evidence](BUILD-EVIDENCE.md), the [Aquarium](AQUARIUM-LINUX.md), [FishNet](FISHNET-LINUX.md), [FishTank](FISHTANK-LINUX.md) and [utility](LINUX-UTILITIES.md) capability ledgers, and [native corner integration](NATIVE-CORNERS.md). Linux platform differences and remaining feature acceptance are explicit; implementation does not establish full Windows parity. Shoal Welcome remains a separate setup interface.
 
 ## Naming and visual direction
 
@@ -51,7 +51,7 @@ The aim is to retain useful existing behavior. Do not silently remove features o
 ## Shared integration work
 
 1. Document the existing apps' names, shells, navigation and appearance as the porting baseline. Define aquatic naming and visual rules for new apps/system surfaces without redesigning the existing apps.
-2. Review a Linux-capable UI framework and platform-service boundary before committing to the ports. A specific framework has not been selected.
+2. Maintain the selected Avalonia native application UI and Linux platform-service boundaries. FishBowl uses its pinned Linux source plus a recorded Shoal overlay; platform-specific behavior remains separately qualified.
 3. Reuse portable models/validation only after checking Windows dependencies and compiler/runtime compatibility.
 4. Design per-user data paths, profile leases, bounded reads, atomic saves, unknown-field preservation and corrupt-file recovery.
 5. Define versioned import/export. Preserve the original record before migration; Windows paths need explicit mapping and Windows-protected secrets may require reenrollment.

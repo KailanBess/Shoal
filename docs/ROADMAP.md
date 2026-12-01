@@ -1,6 +1,6 @@
 # Shoal development roadmap
 
-Milestones remain subject to acceptance. Source locking, profile staging, a manual development ISO workflow, pinned FishBowl packaging and Shoal Welcome are implemented; real ISO builds/boot, installed-system integration and the remaining Linux suite ports are still pending. See [the development preview](PREVIEW.md). Follow the [step-by-step build guide](BUILD-GUIDE.md) and [project checklist](CHECKLIST.md) for evidence-based progress.
+Milestones remain subject to acceptance. Source locking, ISO builds, live UEFI desktop boot, native packages for all seven applications, startup profiles and bounded root/EFI recovery are implemented and have recorded checks. The public download remains preview.2; seven-app preview.3 installation acceptance is still open. The real Calamares wizard completed on the retained candidate, but its first disk boot failed because the bootloader was skipped. The correction and persistent pacman-keyring setup require a rebuilt-image installation test. See [measured evidence](BUILD-EVIDENCE.md), [the development preview](PREVIEW.md) and [the project checklist](CHECKLIST.md).
 
 ## 1. Build foundation
 
