@@ -4,9 +4,13 @@ Confirmed product requirement: Shoal includes Linux editions of Aquarium, FishBo
 
 Status: FishBowl has pinned source packaging and live-preview launch integration in [the development build](PREVIEW.md). Aquarium has an [initial native Linux subset and parity ledger](AQUARIUM-LINUX.md), independently packaged with real package observations and update delegation. Actual ISO/desktop acceptance and Aquarium's remaining capabilities are pending. The five other editions are not implemented here yet. Shoal Welcome is a separate setup interface.
 
+## Approved suite naming and consolidation
+
+Reef is the File Organizer and File Manager; Sonar is Device Inventory and Device Manager; Current is Workspace Launcher. Preserve existing package identifiers and data paths until migration is tested. Aquarium, FishBowl, FishTank and FishNet retain their names. Use descriptive subtitles and searchable functional aliases. Internal features and standard system utilities keep descriptive names. Reuse KDE/CachyOS implementations where suitable; avoid duplicate applications. Aquarium Core is internal, and private networking remains separate.
+
 ## Naming and visual direction
 
-- Existing apps keep their current names and established shell/UI designs: Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher. Their immediate requirement is a Linux port, not a rename or visual redesign.
+- Existing branded apps keep their names and established shell/UI designs: Aquarium, FishBowl, FishNet and FishTank. The three generic tools receive the approved names Reef, Sonar and Current without losing functionality. Their immediate requirement is a Linux port, not a rename or visual redesign.
 - Preserve existing navigation, useful features, appearance options and recognizable layout when porting. Replace Windows-specific APIs and controls with Linux-capable implementations while retaining the established design and behavior wherever practical.
 - Newly created Shoal apps and system interfaces use fish, ocean or body-of-water themed names and visual identities. Proposed names must be checked before public branding; no availability is implied.
 - New shells, setup pages and dialogs should follow the aquatic direction through a coherent palette, iconography and restrained imagery. Keep labels readable and descriptive, with visible focus, adequate contrast and reduced-motion support.
@@ -32,9 +36,9 @@ Status: FishBowl has pinned source packaging and live-preview launch integration
 | FishBowl | Main gaming interface | Package existing Linux implementation; controller-first navigation, emulator launch/exit/focus, save snapshots/restore, missing-drive handling and desktop fallback. Windows embedded Play requires separate Linux design, not assumed parity. |
 | FishNet | Music, videos and media library | Native Linux interface and playback backend; libraries, playlists, subtitles, supported conversion and output selection; accurate codec/format failures. Test intended formats rather than promising every file works. |
 | FishTank | Linux security and authenticated recovery | Linux-specific health evidence, permission boundaries, protected storage/recovery and redacted diagnostics. Review security design before migration of secrets; do not claim Windows Defender/DPAPI features are Linux protection. |
-| File Organizer | File organization | Previewed renames/moves, overwrite refusal, linked-path/permission checks, case-sensitive handling, cross-filesystem failure recovery and safe cancellation. |
-| Device Inventory | Device and maintenance records | Devices, serials, warranty/receipt references and maintenance records; separate reviewed Linux hardware collection if provided. External receipt files are not silently bundled in record backups. |
-| Workspace Launcher | Desktop workspaces | Review and launch supported Linux applications; report missing targets and restricted compositor behavior. Do not promise arbitrary Wayland window placement. |
+| Reef (File Organizer) | File organization | Previewed renames/moves, overwrite refusal, linked-path/permission checks, case-sensitive handling, cross-filesystem failure recovery and safe cancellation. |
+| Sonar (Device Inventory) | Device and maintenance records | Devices, serials, warranty/receipt references and maintenance records; separate reviewed Linux hardware collection if provided. External receipt files are not silently bundled in record backups. |
+| Current (Workspace Launcher) | Desktop workspaces | Review and launch supported Linux applications; report missing targets and restricted compositor behavior. Do not promise arbitrary Wayland window placement. |
 
 ## Feature parity ledger
 
