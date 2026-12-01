@@ -1531,6 +1531,36 @@
           "checksums": {
             "b2sums": "c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e"
           }
+        },
+        {
+          "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal _nv_ver and conditional source array in retained exact PKGBUILD; installed nvidia-utils is620.73.04-1."
+        },
+        {
+          "source": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal conditional ZFS source commit in retained exact PKGBUILD."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0004-Open-sysfs-config-from-the-userspace-root-on-7.3.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
         }
       ],
       "packageLicenses": [
@@ -1552,7 +1582,8 @@
             "CDDL"
           ]
         }
-      ]
+      ],
+      "conditionalModuleSourceReview": "Official retained script.sh enables NVIDIA-open and ZFS. Literal recipe source versions/commits below are retained; conditional checksums/generated build transformations and floating r8125 remain unqualified."
     },
     {
       "repository": "cachyos",
@@ -1601,6 +1632,18 @@
           "checksums": {
             "b2sums": "ce16b1ba8acf0b47d212dcafe33f12c85643c57bab78e2dc9000ee495532c0c15d921d085dd778e02014cbf498ccf87efd6eb918033ee0fcc8a5850a48d96ce8"
           }
+        },
+        {
+          "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal _nv_ver and conditional source array in retained exact PKGBUILD; installed nvidia-utils is620.73.04-1."
+        },
+        {
+          "source": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal conditional ZFS source commit in retained exact PKGBUILD."
         }
       ],
       "packageLicenses": [
@@ -1622,7 +1665,8 @@
             "CDDL"
           ]
         }
-      ]
+      ],
+      "conditionalModuleSourceReview": "Official retained script.sh enables NVIDIA-open and ZFS. Literal recipe source versions/commits below are retained; conditional checksums/generated build transformations and floating r8125 remain unqualified."
     },
     {
       "repository": "cachyos",

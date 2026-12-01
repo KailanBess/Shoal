@@ -40,6 +40,12 @@ export async function checkSourceFile(file,checksums){
  }
  return verified;
 }
+export function validateSourceMapping(plan,packages){
+ for(const item of plan.packages)for(const name of item.packages){
+  const observed=packages.find(record=>record.name===name);
+  if(!observed||observed.version!==item.version||observed.base!==item.base)throw Error('Planned source group does not match actual installed package: '+name);
+ }
+}
 async function command(program,args,options={}){
  return execute(program,args,{maxBuffer:16*1024*1024,timeout:180000,env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_NOSYSTEM:'1'},...options});
 }
@@ -93,6 +99,8 @@ export async function collectSystemSources(project,plan,collectionRun){
  }
  const packages=(await fsp.readFile(observedInventory,'utf8')).trim().split(/\r?\n/).map(line=>{const[name,version]=line.split(' ');const record=repoRecords.find(r=>r.fields.NAME[0]===name&&r.fields.VERSION[0]===version);return{name,version,...(record?{repository:record.repository,base:record.fields.BASE?.[0]??name,licenses:record.fields.LICENSE??[],upstream:record.fields.URL??[],binarySha256:record.fields.SHA256SUM?.[0]}:{status:'custom-or-unmatched-actual-repository-record'})};});
  const inventory={buildSource:plan.buildSource,buildRun:plan.buildRun,inventorySha256:plan.inventorySha256,packages};
+ validateSourceMapping(plan,packages);
+ const epoch=(await command('git',['-C',project,'show','-s','--format=%ct',plan.buildSource])).stdout.trim();if(!/^\d+$/.test(epoch))throw Error('Missing fixed source epoch');
  const records=[];const unresolved=[];let index=0;
  async function worker(){while(index<plan.packages.length){const item=plan.packages[index++];
   const folder=path.join(build,label(item.base+'-'+item.version));await fsp.mkdir(folder);
@@ -106,7 +114,7 @@ export async function collectSystemSources(project,plan,collectionRun){
    const pkgbuild=(await git(repo,['show',item.recipeCommit+':'+recipePath])).stdout;
    if(/cargo\s+(fetch|build|vendor)|go\s+(build|mod)|npm\s|yarn\s/.test(pkgbuild))unresolved.push({base:item.base,version:item.version,reason:'Static language/dependency closure needs component review; recipe was not executed and no completeness claim is made.'});
    for(const[sourceIndex,entry]of item.sources.entries()){
-    const sourceRecord={declaration:entry.source,checksums:entry.checksums};record.sources.push(sourceRecord);
+    const sourceRecord={declaration:entry.source,checksums:entry.checksums,...(entry.declarationOrigin?{declarationOrigin:entry.declarationOrigin}:{})};record.sources.push(sourceRecord);
     try{
      const declaration=entry.source.includes('::')?entry.source.slice(entry.source.indexOf('::')+2):entry.source;
      const name='source-'+String(sourceIndex).padStart(3,'0')+(declaration.startsWith('git+')?'.tar.gz':'-'+label(declaration.split('/').at(-1).split('?')[0]||'input'));
@@ -117,6 +125,7 @@ export async function collectSystemSources(project,plan,collectionRun){
       if(vcs.gitlinks.length)unresolved.push({base:item.base,version:item.version,source:entry.source,reason:'Retained VCS tree contains submodule gitlinks; corresponding nested source closure needs review.',gitlinks:vcs.gitlinks});
      }else if(/^https?:\/\//.test(declaration)){
       Object.assign(sourceRecord,await download(declaration,target));sourceRecord.verifiedChecksums=await checkSourceFile(target,entry.checksums);
+      if(sourceRecord.verifiedChecksums.length===0&&!/\.(?:asc|sig|sign)$/.test(declaration))unresolved.push({base:item.base,version:item.version,source:entry.source,reason:'Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified.'});
      }else{
       if(declaration.startsWith('/')||declaration.includes('\\')||declaration.split('/').includes('..'))throw Error('Unsafe local recipe source');
       const member=(item.recipeSubdirectory?item.recipeSubdirectory+'/':'')+declaration;
@@ -127,7 +136,7 @@ export async function collectSystemSources(project,plan,collectionRun){
      Object.assign(sourceRecord,{status:'retained',file:path.relative(build,target).replaceAll('\\','/'),bytes:(await fsp.stat(target)).size,sha256:await hashFile(target)});
     }catch(error){sourceRecord.status='unresolved';sourceRecord.reason=String(error.message).slice(0,1500);unresolved.push({base:item.base,version:item.version,source:entry.source,reason:sourceRecord.reason});}
    }
-   if(item.base.startsWith('linux-cachyos'))unresolved.push({base:item.base,version:item.version,reason:'Default declared source inputs retained. Official script.sh changes NVIDIA-open/ZFS/PGO build options; exact split-module source/patch/profile closure is not certified by default .SRCINFO.'});
+   if(item.base.startsWith('linux-cachyos'))unresolved.push({base:item.base,version:item.version,reason:'Default and literal conditional NVIDIA-open/ZFS source inputs retained where downloads succeeded. Official script.sh changes build options; generated conditional checksums, PGO inputs and floating r8125 VCS revision were not recorded by default .SRCINFO, so exact split-module closure is not certified.'});
    if(item.base==='linux-firmware')unresolved.push({base:item.base,version:item.version,reason:'Firmware source/preferred-form obligations vary per WHENCE component; an aggregate license array does not establish corresponding source for each firmware binary.'});
   }catch(error){record.recipeStatus='unresolved';record.reason=String(error.message).slice(0,1500);unresolved.push({base:item.base,version:item.version,reason:record.reason});}
   records.push(record);await fsp.writeFile(path.join(folder,'RECORD.json'),JSON.stringify(record,null,2)+'\n');
@@ -139,7 +148,7 @@ export async function collectSystemSources(project,plan,collectionRun){
  const assets=[];let group=[];let size=0;let number=1;
  async function bundle(){if(!group.length)return;const list=path.join(build,'bundle-list-'+number);await fsp.writeFile(list,group.map(file=>file+'\0').join(''));
   const name='source-system-bundle-'+String(number++).padStart(2,'0')+'.tar.gz';const target=path.join(output,name);
-  await command('tar',['-czf',target,'-C',build,'--null','-T',list],{timeout:300000});
+  await command('tar',['--sort=name','--mtime=@'+epoch,'--owner=0','--group=0','--numeric-owner','-czf',target,'-C',build,'--null','-T',list],{timeout:300000});
   const bytes=(await fsp.stat(target)).size;if(bytes>=2*1024**3)throw Error('Source bundle exceeds GitHub bound');
   assets.push({name,bytes,sha256:await hashFile(target)});group=[];size=0;
  }
