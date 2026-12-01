@@ -1,6 +1,6 @@
 # Shoal project checklist
 
-Implementation status: 2026-11-30. Checked source items mean the stated implementation/documentation exists, not that an ISO booted. Follow [the build guide](BUILD-GUIDE.md) and [current preview scope](PREVIEW.md) for evidence gates.
+Implementation status: 2026-12-01. Checked items qualify only their stated scope. Native implementation, source/UI tests, live boot, controlled extraction/recovery and actual Calamares installation are separate gates. Follow [measured evidence](BUILD-EVIDENCE.md) and [current preview scope](PREVIEW.md).
 
 ## Confirmed
 
@@ -8,7 +8,7 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [x] Shoal name and tagline: Your games. One current.
 - [x] CachyOS selected as the base.
 - [x] PC and handheld product scope; hardware-neutral planning.
-- [x] Existing app repositories must remain unchanged.
+- [x] Keep Shoal Linux integration in its own repository; existing Windows app releases retain independent ownership.
 - [x] All seven Linux editions required as built-in apps in the complete OS; see [Linux app requirements](LINUX-APPS.md).
 - [x] Design, integration plan, roadmap and detailed build guide documented.
 
@@ -28,22 +28,23 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 - [x] Validate a disposable Linux builder; record capacity and privileges.
 - [x] Build an unchanged upstream baseline and review its stock UEFI desktop.
 - [x] Record source/package/repository inputs and baseline hashes.
-- [x] Implement development live-ISO profile staging, pinned FishBowl package, isolated build wrapper and Shoal Welcome; real build/boot acceptance remains open.
-- [ ] Verify live-session and installed-system content separately.
+- [x] Implement development live-ISO profile staging, pinned FishBowl package, isolated build wrapper and Shoal Welcome; actual live build/boot evidence is recorded.
+- [ ] Complete separate seven-app live and actual Calamares-installed acceptance on the corrected image.
 - [x] Build/package a fixed FishBowl Linux revision with retained dependency notices and exact source metadata.
 - [ ] Test controller-first launch, crash recovery and desktop fallback.
-- [ ] Implement PC and handheld configuration profiles.
+- [x] Implement Desktop, Living Room and Handheld startup profiles with normal desktop fallback; physical-device behavior is unqualified.
 - [ ] Validate first-run controls, keyboard/touch, audio, display and networking.
-- [ ] Implement full-system update ownership and privileged transaction handling.
-- [ ] Test configured snapshots, boot/kernel recovery and separate user backups.
-- [ ] Create feature-parity ledgers for all seven Linux editions.
+- [x] Delegate system updates to native pacman with normal authentication and a guarded installed-layout checkpoint helper; no custom signed-app repository is claimed.
+- [x] Test bounded root/EFI snapshot recovery and local fixture package transactions on disposable VM disks.
+- [ ] Qualify online upgrades, interruptions, kernel changes and separate user-backup restoration.
+- [ ] Complete feature-parity acceptance for all seven editions; current Aquarium, FishNet, FishTank and utility ledgers document their implementations and limits.
 - [x] Implement/package and render the initial native Aquarium Linux subset; [feature ledger](AQUARIUM-LINUX.md).
 - [ ] Complete Aquarium Linux feature parity.
-- [ ] Implement/package FishNet Linux.
-- [ ] Implement/package FishTank Linux with Linux-specific security review.
-- [ ] Implement/package File Organizer Linux.
-- [ ] Implement/package Device Inventory Linux.
-- [ ] Implement/package Workspace Launcher Linux.
+- [x] Implement/package FishNet Linux with native UI/backend source checks.
+- [x] Implement/package FishTank Linux with explicit read-only Linux observations and separate authenticated recovery boundaries; Windows protection is not claimed.
+- [x] Implement/package File Organizer Linux.
+- [x] Implement/package Device Inventory Linux.
+- [x] Implement/package Workspace Launcher Linux with compositor limitations reported.
 - [ ] Verify all seven built-in Linux editions in the installed OS; list absent apps in intermediate previews.
 - [x] Add read-only PR/source checks and a manual development live-ISO workflow; no automatic publication.
 - [x] Complete a real Shoal build run and verify downloaded artifact checksums; [measured evidence](BUILD-EVIDENCE.md).
@@ -51,7 +52,8 @@ Implementation status: 2026-11-30. Checked source items mean the stated implemen
 ## Preview acceptance
 
 - [x] Diskless UEFI/KVM live desktop and initial Aquarium/FishBowl launches; [measured scope](BUILD-EVIDENCE.md).
-- [x] Install to disposable virtual disk and boot installed system; [bounded offline lab and recovery evidence](BUILD-EVIDENCE.md).
+- [x] Extract to a disposable virtual disk and boot/recover that controlled lab; [bounded evidence](BUILD-EVIDENCE.md).
+- [ ] Complete actual Calamares installation, disk-only normal-user boot, UI Save/reboot persistence and persistent signed-package trust on the corrected image. The superseded candidate reached All Done but booted into the firmware shell.
 - [ ] Legal game fixture launch/exit/input/save restoration.
 - [ ] Update/interruption/profile corruption/recovery tests.
 - [ ] All screens/dialogs/scaling/controller focus reviewed.
