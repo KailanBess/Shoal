@@ -100,9 +100,11 @@ public partial class MainWindow
         string selected = characterCurrent.Image;
         bool closed = false, pending = false;
         var original = new Button { Content = "Use original FishBowl icon" };
+        original.HotKey = new KeyGesture(Key.I, KeyModifiers.Control | KeyModifiers.Alt);
         var custom = new Button { Content = "Choose character PNG or GIF…" };
         var slime = new Button { Content = "Get Dragon Quest slime GIF" };
         var apply = new Button { Content = "Apply character appearance", IsEnabled = characterPreference != null };
+        apply.HotKey = new KeyGesture(Key.Enter, KeyModifiers.Control);
         void Pending(bool value)
         {
             pending = value; original.IsEnabled = custom.IsEnabled = slime.IsEnabled = animate.IsEnabled = !value;

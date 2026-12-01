@@ -69,6 +69,32 @@ sleep 1
 [[ $(xdotool search --onlyvisible --name '^FishBowl$') == "$owner" ]]
 ! xdotool search --onlyvisible --name '^FishBowl corner$' >/dev/null 2>&1
 import -window "$owner" reports/native-corners/fishbowl-restored.png
+xdotool windowactivate --sync "$owner"
+xdotool key --window "$owner" ctrl+shift+k
+dialog=$(timeout 15s xdotool search --sync --onlyvisible --name '^FishBowl corner launcher$')
+xdotool windowfocus --sync "$dialog"
+xdotool key --window "$dialog" ctrl+alt+i
+xdotool key --window "$dialog" ctrl+Return
+sleep 1
+import -window "$dialog" reports/native-corners/fishbowl-original-applied.png
+python - "$fixture/FishBowl/Launcher/character-v1.json" <<'PY'
+import json,sys
+p=json.load(open(sys.argv[1]));assert p['Version']==1 and p['Records'][0]['Image']==''
+PY
+xdotool key --window "$dialog" Escape
+for attempt in $(seq 1 30); do
+  if ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1; then break; fi
+  sleep .1
+done
+! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1
+xdotool windowminimize "$owner"
+corner=$(timeout 15s xdotool search --sync --onlyvisible --name '^FishBowl corner$')
+sleep 1
+import -window "$corner" reports/native-corners/fishbowl-original-icon.png
+[[ $(identify -format '%k' reports/native-corners/fishbowl-original-icon.png) -gt 16 ]]
+xdotool mousemove --window "$corner" 20 20 click 1
+sleep 1
+[[ $(xdotool search --onlyvisible --name '^FishBowl$') == "$owner" ]]
 kill "$app_pid"; wait "$app_pid" || true; app_pid=
 mkdir "$fixture/tank-fixture"
 # The existing test CLI requires a fresh directory named fishtank-ui-*.
