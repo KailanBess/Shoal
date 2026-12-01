@@ -76,18 +76,28 @@ choose_folder() {
   echo 'Native folder picker did not accept the generated existing directory.'; exit 1
 }
 xdotool mousemove --window "$window" 350 424 click 1
+wait_dialog() {
+  local caption=$1 handles=
+  for _ in {1..150}; do
+    handles=$(xdotool search --onlyvisible --name "^$caption$" 2>/dev/null || true)
+    if [[ $handles =~ ^[0-9]+$ ]]; then printf '%s\n' "$handles"; return 0; fi
+    sleep 0.1
+  done
+  echo "Expected one visible native dialog: $caption; observed handles: $handles" >&2
+  return 1
+}
 for attempt in incorrect correct; do
   echo "Native suite authentication: $attempt generated passphrase attempt"
   choose_folder 'Choose the encrypted suite backup folder' "$fixture/encrypted-fixture"
   choose_folder 'Choose a parent for recovered records' "$fixture"
-  review=$(timeout 15s xdotool search --sync --onlyvisible --name '^Review new directory$')
+  review=$(wait_dialog 'Review new directory')
   echo "Native new-directory review handles: $review"
   [[ $review =~ ^[0-9]+$ ]] || exit 1
   echo 'Native new-directory review opened'
   timeout 10s xdotool windowactivate --sync "$review"
   sleep 0.3
   xdotool key --clearmodifiers shift+Tab Return
-  prompt=$(timeout 15s xdotool search --sync --onlyvisible --name '^Authenticate suite recovery$')
+  prompt=$(wait_dialog 'Authenticate suite recovery')
   [[ $prompt =~ ^[0-9]+$ ]] || exit 1
   echo 'Native suite passphrase prompt opened'
   timeout 10s xdotool windowactivate --sync "$prompt"
