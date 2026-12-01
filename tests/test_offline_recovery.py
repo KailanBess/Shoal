@@ -26,6 +26,9 @@ def archive_fixture(items):
 
 
 class OfflineRecoveryChecks(unittest.TestCase):
+    def test_review_uses_current_nonreplaying_readonly_mount_and_restore_is_explicit_writable(self):
+        self.assertEqual(recovery.root_mount_options(False), 'ro,rescue=nologreplay,subvolid=5,nodev,nosuid,noexec')
+        self.assertEqual(recovery.root_mount_options(True), 'rw,subvolid=5,nodev,nosuid,noexec')
     def test_archive_rejects_traversal_absolute_shared_efi_and_specials(self):
         names = ["../etc/shadow", "/etc/passwd", "EFI/Microsoft/Boot/bootmgfw.efi", "EFI//BOOT/a", "loader/./a", "loader/../a"]
         for name in names:
@@ -147,6 +150,27 @@ class OfflineRecoveryChecks(unittest.TestCase):
             self.assertEqual((root / "vmlinuz-generated").read_bytes(), b"checkpoint kernel")
             self.assertFalse((root / "loader/entries/old.conf").exists())
             self.assertEqual((root / "loader/entries/new.conf").read_bytes(), b"checkpoint entry")
+
+    def test_current_boot_entropy_seed_is_preserved_and_missing_seed_is_not_rewound(self):
+        if not hasattr(os, 'O_NOFOLLOW'):
+            self.enterContext(patch.object(recovery, 'regular', lambda path, limit: path.open('rb')))
+        for current in (b'current generated entropy', None):
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as directory:
+                boot = Path(directory)
+                (boot / 'loader').mkdir()
+                seed = boot / 'loader/random-seed'
+                if current is not None:
+                    seed.write_bytes(current)
+                with archive_fixture([('vmlinuz-generated', b'checkpoint kernel', tarfile.REGTYPE),
+                                      ('loader/random-seed', b'old checkpoint entropy', tarfile.REGTYPE)]) as archive:
+                    files, _, _ = recovery.archive_files(archive)
+                    with patch.object(recovery, 'command'):
+                        recovery.apply_efi(archive, files, boot)
+                self.assertEqual((boot / 'vmlinuz-generated').read_bytes(), b'checkpoint kernel')
+                if current is None:
+                    self.assertFalse(seed.exists())
+                else:
+                    self.assertEqual(seed.read_bytes(), current)
 
     @unittest.skipUnless(hasattr(os, "O_NOFOLLOW"), "Linux descriptor boundaries")
     def test_regular_reader_refuses_symlink_and_fifo_without_blocking(self):

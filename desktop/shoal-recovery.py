@@ -20,6 +20,7 @@ import uuid
 
 MAX_BOOT = 4 * 1024**3
 MAX_FILES = 12000
+MUTABLE_BOOT_FILES = frozenset({"loader/random-seed"})
 ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}")
 UUID = re.compile(r"[A-Za-z0-9-]{4,64}")
 ROOT = re.compile(r"@[A-Za-z0-9_-]{0,47}")
@@ -290,16 +291,24 @@ def copy_member(source, destination, size):
 
 def apply_efi(archive, files, boot):
     existing, directories = tree_files(boot)
-    for name, item in files.items():
+    # systemd-boot rotates this state at each boot. Never rewind current entropy
+    # state to a checkpoint, or restore an old seed when no current seed exists.
+    preserved = {}
+    for name in existing:
+        if name.casefold() in MUTABLE_BOOT_FILES:
+            with regular(boot / name, MAX_BOOT) as stream:
+                preserved[name] = hashlib.file_digest(stream, "sha256").digest()
+    payload = {name: item for name, item in files.items() if name.casefold() not in MUTABLE_BOOT_FILES}
+    for name, item in payload.items():
         destination = boot / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         with archive.extractfile(item) as source:
             copy_member(source, destination, item.size)
-    restored = {name.casefold() for name in files}
+    restored = {name.casefold() for name in payload} | {name.casefold() for name in preserved}
     for name in existing:
         if name.casefold() not in restored:
             (boot / name).unlink()
-    needed = {str(p).casefold() for name in files for p in PurePosixPath(name).parents}
+    needed = {str(p).casefold() for name in [*payload, *preserved] for p in PurePosixPath(name).parents}
     for name in sorted(directories, key=lambda n: len(PurePosixPath(n).parts), reverse=True):
         if name.casefold() not in needed:
             (boot / name).rmdir()
@@ -307,10 +316,14 @@ def apply_efi(archive, files, boot):
     observed, _ = tree_files(boot)
     if {name.casefold() for name in observed} != restored:
         raise ValueError("Restored EFI file set differs from the checkpoint")
-    for name, item in files.items():
+    for name, item in payload.items():
         with archive.extractfile(item) as expected, regular(boot / name, MAX_BOOT) as actual:
             if hashlib.file_digest(expected, "sha256").digest() != hashlib.file_digest(actual, "sha256").digest():
                 raise ValueError("Restored EFI file integrity check failed")
+    for name, expected in preserved.items():
+        with regular(boot / name, MAX_BOOT) as actual:
+            if hashlib.file_digest(actual, "sha256").digest() != expected:
+                raise ValueError("Current mutable EFI state was not preserved")
 
 
 def compatible_layout(existing, directories, files):
@@ -320,6 +333,12 @@ def compatible_layout(existing, directories, files):
     for name in files:
         if name.casefold() in directories or any(str(parent).casefold() in existing for parent in PurePosixPath(name).parents):
             raise ValueError("EFI file/directory layout changed; manual recovery review required")
+
+
+def root_mount_options(writable):
+    # rescue=nologreplay is the current fine-grained Btrfs option. The old
+    # standalone spelling is rejected by the actual preview kernel.
+    return ("rw" if writable else "ro,rescue=nologreplay") + ",subvolid=5,nodev,nosuid,noexec"
 
 
 def recover(arguments):
@@ -337,7 +356,7 @@ def recover(arguments):
     writable = arguments.action == "restore"
     if writable and arguments.confirm != confirmation:
         raise ValueError("Run review first, then provide its exact checkpoint/root/EFI confirmation")
-    with mounted(root["path"], ("rw" if writable else "ro,nologreplay") + ",subvolid=5,nodev,nosuid,noexec") as top:
+    with mounted(root["path"], root_mount_options(writable)) as top:
         directory = top / "@shoal-recovery" / arguments.checkpoint
         value, subvolume = checkpoint_record(directory, arguments.checkpoint, root["uuid"], efi["uuid"])
         snapshot = directory / "root"
@@ -368,6 +387,7 @@ def recover(arguments):
                     plan = {"schemaVersion": 1, "checkpoint": arguments.checkpoint, "rootUuid": root["uuid"],
                             "efiUuid": efi["uuid"], "rootSubvolume": subvolume, "bootFiles": len(files),
                             "bootBytes": total, "home": "preserved; not backed up", "confirmation": confirmation,
+                            "mutableEfiState": "current loader/random-seed preserved, never rewound",
                             "interruption": "journal retained; manual live recovery may be required"}
                     if not writable:
                         print(json.dumps(plan, indent=2))

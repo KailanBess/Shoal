@@ -11,7 +11,7 @@ trap 'echo "SHOAL_LAB_INSTALL_FAILED paired-recovery line=$LINENO"' ERR
 [[ $(findmnt -n -o FSTYPE /mnt/shoal-fixture) == 9p ]]
 [[ $(findmnt -n -o OPTIONS /mnt/shoal-fixture) == *ro* ]]
 mkdir /mnt/shoal-pair-inspect
-mount -o ro,nologreplay,subvol=@home /dev/vda2 /mnt/shoal-pair-inspect
+mount -o ro,rescue=nologreplay,subvol=@home /dev/vda2 /mnt/shoal-pair-inspect
 checkpoint_id=$(python -c 'import json;print(json.load(open("/mnt/shoal-pair-inspect/shoal-lab-paired-checkpoint.json"))["checkpoint"]["id"])')
 [[ $(cat /mnt/shoal-pair-inspect/shoal-lab-phase) == paired-restored ]]
 umount /mnt/shoal-pair-inspect

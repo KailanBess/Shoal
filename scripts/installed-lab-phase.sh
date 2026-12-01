@@ -112,6 +112,10 @@ with tarfile.open(folder/'boot.tar') as archive:
     for member in archive:
         if member.isfile():
             name=member.name.removeprefix('./')
+            if name=='loader/random-seed':
+                # Mutable entropy state is preserved by recovery and then
+                # legitimately rotated again by systemd-boot on this boot.
+                continue
             actual=pathlib.Path('/boot')/name
             with archive.extractfile(member) as expected, actual.open('rb') as restored:
                 assert hashlib.file_digest(expected,'sha256').digest()==hashlib.file_digest(restored,'sha256').digest(),name
@@ -122,7 +126,7 @@ assert operation['state']=='complete'
 assert (top/operation['previousRoot']/'etc/shoal-lab-marker').read_text().strip()=='paired-root-damage'
 assert (operations[0].parent/'previous-boot.tar').is_file()
 assert not pathlib.Path('/boot/loader/obsolete.conf').exists()
-print('SHOAL_LAB_PAIRED_ROOT_EFI_HASHES_PASSED')
+print('SHOAL_LAB_PAIRED_ROOT_EFI_PAYLOAD_HASHES_PASSED')
 PY
     echo SHOAL_LAB_PAIRED_RESTORED_BOOT_PASSED
     ;;
@@ -139,7 +143,7 @@ if [[ $phase == restored ]]; then
   rm -f /boot/loader/entries/shoal-recovery.conf
   # Earlier lab boots deliberately allow @recovery through the kernel command
   # line. The explicit paired edition accepts the ordinary named-root fstab.
-  awk '$2 == "/" { $4="rw,relatime,compress=zstd,subvol=@" } { print }' /etc/fstab > /etc/fstab.shoal-lab-new
+  awk '$2 == "/" { $4="rw,relatime,compress=zstd,subvol=@" } $2 == "/home" { $4="rw,relatime,compress=zstd,subvol=@home" } { print }' /etc/fstab > /etc/fstab.shoal-lab-new
   mv /etc/fstab.shoal-lab-new /etc/fstab
   shoal-system checkpoint | tee /home/shoal-lab-paired-checkpoint.json
   pacman --upgrade --noconfirm /home/shoal-lab-repository/fixture-2.pkg.tar
