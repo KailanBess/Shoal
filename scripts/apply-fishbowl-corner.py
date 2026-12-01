@@ -18,7 +18,8 @@ def apply(source, project, references=None):
     if references != project and not any(references.is_relative_to(project / folder) for folder in (".cache", "build")):
         raise ValueError("Shared build sources must remain inside this isolated checkout")
     config = json.loads((project / "config/fishbowl-corner-overlay.json").read_text(encoding="utf-8"))
-    commit = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    commit = subprocess.run(["git", "-c", "safe.directory=" + str(source), "-C", str(source), "rev-parse", "HEAD"],
+                            check=True, capture_output=True, text=True).stdout.strip()
     if commit != config["baseCommit"]:
         raise ValueError("Native corner overlay requires the exact reviewed FishBowl source")
     for name, expected in config["inputs"].items():
