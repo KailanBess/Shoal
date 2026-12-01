@@ -1,0 +1,56 @@
+{
+  "package": "vpnc",
+  "version": "1:0.5.3.r557.r241-2",
+  "binaryPackageSha256": "59981e5128aaadae2b6b85bf7bd95a2d24d1782c42c5bdd541283f3b6080ea26",
+  "sourceCommit": "95f08ac4434d59752f2447a2c568b325df4c5903",
+  "recipeCommit": "1e836e3f8c3938d328bd1fa594e22799647f28d8",
+  "scope": "Exact retained-repository binary package and pinned preferred-form documentation source comparison; no installed-ISO byte comparison performed here.",
+  "files": [
+    {
+      "packagePath": "usr/share/doc/vpnc/README.md",
+      "sourcePath": ".github/README.md",
+      "bytes": 210,
+      "sha256": "997268d246f43b129eca550c3e0f5d2407af7563927ce91445bbc9cf03b17389",
+      "preferredSourceBytesMatch": true
+    },
+    {
+      "packagePath": "usr/share/doc/vpnc/about.md",
+      "sourcePath": "docs/about.md",
+      "bytes": 1165,
+      "sha256": "b922d0c66e0b5d3bf443b3dc36bf76283f86e3b192d4af931a4b355ba74f8c5a",
+      "preferredSourceBytesMatch": true
+    },
+    {
+      "packagePath": "usr/share/doc/vpnc/faq.md",
+      "sourcePath": "docs/faq.md",
+      "bytes": 3520,
+      "sha256": "c660ab3b8d4d97c822e7ebdffa2c875ca5ad79962a97cca1059fd99dc2dab97f",
+      "preferredSourceBytesMatch": true
+    },
+    {
+      "packagePath": "usr/share/doc/vpnc/installation.md",
+      "sourcePath": "docs/installation.md",
+      "bytes": 5509,
+      "sha256": "066d76e1d01660a26f071cc75fb3d700399f4e55a32aa4cf7b4f8b60b5f16dbf",
+      "preferredSourceBytesMatch": true
+    }
+  ],
+  "references": [
+    {
+      "kind": "exact-recipe",
+      "commit": "1e836e3f8c3938d328bd1fa594e22799647f28d8",
+      "url": "https://gitlab.archlinux.org/archlinux/packaging/packages/vpnc/-/tree/1e836e3f8c3938d328bd1fa594e22799647f28d8"
+    },
+    {
+      "kind": "exact-source",
+      "commit": "95f08ac4434d59752f2447a2c568b325df4c5903",
+      "url": "https://github.com/streambinder/vpnc/tree/95f08ac4434d59752f2447a2c568b325df4c5903"
+    },
+    {
+      "kind": "retained-repository-binary",
+      "url": "https://geo.mirror.pkgbuild.com/extra/os/x86_64/vpnc-1%3A0.5.3.r557.r241-2-x86_64.pkg.tar.zst",
+      "sha256": "59981e5128aaadae2b6b85bf7bd95a2d24d1782c42c5bdd541283f3b6080ea26"
+    }
+  ],
+  "review": "The pinned main tree has no .gitmodules or src/doc gitlink. Its Makefile installs docs/*.md, and the exact Arch recipe replaces README.md with .github/README.md. All four package documentation files are unchanged preferred-form Markdown already retained in the pinned main source archive. The floating wiki declaration was not assigned a guessed revision; this review concerns the actual package documentation contribution, not all possible upstream history."
+}
