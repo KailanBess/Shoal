@@ -125,11 +125,37 @@ import -window "$window" reports/aquarium-ui/recovered-profile.png
 xdotool key --window "$window" ctrl+Next
 sleep 0.4
 [[ $(xdotool getwindowname "$window") == 'Aquarium — Appearance' ]] || exit 1
-# Appearance controls were measured in the actual retained full-size frame.
-# A notice from recovery adds one wrapped status line; reset scroll first and
-# use keyboard traversal from the compact option for Apply/Undo.
+# Positions measured in the actual post-recovery full-size frame. Keyboard
+# traversal keeps Apply/Undo stable when preview changes spacing/status height.
 xdotool mousemove --window "$window" 1100 350 click --repeat 40 --delay 10 4
 import -window "$window" reports/aquarium-ui/appearance-before-actions.png
+xdotool mousemove --window "$window" 300 225 click 1
+xdotool key --clearmodifiers Home Down Return
+xdotool mousemove --window "$window" 578 225 click 1
+xdotool mousemove --window "$window" 274 284 click 1
+sleep 0.5
+import -window "$window" reports/aquarium-ui/appearance-preview.png
+node --input-type=module - "$XDG_DATA_HOME/AquariumLinux/preferences-v1.json" <<'NODE'
+import fs from 'node:fs';
+const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).Records[0];
+if (state.Background !== 'Ocean' || state.Compact !== false) throw new Error('Unsaved preview changed persisted preferences.');
+NODE
+xdotool key --clearmodifiers Tab Tab Return
+sleep 0.5
+node --input-type=module - "$XDG_DATA_HOME/AquariumLinux/preferences-v1.json" <<'NODE'
+import fs from 'node:fs';
+const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).Records[0];
+if (state.Background !== 'Midnight' || state.Compact !== true) throw new Error('Actual appearance Apply did not persist chosen settings.');
+NODE
+import -window "$window" reports/aquarium-ui/appearance-applied.png
+xdotool key --clearmodifiers Tab Return
+sleep 0.5
+node --input-type=module - "$XDG_DATA_HOME/AquariumLinux/preferences-v1.json" <<'NODE'
+import fs from 'node:fs';
+const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).Records[0];
+if (state.Background !== 'Ocean' || state.Compact !== false) throw new Error('Actual appearance Undo did not restore prior settings.');
+NODE
+import -window "$window" reports/aquarium-ui/appearance-after-undo.png
 xdotool key --window "$window" ctrl+Next
 xdotool key --window "$window" ctrl+Next
 xdotool key --window "$window" ctrl+Next
@@ -171,4 +197,4 @@ import fs from 'node:fs';
 const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 if (!state.FutureRoot || state.Records[0].FutureRecord !== 'preserve-me' || state.Records[0].Favorites[0] !== 'fishnet-shoal') throw new Error('Existing preferences changed unexpectedly.');
 NODE
-printf 'Actual native Aquarium: eight routes and compact scrolling rendered; optional original-icon 40px corner persisted and restored the same window after real WM minimize; graceful shutdown and preservation of generated future preferences checked. No package installation, real-display, controller, screen-reader or physical-device acceptance claimed.\n' > reports/aquarium-ui/result.txt
+printf 'Actual native Aquarium: eight routes and compact scrolling rendered; actual GTK folder selection, wrong-passphrase refusal, correct authenticated suite restore with exact bytes and separate profile shortcut; unsaved appearance preview, persisted Apply and Undo; optional original-icon40px corner restored the same existing window after WM minimize; graceful shutdown and future preference preservation checked. No package transaction, real-display, controller, screen-reader or physical-device acceptance claimed.\n' > reports/aquarium-ui/result.txt

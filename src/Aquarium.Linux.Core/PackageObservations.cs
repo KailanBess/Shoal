@@ -25,7 +25,7 @@ public static class Suite
 
 public static partial class PackageObservations
 {
-    [GeneratedRegex("^[a-z0-9][a-z0-9+_.-]{0,95}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^[a-z0-9][a-z0-9@+_.-]{0,199}$", RegexOptions.CultureInvariant)]
     private static partial Regex PackageName();
     [GeneratedRegex("^[A-Za-z0-9+_.:~\\-]{1,96}$", RegexOptions.CultureInvariant)]
     private static partial Regex Version();

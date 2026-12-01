@@ -177,7 +177,7 @@ public sealed partial class AquariumWindow : Window
     {
         if (!OperatingSystem.IsLinux() || !File.Exists("/usr/bin/shoal-system")) { Say("The installed-system upgrade helper is unavailable on this system."); return; }
         if (await Confirm("Review installed-system upgrade", "Open an authenticated terminal for Shoal's upgrade helper? It validates the supported installed layout and prepares a root/EFI checkpoint, then pacman reviews the current full system transaction. Home, games, media and saves need separate backups. Review the transaction before confirming."))
-            Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "/usr/bin/shoal-system", "upgrade");
+            Launch("/usr/bin/konsole", "--hold", "-e", "/usr/bin/sudo", "/usr/bin/shoal-system", "upgrade");
     }
 
     private void Launch(string executable, params string[] arguments)

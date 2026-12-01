@@ -137,6 +137,7 @@ public sealed partial class AquariumWindow
     private void RenderStore()
     {
         body.Children.Add(Label("The native suite is included in the Shoal image. Additional packages must come from reviewed signed repositories or local Linux archives. Windows release ZIPs cannot install Linux editions. A remote signed Shoal app repository has not been configured for this preview."));
+        RenderRepositories();
         foreach (var app in Suite.Apps) body.Children.Add(Card(Label(app.Name + " · " + app.Package + "\n" + app.Description)));
         body.Children.Add(AsyncButton("Review local Linux package…", async token =>
         { string? path = await PickOne("Choose a native .pkg.tar.zst suite package"); if (path == null) return; offline = await OfflinePackages.Review(path, token); Log("offline-reviewed"); Render(); }));
@@ -149,7 +150,7 @@ public sealed partial class AquariumWindow
                 await OfflinePackages.Verify(reviewed, token);
                 if (!await Confirm("Review local package installation?", "The terminal asks for administrator authentication and reviews dependencies and signatures using the existing pacman configuration. It can refuse unsigned packages. Review the current transaction before confirming.\n\n" + reviewed.Package + " " + reviewed.Version + "\n" + reviewed.Sha256)) return;
                 await OfflinePackages.Verify(reviewed, token);
-                Launch("/usr/bin/konsole", "--hold", "-e", "sudo", "/usr/bin/pacman", "-U", "--", reviewed.Path);
+                Launch("/usr/bin/konsole", "--hold", "-e", "/usr/bin/sudo", "/usr/bin/pacman", "-U", "--", reviewed.Path);
             }));
         }
     }

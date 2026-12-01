@@ -31,6 +31,17 @@ Check(PackageObservations.ParseUpdates(0, "linux ?? -> 6.2-1\n", "").State == Av
 Check(PackageObservations.ParseUpdates(0, new string('x', 131073), "").State == Availability.Unknown, "oversized update response");
 try { PackageObservations.ParsePackage("--root=/", 0, "", ""); throw new Exception("accepted option as package"); } catch (ArgumentException) { checks++; }
 Check(Suite.Apps.Count == 7 && Suite.Apps.Select(app => app.Package).Distinct().Count() == 7, "fixed suite identities");
+var repository = RepositoryPackages.Parse(0, "extra/firefox 145.0-1 [installed]\n    Fast browser\ncachyos/firefox 145.0-2\n    Optimized browser\n", "");
+Check(repository.State == Availability.Available && repository.Packages.Length == 2 && repository.Packages[0].Target == "extra/firefox" && repository.Packages[0].Description == "Fast browser", "observed repository identities retain distinct sources and descriptions");
+Check(RepositoryPackages.Parse(1, "", "").State == Availability.Available, "empty repository match observation");
+Check(RepositoryPackages.Parse(1, "", "database error").State == Availability.Unavailable, "failed repository query never becomes no matches");
+Check(RepositoryPackages.Parse(0, "extra/firefox 1-1\nextra/firefox 1-1\n", "").State == Availability.Unknown, "duplicate repository result refused");
+Check(RepositoryPackages.Parse(0, "extra/--root=/ 1-1\n", "").State == Availability.Unknown, "malformed repository identity refused");
+Check(RepositoryPackages.Parse(0, new string('x', 131073), "").State == Availability.Unknown, "bounded repository response");
+var searchArguments = RepositoryPackages.SearchArguments("libc++ editor");
+Check(searchArguments[^2] == "libc\\+\\+" && searchArguments[^1] == "editor" && searchArguments.Contains("--") && !searchArguments.Contains("--refresh"), "repository search uses literal bounded argv and never refreshes");
+try { RepositoryPackages.SearchArguments("test; command"); throw new Exception("invalid repository search accepted"); } catch (InvalidDataException) { checks++; }
+try { RepositoryPackages.Validate(new("extra", "--root", "1", "")); throw new Exception("option package accepted"); } catch (InvalidDataException) { checks++; }
 if (!OperatingSystem.IsLinux()) Check((await PackageObservations.QueryAsync(package, CancellationToken.None)).State == Availability.Unsupported, "unsupported platform");
 Check(Suite.Apps.Single(a => a.Name == "Device Inventory").Package == "deviceinventory-shoal", "actual split utility package identity");
 Check(HubPreferences.Valid(new(Favorites: ["fishnet-shoal"])), "typed favorite");
