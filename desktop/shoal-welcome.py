@@ -77,6 +77,7 @@ def main():
         ("Open Aquarium", ["aquarium"]),
         ("Open FishBowl", ["fishbowl"]),
         ("Open FishBowl Living Room", ["fishbowl", "--living-room"]),
+        ("Open FishNet", ["fishnet"]),
         ("Open FishTank", ["fishtank"]),
         ("Open Reef (File Organizer)", ["fileorganizer"]),
         ("Open Sonar (Device Inventory)", ["deviceinventory"]),

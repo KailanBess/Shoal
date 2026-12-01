@@ -51,7 +51,7 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     const packages = readFileSync(join(f.target, 'packages.x86_64'), 'utf8').trim().split('\n');
     assert.ok(packages.includes('fishbowl-shoal'));
     assert.ok(packages.includes('aquarium-shoal'));
-    for (const name of ['shoal-system', 'shoal-installer', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal']) assert.ok(packages.includes(name));
+    for (const name of ['shoal-system', 'shoal-installer', 'fishnet-shoal', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal']) assert.ok(packages.includes(name));
     assert.ok(packages.includes('xorg-xwayland'));
     assert.equal(packages.filter(p => p === 'python').length, 1);
     const pacman = readFileSync(join(f.target, 'pacman.conf'), 'utf8');

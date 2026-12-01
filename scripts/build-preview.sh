@@ -122,6 +122,17 @@ mapfile -t fishtank_packages < <(find build/fishtank -maxdepth 1 -type f -name '
 [[ ${#fishtank_packages[@]} == 1 ]] || { echo 'Expected one native FishTank package.'; exit 1; }
 cp "${fishtank_packages[0]}" build/packages/
 
+# FishNet is required by the offline installer and also available in the live session.
+mkdir -p build/fishnet/source
+cp packages/fishnet/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishnet/
+git archive HEAD src tests desktop packages/fishnet | tar -x -C build/fishnet/source
+printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nNative FishNet Linux media player. Windows reference: 6cd033953fb39d9c42847c1e68e893c3244a05f8. See the bundled TagLibSharp source and rebuilding instructions.\n' "$(git rev-parse HEAD)" > build/fishnet/SOURCE-NOTICE.txt
+chown -R shoal-build:shoal-build build/fishnet
+runuser -u shoal-build -- bash -c 'cd /work/build/fishnet && makepkg --noconfirm --nodeps'
+mapfile -t fishnet_packages < <(find build/fishnet -maxdepth 1 -type f -name 'fishnet-shoal-*.pkg.tar.zst')
+[[ ${#fishnet_packages[@]} == 1 ]] || { echo 'Expected one native FishNet package.'; exit 1; }
+cp "${fishnet_packages[0]}" build/packages/
+
 mkdir -p build/installer/source
 cp packages/installer/PKGBUILD build/installer/
 git archive HEAD desktop config | tar -x -C build/installer/source
@@ -140,12 +151,15 @@ tar -C build/fishbowl/src/dependency-notices -czf build/reports/fishbowl-depende
 tar -C build/aquarium/src/dependency-notices -czf build/reports/aquarium-dependency-notices.tar.gz .
 tar -C build/utilities/src/dependency-notices -czf build/reports/utilities-dependency-notices.tar.gz .
 tar -C build/fishtank/src/dependency-notices -czf build/reports/fishtank-dependency-notices.tar.gz .
+tar -C build/fishnet/src/dependency-notices -czf build/reports/fishnet-dependency-notices.tar.gz .
 cp build/fishbowl/src/dependency-notices/packages.json build/reports/fishbowl-nuget-packages.json
 cp build/aquarium/src/dependency-notices/packages.json build/reports/aquarium-nuget-packages.json
 cp build/utilities/src/dependency-notices/packages.json build/reports/utilities-nuget-packages.json
 cp build/fishtank/src/dependency-notices/packages.json build/reports/fishtank-nuget-packages.json
+cp build/fishnet/src/dependency-notices/packages.json build/reports/fishnet-nuget-packages.json
 find build/utilities/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 find build/fishtank/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
+find build/fishnet/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} \; >> build/reports/nuget-package-hashes.txt
 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH
