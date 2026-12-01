@@ -1,6 +1,6 @@
 pkgname=shoal-installer
 pkgver=0.1.0pre3
-pkgrel=1
+pkgrel=2
 pkgdesc='Reviewed offline Shoal UEFI/Btrfs installer integration'
 arch=('any')
 url='https://github.com/KailanBess/Shoal'

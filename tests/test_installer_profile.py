@@ -59,7 +59,12 @@ class InstallerProfileChecks(unittest.TestCase):
             self.assertIn("- liveuser", (target / "modules/users.conf").read_text())
             self.assertIn("setRootPassword: false", (target / "modules/users.conf").read_text())
             self.assertIn('productName: "Shoal OS"', (target / "branding/shoal/branding.desc").read_text())
-            self.assertNotIn("uploadServer", (target / "branding/shoal/branding.desc").read_text())
+            branding = (target / "branding/shoal/branding.desc").read_text()
+            self.assertIn('slideshow: ["aquarium.ico"]', branding)
+            self.assertIn('uploadServer:\n  type: none\n', branding)
+            self.assertEqual((target / "branding/shoal/aquarium.ico").read_bytes(),
+                             (root / "source/usr/share/pixmaps/aquarium.ico").read_bytes())
+            self.assertNotIn("show.qml", branding)
             self.assertFalse((root / "source/settings.conf").exists())
 
     def test_changed_template_is_refused_before_profile_creation(self):

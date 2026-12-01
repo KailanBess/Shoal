@@ -103,6 +103,11 @@ jobs:
       - name: Prepare same-run disposable installation acceptance
         if: success() && env.BUILD_KIND == 'shoal'
         run: |
+          # The isolated root builder created this reports parent. Transfer only
+          # that exact non-linked directory so the VM observer remains unprivileged.
+          test -d reports && test ! -L reports
+          test "$(realpath reports)" = "$GITHUB_WORKSPACE/reports"
+          sudo chown "$(id -u):$(id -g)" reports
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil
           bash scripts/run-observer.sh --check
