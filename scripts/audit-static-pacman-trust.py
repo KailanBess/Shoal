@@ -150,9 +150,23 @@ def main():
             raise ValueError("Downloaded package differs from retained signed input metadata")
         signature = root / "signed-package.sig"
         signature.write_bytes(base64.b64decode(record["PGPSIG"][0], validate=True))
-        arguments = ["gpgv", "--homedir", str(packaged_home), "--status-fd", "1"]
-        for file in keyrings:
-            arguments += ["--keyring", str(file)]
+        # Vendor .gpg inputs may be ASCII-armored; gpgv expects packet/keybox
+        # keyrings. Import PUBLIC material in a fresh scratch home, then export
+        # only public packets. This neither creates a local signing key nor
+        # changes ownertrust in the original image/installed target.
+        import_home = root / "fixture-public-import-home"
+        import_home.mkdir(mode=0o700)
+        vendor = [file for file in keyrings if file.name == "cachyos.gpg"]
+        imported = run(["gpg", "--no-options", "--homedir", str(import_home), "--batch", "--import", *map(str, vendor)])
+        if imported.returncode != 0:
+            raise ValueError("Cannot parse shipped CachyOS public verification material")
+        exported = run(["gpg", "--no-options", "--homedir", str(import_home), "--batch", "--export"])
+        if exported.returncode != 0 or not exported.stdout or len(exported.stdout) > 16 * 1024 * 1024:
+            raise ValueError("Cannot canonicalize bounded public verification packets")
+        canonical = root / "fixture-public-keyring.gpg"
+        canonical.write_bytes(exported.stdout)
+        output["fixtureCanonicalPublicKeyring"] = fingerprints(import_home)
+        arguments = ["gpgv", "--homedir", str(import_home), "--status-fd", "1", "--keyring", str(canonical)]
         packaged = public_status(run([*arguments, str(signature), str(package)]))
         actual = public_status(run(["gpg", "--no-options", "--homedir", str(actual_home), "--batch", "--no-tty", "--no-auto-key-retrieve", "--no-auto-key-import", "--status-fd", "1", "--verify", str(signature), str(package)]))
         tampered = root / "tampered-package.pkg.tar.zst"
