@@ -44,7 +44,16 @@ for attempt in $(seq 1 30); do
 done
 ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1
 xdotool windowactivate --sync "$owner"
+xdotool windowfocus --sync "$owner"
+sleep .3
 xdotool key --window "$owner" ctrl+shift+m
+# X11 key delivery returns before Avalonia processes and saves the preference.
+# Send the toggle once, then await its observable result without changing state.
+for attempt in $(seq 1 100); do
+  [[ -f $fixture/FishBowl/Launcher/corner-v1.json ]] && break
+  kill -0 "$app_pid"
+  sleep .1
+done
 python - "$fixture/FishBowl/Launcher/corner-v1.json" <<'PY'
 import json,sys
 p=json.load(open(sys.argv[1]));assert p['Version']==1 and p['Records']==[{'Enabled':True}]
