@@ -36,6 +36,15 @@ class SessionProfileChecks(unittest.TestCase):
         with patch.dict(os.environ, {'XDG_DATA_HOME': 'relative/profile'}), self.assertRaises(ValueError):
             session.roots()
 
+    def test_empty_xdg_values_use_absolute_home_defaults(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary)
+            with patch.dict(os.environ, {'XDG_DATA_HOME': '', 'XDG_CONFIG_HOME': ''}), patch.object(session.Path, 'home', return_value=home):
+                data, entry = session.roots()
+            self.assertEqual(data, home / '.local/share/ShoalSession')
+            self.assertEqual(entry, home / '.config/autostart/shoal-session.desktop')
+            self.assertFalse(data.exists())
+
     @unittest.skipUnless(hasattr(os, 'getuid'), 'Actual Linux file ownership/locking boundaries')
     def test_fresh_default_never_creates_autostart_or_launches(self):
         with tempfile.TemporaryDirectory(prefix='shoal-session-') as temporary:

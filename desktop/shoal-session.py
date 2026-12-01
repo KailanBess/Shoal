@@ -27,8 +27,8 @@ def refuse_links(path):
 
 def roots():
     home = Path.home()
-    data = Path(os.environ.get("XDG_DATA_HOME", str(home / ".local/share")))
-    configuration = Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config")))
+    data = Path(os.environ.get("XDG_DATA_HOME") or str(home / ".local/share"))
+    configuration = Path(os.environ.get("XDG_CONFIG_HOME") or str(home / ".config"))
     if not data.is_absolute() or not configuration.is_absolute():
         raise ValueError("XDG profile paths must be absolute")
     data = data / "ShoalSession"
