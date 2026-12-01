@@ -3,7 +3,12 @@ export const IMAGE_INPUTS = Object.freeze([
   'config/installer-upstream.json', 'config/installed-required-packages.json',
   'scripts/bootstrap-builder.sh', 'scripts/build-preview.sh', 'scripts/stage-preview.mjs',
   'scripts/prepare-profile.sh', 'scripts/validate-foundation.mjs',
-  'scripts/collect-dependency-notices.py', 'tests/Aquarium.Linux.Checks'
+  'scripts/collect-dependency-notices.py', 'tests/Aquarium.Linux.Checks',
+  'tests/FishBowl.Corner.Checks', 'tests/FishNet.Linux.Checks',
+  'tests/FishTank.Linux.Checks', 'tests/Shoal.Utilities.Checks', 'patches',
+  'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py',
+  'scripts/preflight-installer-package.py', 'scripts/check-installer-profile.py',
+  'scripts/write-package-assets.py'
 ]);
 
 export function verifyImageSource(buildSource, tagSource, mainSource, git) {

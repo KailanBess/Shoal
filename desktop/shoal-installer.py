@@ -53,7 +53,10 @@ def prepare_configuration(source, target, lock, version):
         (modules / ("shellprocess-shoal-" + phase + ".conf")).write_text(
             "---\ndontChroot: false\ntimeout: 1200\nscript:\n  - command: /usr/lib/shoal-installer/finalize " + phase + "\n")
     boot = (modules / "bootloader.conf").read_text()
-    boot = replace_once(boot, r'^efiBootLoaderVar:.*$', 'efiBootLoaderVar: ""')
+    # The shipped module treats a present-but-empty storage key as a missing
+    # chooser selection and silently skips installation. Absence selects the
+    # fixed efiBootLoader configuration in this offline profile.
+    boot = replace_once(boot, r'^efiBootLoaderVar:.*\n', '')
     boot = replace_once(boot, r'^efiBootLoader:.*$', 'efiBootLoader: "systemd-boot"')
     boot = replace_once(boot, r'^efiBootloaderId:.*$', 'efiBootloaderId: "shoal"')
     (modules / "bootloader.conf").write_text(boot)
@@ -80,6 +83,12 @@ def prepare_configuration(source, target, lock, version):
     # An original local image needs no QML engine or downloaded presentation.
     with (branding / "branding.desc").open("a") as descriptor:
         descriptor.write('slideshow: ["aquarium.ico"]\nuploadServer:\n  type: none\n')
+    # Completion uses these fields directly rather than composing productName.
+    description = branding / "branding.desc"
+    text = description.read_text()
+    text = replace_once(text, r'^  shortProductName: "Shoal"$',
+                        '  shortProductName: "Shoal"\n  versionedName: "Shoal OS ' + version + '"\n  shortVersionedName: "Shoal ' + version + '"')
+    description.write_text(text)
     return target
 
 

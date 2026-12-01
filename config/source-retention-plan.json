@@ -1,0 +1,3585 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "910d96f5e6e4e56a559f05cc442fa299b62a5a97",
+  "buildRun": 46681500905,
+  "inventorySha256": "92744a8eb4c57175b621cbfc876930b9e6006d8c37c7b8cb4c7f9bc5eb00f45f",
+  "scope": "Exact GPL-2.0-only/legacyGPL2-indicated recipe groups, with mixed/OR alternatives retained for component review; not an undifferentiated OS license verdict.",
+  "completeCorrespondingSourceAudit": false,
+  "packages": [
+    {
+      "repository": "extra",
+      "base": "bcachefs-tools",
+      "version": "3:1.39.7-2",
+      "packages": [
+        "bcachefs-tools"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/bcachefs-tools.git",
+      "recipeCommit": "d90f0018ac0ad3425d0cfca954a7e6e8a9324c5d",
+      "recipeTag": "3-1.39.7-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/bcachefs-tools/-/tree/d90f0018ac0ad3425d0cfca954a7e6e8a9324c5d",
+      "recipeArchive": "source-recipe-bcachefs-tools-3-1.39.7-2.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/koverstreet/bcachefs-tools.git#tag=v1.39.7",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "856ae84e9eb347d4be9d8c824a7049353df8bfa5f96136889503e2d2c42fb5ecc6cbd3836a736b219884dbe75e90d8001bbfc5d4b5e932123df37b068338ecdc"
+          }
+        },
+        {
+          "source": "0001-do-not-load-binary-modules-for-dkms-package.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "55cc2148c23a18f1d286fb77941a03b41ee4b3748728e517e5af06ec88fab41262c67b603907b0da8319bc5f08ff1667edc1480284bd4d3aca72c5412cb68e9f"
+          }
+        },
+        {
+          "source": "0002-fix-rust-workqueue-compatibility.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "3d47cf629018ccb6b74e1c28ad09c4a4bb593ccde90ab27d9ed7c1bdbca331c8c7e87e14bc52c36442b883d56f9388768782e6241e703593ed4afe9db6d81895"
+          }
+        },
+        {
+          "source": "0003-fix-inode-state-compatibility.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "608b9f7afd3edff7082fb811e9ddd32d694f42fa3c756b531c060007a115e0536cbf1066d84c00ca680c464b908f7e4f25ec0808c87671c0f015eb435d0f7b13"
+          }
+        },
+        {
+          "source": "0004-fix-userspace-bvec-compatibility.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "4425682990f37eae6f9aefaeb32efccdeb83f4b0d3f979c1872ac5adaa32cd6c28b0c7dc3af6e924d412f039f79022948580b1eb78b45f5a414e655c5e8aa2f9"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "bcachefs-tools",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "bash-completion",
+      "version": "2.18.0-1",
+      "packages": [
+        "bash-completion"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/bash-completion.git",
+      "recipeCommit": "5e3300d344440c188a3d2a422a3c1197f0fe457d",
+      "recipeTag": "2.18.0-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/bash-completion/-/tree/5e3300d344440c188a3d2a422a3c1197f0fe457d",
+      "recipeArchive": "source-recipe-bash-completion-2.18.0-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/scop/bash-completion/releases/download/2.18.0/bash-completion-2.18.0.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "e1e9db61441ff77cf0799f61408d634dba589347f0a1cb91dcce119bd4c313ee042ef8756a69d057d93672a6518e21fbb6a8ed90935b6f288486fc3522531112"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "bash-completion",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "b43-fwcutter",
+      "version": "021-1",
+      "packages": [
+        "b43-fwcutter"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/b43-fwcutter.git",
+      "recipeCommit": "3a2d361cb95f7554ff60b2c05fe0cf6cdc659119",
+      "recipeTag": "021-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/b43-fwcutter/-/tree/3a2d361cb95f7554ff60b2c05fe0cf6cdc659119",
+      "recipeArchive": "source-recipe-b43-fwcutter-021-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://bues.ch/b43/fwcutter/b43-fwcutter-021.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c21e0ccf0d15e668ade31fe4d4c424ef6be006b85f63603b6f965f4c5a6f3121"
+          }
+        },
+        {
+          "source": "https://bues.ch/b43/fwcutter/b43-fwcutter-021.tar.xz.asc",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "b43-fwcutter",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "arch-install-scripts",
+      "version": "32-1",
+      "packages": [
+        "arch-install-scripts"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/arch-install-scripts.git",
+      "recipeCommit": "1f5ce51218f0d8c1c922ccf4bfe141d83f184a0c",
+      "recipeTag": "32-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/arch-install-scripts/-/tree/1f5ce51218f0d8c1c922ccf4bfe141d83f184a0c",
+      "recipeArchive": "source-recipe-arch-install-scripts-32-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://gitlab.archlinux.org/archlinux/arch-install-scripts.git#tag=v32?signed",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "1c0d4d6f22136033b18d717e0ddc73dc77ab0e7d5db1627c306587b014db43a0"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "arch-install-scripts",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "clamav",
+      "version": "1.5.4-2",
+      "packages": [
+        "clamav"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/clamav.git",
+      "recipeCommit": "6973f707ea235126b85f0ddb21002335169ae059",
+      "recipeTag": "1.5.4-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/clamav/-/tree/6973f707ea235126b85f0ddb21002335169ae059",
+      "recipeArchive": "source-recipe-clamav-1.5.4-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://www.clamav.net/downloads/production/clamav-1.5.4.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "412e230df84fa33c249d2eca4626917c5f70444a6afb91b4ecd0dee03d96f5f4b4e971689a91ac6609dbdfdaca4d11fa577260e5e16aeb73a962d7884b767de4"
+          }
+        },
+        {
+          "source": "https://www.clamav.net/downloads/production/clamav-1.5.4.tar.gz.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP"
+          }
+        },
+        {
+          "source": "clamav.logrotate",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "9cb168c1c16bb43c99900d7ef34456e3f3b593d4d1943c875a0306bc86fd3872cb78e9e1413dcba93579e01b96d466c9eea1975e24190193663b7986c4525d48"
+          }
+        },
+        {
+          "source": "clamav.tmpfiles",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "c5443634399bd87fe0d0192518538ffdb7296a8437b5b0160a0fbd58696b01285de3237e3feb552c0095c49e576832dec2e2b2107eef2be42424ed7edd13cd19"
+          }
+        },
+        {
+          "source": "clamav.sysusers",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "b984836f6c34d97b90d81fa5d17361a2e3f8c0cc709e3350a4d25cf088dc04f7bf2504359980c8be489c96b1b8798c60e6da533069d3378d49d4f50f929a2c90"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "clamav",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "btrfs-progs",
+      "version": "7.3-1",
+      "packages": [
+        "btrfs-progs"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/btrfs-progs.git",
+      "recipeCommit": "a4c3fd32b94e339012c7a9bb36a6ac0e6dff4c31",
+      "recipeTag": "7.3-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/btrfs-progs/-/tree/a4c3fd32b94e339012c7a9bb36a6ac0e6dff4c31",
+      "recipeArchive": "source-recipe-btrfs-progs-7.3-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/linux/kernel/git/kdave/btrfs-progs.git?signed#tag=v7.3",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "81dedabe8333c428abf51d6209315b7f35819076679b586aa5766d97d997d5b0b7bb76a13325afa04b9971c95c0d6c33ccaa215ca7560e953f22f95ec2c87ee5"
+          }
+        },
+        {
+          "source": "initcpio-install-btrfs",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "75659665a24f92bba1175a2fcae942d9851495c9cff88570b88a98dced4eb98fcc9879de044bfc7d560dbe1c71a20d7ae51ca4b7c2649f90d646b414e0864b6e"
+          }
+        },
+        {
+          "source": "initcpio-hook-btrfs",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "0d3c25d0cb6fdb8e8777723b5e199835fac25573bc8f7fcb248ccfeea7268752b7100dd2c8284529812f0b1d3943eceb5785f119959f89bffedcf30472a915db"
+          }
+        },
+        {
+          "source": "btrfs-scrub@.service",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "4408d0f81634c99f874a2dde8fc289f61d9e00d5c2d2efd465bcc90db69112604ec987a46858f48c0c2ce1cb4499de1355ad4baf847a74b40c148f8d7a516d22"
+          }
+        },
+        {
+          "source": "btrfs-scrub@.timer",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "9601b31936e1c4b69e6be517f545c6520302fa946eb3203e2d50bd85e918c87a9512e3b40d4e8cee6b9ae4a3fe9fbde26052305beec10fa2c49732a08d1f6753"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "btrfs-progs",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "bluez",
+      "version": "5.88-1",
+      "packages": [
+        "bluez",
+        "bluez-libs"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/bluez.git",
+      "recipeCommit": "e1e4545b40b3f0b212a1d3699d4f2a674f0b6aac",
+      "recipeTag": "5.88-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/bluez/-/tree/e1e4545b40b3f0b212a1d3699d4f2a674f0b6aac",
+      "recipeArchive": "source-recipe-bluez-5.88-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/bluez/bluez.git#tag=5.88",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "debb4734eb5b59028a6194588c635652b8d170d74d2730d28cc60e0d4c01e682d594f9f65612c82a7ba2b60cc6b0fc362f4619846689fb8c24ebbece435b9637"
+          }
+        },
+        {
+          "source": "bluetooth.modprobe",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "0ce33d13b796d4ae2fd688b17742b3a3055663b68a352b02720dac82bcfdaa47bf2ee2a034dfb8ef4ddf3f827bc58fe80548730939c2915f64864cea39c10170"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "bluez",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "bluez-libs",
+          "licenses": [
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "clonezilla",
+      "version": "5.21.2-1",
+      "packages": [
+        "clonezilla"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/clonezilla.git",
+      "recipeCommit": "f78421ad7b9e669d01a1d32c6c0b956c6f46a8ba",
+      "recipeTag": "5.21.2-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/clonezilla/-/tree/f78421ad7b9e669d01a1d32c6c0b956c6f46a8ba",
+      "recipeArchive": "source-recipe-clonezilla-5.21.2-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/stevenshiau/clonezilla.git#tag=v5.21.2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "4e929040202c303b11a52d74b4333dd57b1533cd5029770d96b7d58a4bf00262"
+          }
+        },
+        {
+          "source": "usrbin.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "9340f18b27a1b3b41c4935c5831f6503e4cadf333f03433769906da40a6e38e6"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "clonezilla",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "lvm2",
+      "version": "2.03.44-1",
+      "packages": [
+        "device-mapper",
+        "lvm2"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/lvm2.git",
+      "recipeCommit": "5e3a34c8aeca785cc057428ae342b068fad30460",
+      "recipeTag": "2.03.44-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/lvm2/-/tree/5e3a34c8aeca785cc057428ae342b068fad30460",
+      "recipeArchive": "source-recipe-lvm2-2.03.44-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://gitlab.com/lvmteam/lvm2.git?signed#tag=v2_03_44",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "4dd89400d5089ca6ee7b3f421736629f08da4edc5d7ac2d34fb1fe029f134758"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "device-mapper",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        },
+        {
+          "name": "lvm2",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "f2fs-tools",
+      "version": "1.17.0-1",
+      "packages": [
+        "f2fs-tools"
+      ],
+      "licenses": [
+        "GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only)"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/f2fs-tools.git",
+      "recipeCommit": "c0b5532967f1e8ca06ff7b7d35f8999353d6a365",
+      "recipeTag": "1.17.0-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/f2fs-tools/-/tree/c0b5532967f1e8ca06ff7b7d35f8999353d6a365",
+      "recipeArchive": "source-recipe-f2fs-tools-1.17.0-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git#tag=1.17.0",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "12d7a10d16c16bc222b2b6eee4b31273436c0d8b0e701f475faf1ac5cd52dd30"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "f2fs-tools",
+          "licenses": [
+            "GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only)"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "dmraid",
+      "version": "1.0.0.rc16.3-15",
+      "packages": [
+        "dmraid"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/dmraid.git",
+      "recipeCommit": "1fce4c453f067af529ccfeaef18a36029cb65c3d",
+      "recipeTag": "1.0.0.rc16.3-15",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/dmraid/-/tree/1fce4c453f067af529ccfeaef18a36029cb65c3d",
+      "recipeArchive": "source-recipe-dmraid-1.0.0.rc16.3-15.tar.gz",
+      "sources": [
+        {
+          "source": "https://people.redhat.com/~heinzm/sw/dmraid/src/dmraid-1.0.0.rc16-3.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "93421bd169d71ff5e7d2db95b62b030bfa205a12010b6468dcdef80337d6fbd8"
+          }
+        },
+        {
+          "source": "dmraid_install",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "6e74f7e1d66fbe5fc41560dfebb327eb31eb3104fec09985e388c2fe252d6575"
+          }
+        },
+        {
+          "source": "dmraid_hook",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "e74cdc82b59160d079594ce082980a3ae3561b5f6ecbdfdd30b7497b76373a2b"
+          }
+        },
+        {
+          "source": "dmraid_tmpfiles",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "f00fa4462d83553d2fb769159a019b4d4898634e52b4a9bf796fe52b3b97f0cc"
+          }
+        },
+        {
+          "source": "dmraid.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7d7c09d40e52a3596fe3ddb2c370a1b7c838530902f8395f5c12f8d07eaa2491"
+          }
+        },
+        {
+          "source": "dmraid-format-security.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7c91f82db42018b09cf19fb43d3e1f672cc0b926acc6c572b01c7724206da650"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "dmraid",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "drbl",
+      "version": "5.11.25-1",
+      "packages": [
+        "drbl"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/drbl.git",
+      "recipeCommit": "1fadf2424ff59c1cc8efd690815816450c63874e",
+      "recipeTag": "5.11.25-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/drbl/-/tree/1fadf2424ff59c1cc8efd690815816450c63874e",
+      "recipeArchive": "source-recipe-drbl-5.11.25-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/stevenshiau/drbl/archive/v5.11.25/drbl-5.11.25.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "4d4769ee560c16216b09df213a401152652796d23cd7d5232e69f7c8005324bd"
+          }
+        },
+        {
+          "source": "usrbin.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c1ae79ac2d2d07cfd4437b093986823e9e14f75dbefbf04dde407b648be17ec4"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "drbl",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "fish",
+      "version": "4.9.3-1",
+      "packages": [
+        "fish"
+      ],
+      "licenses": [
+        "GPL-2.0-only AND BSD-3-Clause AND ISC AND MIT AND PSF-2.0"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/fish.git",
+      "recipeCommit": "e598d55692fb2f1aa916eaa72ab44df399611229",
+      "recipeTag": "4.9.3-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/fish/-/tree/e598d55692fb2f1aa916eaa72ab44df399611229",
+      "recipeArchive": "source-recipe-fish-4.9.3-1.tar.gz",
+      "sources": [
+        {
+          "source": "fish::git+https://github.com/fish-shell/fish-shell#tag=4.9.3",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "017388b8776fb86563cf475fa280d07b3e3016c00b48f1141dbd6596e041e98ad614ecdb85e2cda92699179caebee64d95193f3a9d9653769de05cdf8d38d9cc",
+            "b2sums": "223586c51e69adbf5ba00df84b3d2f23cc730d989f22afab0e29064bf2d94e9bbbf746f3c46146fb1c696d7c4a3b6008d5c89d15bda0cede6a618472a159b6e8"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "fish",
+          "licenses": [
+            "GPL-2.0-only AND BSD-3-Clause AND ISC AND MIT AND PSF-2.0"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "fuse3",
+      "version": "3.18.3-1",
+      "packages": [
+        "fuse-common",
+        "fuse3"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/fuse3.git",
+      "recipeCommit": "678402645bc750e1181038f2f7a488dd8c8dbfa1",
+      "recipeTag": "3.18.3-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/fuse3/-/tree/678402645bc750e1181038f2f7a488dd8c8dbfa1",
+      "recipeArchive": "source-recipe-fuse3-3.18.3-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/libfuse/libfuse/archive/refs/tags/fuse-3.18.3.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "48b4d1c68d9e82377d2e854cfc3be1b437fe72acd09a4970b5692ac1d5808162db77524f495924d2e369243446aa496bdc9d2a87246fa677c15bf115434e6540",
+            "b2sums": "9247827434834a9f7f7d70f65989fad22ba2b6cd1c75e00f43727f12a2146411885c2c8643e26a36311da02fa3af8534fd8a46dcabcb0b9960142d56ce013be5"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "fuse-common",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "fuse3",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "gettext",
+      "version": "1.0-2",
+      "packages": [
+        "gettext"
+      ],
+      "licenses": [
+        "GFDL-1.2-only",
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "LGPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/gettext.git",
+      "recipeCommit": "8005dbbd5fdeaa9a79cc93275283c6e0ee2f58a9",
+      "recipeTag": "1.0-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/gettext/-/tree/8005dbbd5fdeaa9a79cc93275283c6e0ee2f58a9",
+      "recipeArchive": "source-recipe-gettext-1.0-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://ftp.gnu.org/pub/gnu/gettext/gettext-1.0.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "1e4b78979f780878472142f1c0baba468d60f4b5605eeb5db5c092901183e3128c79df94c2041de870920f079b4bf38e6dae056b731e4b2b4c5cc343940962d8"
+          }
+        },
+        {
+          "source": "https://ftp.gnu.org/pub/gnu/gettext/gettext-1.0.tar.gz.sig",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "gettext",
+          "licenses": [
+            "GFDL-1.2-only",
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "LGPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "fuse2",
+      "version": "2.9.9-6",
+      "packages": [
+        "fuse2"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/fuse2.git",
+      "recipeCommit": "c8c3d2a10bb2fb8a382d5d9416e034fcaa8c0dd0",
+      "recipeTag": "2.9.9-6",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/fuse2/-/tree/c8c3d2a10bb2fb8a382d5d9416e034fcaa8c0dd0",
+      "recipeArchive": "source-recipe-fuse2-2.9.9-6.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "3d82fafd04f2924299bb09d2bb144935fa004a43fb9a6568e2e1cc5a60fded2efa1711029a0d7f12b3e6e4501f7217f2ee3545646d89da8dece083cb390f23e2",
+            "sha1sums": "943ba651b14bc4a3c6fd959ed4b8c04f4a59032d"
+          }
+        },
+        {
+          "source": "https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz.asc",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP",
+            "sha1sums": "SKIP"
+          }
+        },
+        {
+          "source": "conditionally-define-closefrom.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "0836d1693bea203b562a86c992107ee48766f41bb05a31e9af41009d2270ac84d7881aa5bc2a11ed478cd03985876aca5080341ddea701a12a630a36e1b1a80b",
+            "sha1sums": "90750cd0839c1ee427314241f9ea5f054c3335d8"
+          }
+        },
+        {
+          "source": "clean-includes.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "6615563894b3c402468db975c227a531a225848a3ce3e802d25081480d356b53b64ce7ccf60083b7d7e069cb553f4add71f113f119d3a7d02888fee96fc74a73",
+            "sha1sums": "0eac15084300e71129eaf3f39b8b7b25a6c18cab"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "fuse2",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "gptfdisk",
+      "version": "1.0.10-2",
+      "packages": [
+        "gptfdisk"
+      ],
+      "licenses": [
+        "GPL2"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/gptfdisk.git",
+      "recipeCommit": "3d16a39100a71f167471cbbad25780392979583b",
+      "recipeTag": "1.0.10-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/gptfdisk/-/tree/3d16a39100a71f167471cbbad25780392979583b",
+      "recipeArchive": "source-recipe-gptfdisk-1.0.10-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://downloads.sourceforge.net/project/gptfdisk/gptfdisk/1.0.10/gptfdisk-1.0.10.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "2abed61bc6d2b9ec498973c0440b8b804b7a72d7144069b5a9209b2ad693a282"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "gptfdisk",
+          "licenses": [
+            "GPL2"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "git",
+      "version": "2.56.1-1",
+      "packages": [
+        "git"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/git.git",
+      "recipeCommit": "2657cae94e9ac1f8411ae953912391b7fc72912c",
+      "recipeTag": "2.56.1-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/git/-/tree/2657cae94e9ac1f8411ae953912391b7fc72912c",
+      "recipeArchive": "source-recipe-git-2.56.1-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/git/git?signed#tag=v2.56.1",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "720052e2d620e234ecd8fa185b7c364d2fee503e6e61ad1184a93efd106bf31b"
+          }
+        },
+        {
+          "source": "git-daemon@.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "14c0b67cfe116b430645c19d8c4759419657e6809dfa28f438c33a005245ad91"
+          }
+        },
+        {
+          "source": "git-daemon.socket",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "ac4c90d62c44926e6d30d18d97767efc901076d4e0283ed812a349aece72f203"
+          }
+        },
+        {
+          "source": "git-sysusers.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7630e8245526ad80f703fac9900a1328588c503ce32b37b9f8811674fcda4a45"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "git",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "inotify-tools",
+      "version": "4.26.291-1",
+      "packages": [
+        "inotify-tools"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/inotify-tools.git",
+      "recipeCommit": "18a3384254215e4ec8c1ec1535a3ddaa9cb5d26b",
+      "recipeTag": "4.26.291-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/inotify-tools/-/tree/18a3384254215e4ec8c1ec1535a3ddaa9cb5d26b",
+      "recipeArchive": "source-recipe-inotify-tools-4.26.291-1.tar.gz",
+      "sources": [
+        {
+          "source": "inotify-tools-4.26.291.tar.gz::https://github.com/inotify-tools/inotify-tools/archive/refs/tags/4.26.291.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "46b1a5569772011b23f0059330bc46affa8aaaf0ed790edc28114d6c10e690eb"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "inotify-tools",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "linux-tools",
+      "version": "7.3.7-1",
+      "packages": [
+        "hyperv"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/linux-tools.git",
+      "recipeCommit": "4992ccf14c6b0ac6a2a5d808148e0163775a8126",
+      "recipeTag": "7.3.7-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/linux-tools/-/tree/4992ccf14c6b0ac6a2a5d808148e0163775a8126",
+      "recipeArchive": "source-recipe-linux-tools-7.3.7-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.7.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d"
+          }
+        },
+        {
+          "source": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.7.tar.sign",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        },
+        {
+          "source": "usbipd.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "2e187734d8aec58a3046d79883510d779aa93fb3ab20bd3132c1a607ebe5498f"
+          }
+        },
+        {
+          "source": "hv_kvp_daemon.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "b1315cb77a35454e1af9172f821a52e2a0cb18561be05a340d21cf337b01ae61"
+          }
+        },
+        {
+          "source": "hv_vss_daemon.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "2d5e2f8d40b6f19bf2e1dead57ca105d72098fb0b418c09ff2e0cb91089710af"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "hyperv",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "libcap",
+      "version": "2.78-1",
+      "packages": [
+        "libcap"
+      ],
+      "licenses": [
+        "BSD-3-Clause OR GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libcap.git",
+      "recipeCommit": "1af5a8bd3ca74002d3422c1dfe0710d3f567502b",
+      "recipeTag": "2.78-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libcap/-/tree/1af5a8bd3ca74002d3422c1dfe0710d3f567502b",
+      "recipeArchive": "source-recipe-libcap-2.78-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/libs/libcap/libcap.git?signed#tag=sig-libcap-2.78",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "82313d64eff6f06cba7cf137c88192b58d4c7a96344f8f280a1d2ca6df668019e32e96452b3f353618e8a05f7f90339ff2a600c02368f2fac86fc12c238c1903",
+            "b2sums": "238e4e5758dc4030624850533c6891c9402b6bb62cadbe389c6ea9016db4b80b624a0b2c55510f5a1423b71fd924c560ce7e609fca0bcacbc04b631b43d8dc23"
+          }
+        },
+        {
+          "source": "libcap-2.73-cgo-flags.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "4feb12bad6c0b37168f67f599155157e2537cb8cd35d906a758ba4405ec916f0504b9f52405a53d5c573232883034c740d0d65c756d9d9722029ef5bc9875fa7",
+            "b2sums": "2b40bfd3de55a4ad101bb0cdab37c10530b50917995fa67eb6bae8c5df004c3c6b104dc5fa615ea907a7b8d620fa786cd2dfe7f77df7b1df03bdde84d09644f0"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libcap",
+          "licenses": [
+            "BSD-3-Clause OR GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "libgcrypt",
+      "version": "1.12.4-1",
+      "packages": [
+        "libgcrypt"
+      ],
+      "licenses": [
+        "BSD-3-Clause",
+        "BSD-3-Clause OR GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "LGPL-2.0-or-later",
+        "LGPL-2.1-or-later",
+        "X11",
+        "LicenseRef-scancode-public-domain",
+        "LicenseRef-OCB1"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libgcrypt.git",
+      "recipeCommit": "94246ab4c4886ecb47438bab5151f02b8c95ff75",
+      "recipeTag": "1.12.4-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libgcrypt/-/tree/94246ab4c4886ecb47438bab5151f02b8c95ff75",
+      "recipeArchive": "source-recipe-libgcrypt-1.12.4-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.4.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "d77f68f48879510e79a2f65977ccc68981781ea0923e5bdffac2a193ea3d660e"
+          }
+        },
+        {
+          "source": "https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.4.tar.bz2.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libgcrypt",
+          "licenses": [
+            "BSD-3-Clause",
+            "BSD-3-Clause OR GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "LGPL-2.0-or-later",
+            "LGPL-2.1-or-later",
+            "X11",
+            "LicenseRef-scancode-public-domain",
+            "LicenseRef-OCB1"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "libidn2",
+      "version": "2.3.8-1",
+      "packages": [
+        "libidn2"
+      ],
+      "licenses": [
+        "GPL2",
+        "LGPL3"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libidn2.git",
+      "recipeCommit": "7254392fe9adbba2842442e66bafca2fe9cd761c",
+      "recipeTag": "2.3.8-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libidn2/-/tree/7254392fe9adbba2842442e66bafca2fe9cd761c",
+      "recipeArchive": "source-recipe-libidn2-2.3.8-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a"
+          }
+        },
+        {
+          "source": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libidn2",
+          "licenses": [
+            "GPL2",
+            "LGPL3"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "iptables",
+      "version": "1:1.8.13-1",
+      "packages": [
+        "iptables"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/iptables.git",
+      "recipeCommit": "aa953dd1105f8fc1224b5ffd82692ef84b6a3316",
+      "recipeTag": "1-1.8.13-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/iptables/-/tree/aa953dd1105f8fc1224b5ffd82692ef84b6a3316",
+      "recipeArchive": "source-recipe-iptables-1-1.8.13-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.netfilter.org/iptables?signed#tag=v1.8.13",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "b6b2891dc2081ca1dc01e15c8e586cc172c857ca687d86d8ad040fd784048e83a6b9ce55a23ae4f0bbb9976b7604c231870d128024769662298819a52d77d1a6"
+          }
+        },
+        {
+          "source": "0001-fix-iptables-apply-FS-75401.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "7008ad93b252e1410273e0474f1a571c861cfe7d5bdedf89eb0e59fe714e85b6a9cec6c711937718bce6c3c18eaeec5b6db9e40ee71d43c15472bfff6de92054"
+          }
+        },
+        {
+          "source": "iptables-legacy-flush",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "b81766286ca0b9ab4a5bc92904f911cc33d4fe1e074128e16f1181a9abbf6b9b5b040bc7e0df8bf0bc9a90a4448ef9275780635494faf9922ba8412de3da473c"
+          }
+        },
+        {
+          "source": "iptables-nft-flush",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "8bf7f2f335ca399c35c8711eebbd5278b30bb5a9a5f2ba4dd61c14a0348ac611ec3052c4e8d74221cdc968d5f0aa2d5bf9d24f101bb662fd768a936488376955"
+          }
+        },
+        {
+          "source": "arptables.service",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "bfb92b44dc843dc0c2f0c7ff2130a30b4ebac85d912f92b19a2c60bf3e658eb3277dcea7278fceae3e2286e8ea63fa70e738761067af8bfd07f837f71745ec5d"
+          }
+        },
+        {
+          "source": "ebtables.service",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "f674f13e33a751ce1a85a19990172627ba955f090a7c7246a1de8b7522923e623fdb5962fec069c96a23001ced26d56de506173ce2f57b0cc4688c77f85e096c"
+          }
+        },
+        {
+          "source": "iptables.service",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "c8883910038361ce7af2c7c1ef223b15b79e224ebbd6107039143e31b12272386dbee16c9c9269e18e4c8bb3167b760ff8323799202885a865f32a293032c787"
+          }
+        },
+        {
+          "source": "ip6tables.service",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "0b7c0207b96079b19fbba42bde347f5a945ac6aeba68da420fbb792e098e8d1ccff0be26793048eed8132b7e3d461a2f02df0791291d53643db923d87732dd25"
+          }
+        },
+        {
+          "source": "empty.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "d51b50c72db275ffc32e45d06000d6a273be56ccea9c89b34b297879fbe44cdea4dd9c7926fb14247992f4e6aefd33acc351fbbbcb012366ac73ec590ecb1b28"
+          }
+        },
+        {
+          "source": "empty-filter.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "0b42fb260ed23d823eeff23d8f56ed1388ca85cf0edd6bceedebc915f7c455bdd99cd2a213074bad02e90e977ead9c42206579cde2d6ef0dcaef33a574dd4445"
+          }
+        },
+        {
+          "source": "empty-mangle.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "5597df63731a5c00516f90dcc7419501b5b3da8c8d3c30ed26b01bfe8e14dd61bb554a5a71f4f80b244600476e7af170a80d4ba575814e4bf6fd7ce2a2f14a57"
+          }
+        },
+        {
+          "source": "empty-nat.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "0c4115c5737a151ce7b0d23fcd95aaa44fdfcbc94442e1766a03223fe90c832ebed36108c7d31a46d86814408ed1cab2c752ec186bec58bc920f583ae50815c3"
+          }
+        },
+        {
+          "source": "empty-raw.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "3a118ce145df7ee7309586a2065976eb236fac3ef0384f1b246eccc5fa2091f2c5ec70ad004c4cd5703acc0b84af96e80e7afba091782484186ca4c3ece56e8c"
+          }
+        },
+        {
+          "source": "empty-security.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "d070e613278486e9d8bdab23b14d81d0719a0310950199ad6bd552bb39f834a60448b6d724962ea7ebed4d91d8dc081a3fdeaad3372228334d1e4dc09f4cc14c"
+          }
+        },
+        {
+          "source": "simple_firewall.rules",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "6d3b50deb8e58b46b0b9cf33da88eb6f7ad20df28b8ae70af4f22c65309a73666a52af44e8bec45fa8428f0228130d868fb3a2b0d28e91e26b62725be17bccd4"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "iptables",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "libksba",
+      "version": "1.8.1-1",
+      "packages": [
+        "libksba"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "GPL-3.0-only",
+        "LGPL-3.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libksba.git",
+      "recipeCommit": "b4f9f2d4827383092b78f00dcb023fc7cc376591",
+      "recipeTag": "1.8.1-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libksba/-/tree/b4f9f2d4827383092b78f00dcb023fc7cc376591",
+      "recipeArchive": "source-recipe-libksba-1.8.1-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.1.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c2f84393011827219ae117131dba8e7684c2bed0961eed11b0642c2acba440b5"
+          }
+        },
+        {
+          "source": "https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.8.1.tar.bz2.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libksba",
+          "licenses": [
+            "GPL-2.0-only",
+            "GPL-3.0-only",
+            "LGPL-3.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "libnewt",
+      "version": "0.52.25-2",
+      "packages": [
+        "libnewt"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libnewt.git",
+      "recipeCommit": "19c1d0a83131b77c9d8fa543ee3b53179f5d7fd3",
+      "recipeTag": "0.52.25-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libnewt/-/tree/19c1d0a83131b77c9d8fa543ee3b53179f5d7fd3",
+      "recipeArchive": "source-recipe-libnewt-0.52.25-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "d6bdc09589e409687cc56a0a7e4e3d943e8026c769d9f95ef1e9af693b51c818af32700270d117c5796b52ed3f14417753e6db1e7377118054960721c3b9bb15"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libnewt",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "libotr",
+      "version": "4.1.1-6",
+      "packages": [
+        "libotr"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libotr.git",
+      "recipeCommit": "323e876d62fe62e86f6da826161aa88167e46f89",
+      "recipeTag": "4.1.1-6",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libotr/-/tree/323e876d62fe62e86f6da826161aa88167e46f89",
+      "recipeArchive": "source-recipe-libotr-4.1.1-6.tar.gz",
+      "sources": [
+        {
+          "source": "https://otr.cypherpunks.ca/libotr-4.1.1.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "8b3b182424251067a952fb4e6c7b95a21e644fbb27fbd5f8af2b2ed87ca419f5"
+          }
+        },
+        {
+          "source": "https://otr.cypherpunks.ca/libotr-4.1.1.tar.gz.asc",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        },
+        {
+          "source": "libotr-4.1.1-include-socket.h.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "cfda75f8c5bba2e735d2b4f1bb90f60b45fa1d554a97fff75cac467f7873ebde"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libotr",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "cachyos",
+      "base": "linux-api-headers",
+      "version": "1:6.18-1",
+      "packages": [
+        "linux-api-headers"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/CachyOS-PKGBUILDS",
+      "recipeCommit": "0e5d5b966aae4c55e91192e938e2d5fe1645d64f",
+      "recipeSubdirectory": "toolchain/linux-api-headers",
+      "recipeArchivePaths": [
+        "toolchain/linux-api-headers"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/CachyOS-PKGBUILDS/tree/0e5d5b966aae4c55e91192e938e2d5fe1645d64f/toolchain/linux-api-headers",
+      "recipeArchive": "source-recipe-linux-api-headers-1-6.18-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b"
+          }
+        },
+        {
+          "source": "https://www.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.sign",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "linux-api-headers",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "cachyos",
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "packages": [
+        "linux-cachyos",
+        "linux-cachyos-nvidia-open",
+        "linux-cachyos-zfs"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/linux-cachyos",
+      "recipeCommit": "6c4d2ba46a5ed60c88c7d49c77b0fd1c500c2df5",
+      "recipeSubdirectory": "linux-cachyos",
+      "recipeArchivePaths": [
+        "linux-cachyos",
+        "script.sh",
+        "script-v3-v4.sh",
+        "script-znver4.sh",
+        "LICENSE.md"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/linux-cachyos/tree/6c4d2ba46a5ed60c88c7d49c77b0fd1c500c2df5/linux-cachyos",
+      "recipeArchive": "source-recipe-linux-cachyos-7.3.5-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.5-2/cachyos-7.3.5-2.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "34499a44a378dd7a330f2fa821ebdef10f477af461e1e40f193a85c188133627c885ddd636693c4ec895c1e22ffe6d0378948ee6c51a6d9a36dca262784f916a"
+          }
+        },
+        {
+          "source": "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.5-2/cachyos-7.3.5-2.tar.gz.asc",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          }
+        },
+        {
+          "source": "config",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "c96bc76381a6aa601ae39663dd8c21cd2f4503d6d13ee944770a5b46f70175b9280159c7ff3a2fa3d29ada7fe82cdf95ca6715d3d9489a27b044154db0355789"
+          }
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/dkms-clang.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e"
+          }
+        },
+        {
+          "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal _nv_ver and conditional source array in retained exact PKGBUILD; installed nvidia-utils is620.73.04-1."
+        },
+        {
+          "source": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal conditional ZFS source commit in retained exact PKGBUILD."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
+        },
+        {
+          "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0004-Open-sysfs-config-from-the-userspace-root-on-7.3.patch",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Conditional NVIDIA source array; moving patch URL is retained as observed data and matching generated binary checksum is unresolved."
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "linux-cachyos",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "linux-cachyos-nvidia-open",
+          "licenses": [
+            "MIT AND GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "linux-cachyos-zfs",
+          "licenses": [
+            "CDDL"
+          ]
+        }
+      ],
+      "conditionalModuleSourceReview": "Official retained script.sh enables NVIDIA-open and ZFS. Literal recipe source versions/commits below are retained; conditional checksums/generated build transformations and floating r8125 remain unqualified."
+    },
+    {
+      "repository": "cachyos",
+      "base": "linux-cachyos-lts",
+      "version": "6.18.64-1",
+      "packages": [
+        "linux-cachyos-lts",
+        "linux-cachyos-lts-nvidia-open",
+        "linux-cachyos-lts-zfs"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/linux-cachyos",
+      "recipeCommit": "b3022c68bb51faccf596572195e8a21d34fdf5b5",
+      "recipeSubdirectory": "linux-cachyos-lts",
+      "recipeArchivePaths": [
+        "linux-cachyos-lts",
+        "script.sh",
+        "script-v3-v4.sh",
+        "script-znver4.sh",
+        "LICENSE.md"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/linux-cachyos/tree/b3022c68bb51faccf596572195e8a21d34fdf5b5/linux-cachyos-lts",
+      "recipeArchive": "source-recipe-linux-cachyos-lts-6.18.64-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/CachyOS/linux/releases/download/cachyos-6.18.64-1/cachyos-6.18.64-1.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "ca10a620f3214ea030c90738b5074f1f37e7408084c3f803e95a1b79bdbc46de96e960a81930d564c9062c1b090fb7c41ab614a5617bcbe3ec35dfdeb456f029"
+          }
+        },
+        {
+          "source": "https://github.com/CachyOS/linux/releases/download/cachyos-6.18.64-1/cachyos-6.18.64-1.tar.gz.asc",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          }
+        },
+        {
+          "source": "config",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "ce16b1ba8acf0b47d212dcafe33f12c85643c57bab78e2dc9000ee495532c0c15d921d085dd778e02014cbf498ccf87efd6eb918033ee0fcc8a5850a48d96ce8"
+          }
+        },
+        {
+          "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal _nv_ver and conditional source array in retained exact PKGBUILD; installed nvidia-utils is620.73.04-1."
+        },
+        {
+          "source": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+          "architecture": "x86_64",
+          "checksums": {},
+          "declarationOrigin": "Literal conditional ZFS source commit in retained exact PKGBUILD."
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "linux-cachyos-lts",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "linux-cachyos-lts-nvidia-open",
+          "licenses": [
+            "MIT AND GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "linux-cachyos-lts-zfs",
+          "licenses": [
+            "CDDL"
+          ]
+        }
+      ],
+      "conditionalModuleSourceReview": "Official retained script.sh enables NVIDIA-open and ZFS. Literal recipe source versions/commits below are retained; conditional checksums/generated build transformations and floating r8125 remain unqualified."
+    },
+    {
+      "repository": "cachyos",
+      "base": "linux-firmware",
+      "version": "1:20261019-1",
+      "packages": [
+        "amd-ucode",
+        "linux-firmware",
+        "linux-firmware-amd",
+        "linux-firmware-amdgpu",
+        "linux-firmware-atheros",
+        "linux-firmware-broadcom",
+        "linux-firmware-cirrus",
+        "linux-firmware-intel",
+        "linux-firmware-marvell",
+        "linux-firmware-mediatek",
+        "linux-firmware-nvidia",
+        "linux-firmware-other",
+        "linux-firmware-radeon",
+        "linux-firmware-realtek",
+        "linux-firmware-ti",
+        "linux-firmware-whence"
+      ],
+      "licenses": [
+        "LicenseRef-WHENCE",
+        "GPL-2.0-only",
+        "LicenseRef-atheros"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/CachyOS-PKGBUILDS",
+      "recipeCommit": "4acf89f06990f13ce43c74ef6bb2f0a9cf496a8c",
+      "recipeSubdirectory": "linux-firmware",
+      "recipeArchivePaths": [
+        "linux-firmware"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/CachyOS-PKGBUILDS/tree/4acf89f06990f13ce43c74ef6bb2f0a9cf496a8c/linux-firmware",
+      "recipeArchive": "source-recipe-linux-firmware-1-20261019-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://gitlab.com/kernel-firmware/linux-firmware.git?signed#tag=20261019",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "2f7be410418f233e0b95435fe3722ab7cf41bdd472b7f48bde9233e04fcf03a9648b59f3674c61571f8f7e8909bdbc6f8dfa5dbc0b9aefe419023758f3bff678"
+          }
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "amd-ucode",
+          "licenses": [
+            "LicenseRef-amd-ucode"
+          ]
+        },
+        {
+          "name": "linux-firmware",
+          "licenses": [
+            "CC0-1.0"
+          ]
+        },
+        {
+          "name": "linux-firmware-amd",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-amd"
+          ]
+        },
+        {
+          "name": "linux-firmware-amdgpu",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-amdgpu",
+            "MIT"
+          ]
+        },
+        {
+          "name": "linux-firmware-atheros",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "GPL-2.0-only",
+            "LicenseRef-atheros"
+          ]
+        },
+        {
+          "name": "linux-firmware-broadcom",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-broadcom"
+          ]
+        },
+        {
+          "name": "linux-firmware-cirrus",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-cirrus"
+          ]
+        },
+        {
+          "name": "linux-firmware-intel",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "Apache-2.0",
+            "GPL-2.0-only",
+            "LicenseRef-intel"
+          ]
+        },
+        {
+          "name": "linux-firmware-marvell",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-marvell"
+          ]
+        },
+        {
+          "name": "linux-firmware-mediatek",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-mediatek"
+          ]
+        },
+        {
+          "name": "linux-firmware-nvidia",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-nvidia"
+          ]
+        },
+        {
+          "name": "linux-firmware-other",
+          "licenses": [
+            "LicenseRef-WHENCE"
+          ]
+        },
+        {
+          "name": "linux-firmware-radeon",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-radeon"
+          ]
+        },
+        {
+          "name": "linux-firmware-realtek",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "LicenseRef-realtek"
+          ]
+        },
+        {
+          "name": "linux-firmware-ti",
+          "licenses": [
+            "LicenseRef-WHENCE",
+            "GPL-2.0-or-later",
+            "LicenseRef-ti"
+          ]
+        },
+        {
+          "name": "linux-firmware-whence",
+          "licenses": [
+            "LicenseRef-WHENCE"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "libqalculate",
+      "version": "5.13.2-1",
+      "packages": [
+        "libqalculate"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/libqalculate.git",
+      "recipeCommit": "527395a8f7963736b4d1e99097f03ab77850f82a",
+      "recipeTag": "5.13.2-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/libqalculate/-/tree/527395a8f7963736b4d1e99097f03ab77850f82a",
+      "recipeArchive": "source-recipe-libqalculate-5.13.2-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/Qalculate/libqalculate#tag=v5.13.2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "1da81260da21ca0eb77402dd36d4b20ea43ec370c5da8bda3838922c7ffeece9"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libqalculate",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "speech-dispatcher",
+      "version": "0.12.1-3",
+      "packages": [
+        "libspeechd",
+        "speech-dispatcher"
+      ],
+      "licenses": [
+        "GPL2",
+        "FDL"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/speech-dispatcher.git",
+      "recipeCommit": "0a0e1c1028224405d541cb5b954aaab86c8b245e",
+      "recipeTag": "0.12.1-3",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/speech-dispatcher/-/tree/0a0e1c1028224405d541cb5b954aaab86c8b245e",
+      "recipeArchive": "source-recipe-speech-dispatcher-0.12.1-3.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/brailcom/speechd/releases/download/0.12.1/speech-dispatcher-0.12.1.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "f386bb25d80e85153db4907c5adece519a86084676a39f958a4f56e53bb957cb9b1232c4e648e73ef8dc5d1ab8e0cd64a5e0d151775fdd8f3b175f47f4864422"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "libspeechd",
+          "licenses": [
+            "GPL2",
+            "FDL"
+          ]
+        },
+        {
+          "name": "speech-dispatcher",
+          "licenses": [
+            "GPL2",
+            "FDL"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "liburing",
+      "version": "2.15-1",
+      "packages": [
+        "liburing"
+      ],
+      "licenses": [
+        "GPL-2.0-only WITH Linux-syscall-note OR MIT",
+        "LGPL-2.0-or-later",
+        "MIT"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/liburing.git",
+      "recipeCommit": "bd15646e4a3405c0a78a15099c617fad44c8a708",
+      "recipeTag": "2.15-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/liburing/-/tree/bd15646e4a3405c0a78a15099c617fad44c8a708",
+      "recipeArchive": "source-recipe-liburing-2.15-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/axboe/liburing.git?signed#tag=liburing-2.15",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "abeb8bc69de224ac8d130689d1e36bc2f9652ee3a1239278401f59be2b99f39d056ec50ae03264a751e18bb865834e6ebd04a00a6783e9ca0ff4c9168305d7de",
+            "b2sums": "dab7a1e2dc1ad09ccc24901a19d866ad3be29ba9c2b2402765056857ba51653b93b940423620cc6d6768256f78a0ff806de1996098305dba3aef21f433dde70d"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "liburing",
+          "licenses": [
+            "GPL-2.0-only WITH Linux-syscall-note OR MIT",
+            "LGPL-2.0-or-later",
+            "MIT"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "lm_sensors",
+      "version": "1:3.6.2-1",
+      "packages": [
+        "lm_sensors"
+      ],
+      "licenses": [
+        "GPL-2.0-only OR LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/lm_sensors.git",
+      "recipeCommit": "4f2b3ee2caba24c53d140feed0e1b58350223b35",
+      "recipeTag": "1-3.6.2-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/lm_sensors/-/tree/4f2b3ee2caba24c53d140feed0e1b58350223b35",
+      "recipeArchive": "source-recipe-lm_sensors-1-3.6.2-1.tar.gz",
+      "sources": [
+        {
+          "source": "lm_sensors-3.6.2.tar.gz::https://github.com/hramrach/lm-sensors/archive/refs/tags/V3-6-2.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c6a0587e565778a40d88891928bf8943f27d353f382d5b745a997d635978a8f0"
+          }
+        },
+        {
+          "source": "healthd",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "0ac9afb2a9155dd74ab393756ed552cd542dde1081149beb2ab4ec7ff55b8f4a"
+          }
+        },
+        {
+          "source": "healthd.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "5d17a366b175cf9cb4bb0115c030d4b8d91231546f713784a74935b6e533da9f"
+          }
+        },
+        {
+          "source": "healthd.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "2638cd363e60f8d36bcac468f414a6ba29a1b5599f40fc651ca953858c8429d7"
+          }
+        },
+        {
+          "source": "sensord.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "23bebef4c250f8c0aaba2c75fd3d2c8ee9473cc91a342161a9f5b3a34ddfa9e5"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "lm_sensors",
+          "licenses": [
+            "GPL-2.0-only OR LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "memtest86+",
+      "version": "9.00-1",
+      "packages": [
+        "memtest86+",
+        "memtest86+-efi"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/memtest86plus.git",
+      "recipeCommit": "bc77c3a7555b8f8171063c53b7ad6d85a051ac37",
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/memtest86plus/-/tree/bc77c3a7555b8f8171063c53b7ad6d85a051ac37",
+      "recipeArchive": "source-recipe-memtest86plus-9.00-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/memtest86plus/memtest86plus.git#tag=v9.00",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "aaee88ce56be1651b58339c670eb7168718596b85dcb76deb1a912eff9a5a823573dbfe40a09ceccd25938a3f18cae4db50f942dca1179f33397f5e8f0c59be9"
+          }
+        },
+        {
+          "source": "60_memtest86+",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "8abdd5ce13396de68905917060700a4e2da1813d08d3ea8012ad3d939635eadcebdb43e2a7ca40bbbb43260877d06726850b12dfcb355d8f8e1da6c0a54ded7c"
+          }
+        },
+        {
+          "source": "60_memtest86+-efi",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "7ac3717b53a06c4c192275bba6f2b58ac38fada26433f752234e426d75a29707ab179c1f5619e8ff5722f70f68cbb7f5e0850f978ff8a96947d92eddfeb9e50e"
+          }
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "memtest86+",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        },
+        {
+          "name": "memtest86+-efi",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "lynx",
+      "version": "2.9.3-2",
+      "packages": [
+        "lynx"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/lynx.git",
+      "recipeCommit": "a64a101fcffcfaf5621e0ac8dfbc6fd7edd932e8",
+      "recipeTag": "2.9.3-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/lynx/-/tree/a64a101fcffcfaf5621e0ac8dfbc6fd7edd932e8",
+      "recipeArchive": "source-recipe-lynx-2.9.3-2.tar.gz",
+      "sources": [
+        {
+          "source": "https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.3.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "174b7f2866a60f3247ba75f5c7dbb10b124aede4a1359312de15f3bfebd2050f"
+          }
+        },
+        {
+          "source": "https://invisible-mirror.net/archives/lynx/tarballs/lynx2.9.3.tar.bz2.asc",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "lynx",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "mkinitcpio-nfs-utils",
+      "version": "0.3-8",
+      "packages": [
+        "mkinitcpio-nfs-utils"
+      ],
+      "licenses": [
+        "GPL2"
+      ],
+      "sourceAccess": "Exact historical literal declarations retained without evaluating PKGBUILD.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/mkinitcpio-nfs-utils.git",
+      "recipeCommit": "f3c7ecbe8dcaaf0568f8ff96eb9073723ae6d96f",
+      "recipeTag": "0.3-8",
+      "recipeArchive": "source-recipe-mkinitcpio-nfs-utils-0.3-8.tar.gz",
+      "recipeIdentity": "Manually parsed literal PKGBUILD pkgver=0.3/pkgrel=8; historical tag predates .SRCINFO.",
+      "sources": [
+        {
+          "source": "https://sources.archlinux.org/other/mkinitcpio/mkinitcpio-nfs-utils-0.3.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "d290d489844fae100ca7b848b8eef40078124ff373203086bacc07329d1e8939"
+          }
+        },
+        {
+          "source": "nfsmount-fix-wrong-umount-path.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "6edb239f3d541b8ddee816e2d18bfb3ee1d3f5f8827769674cc8bf2a7ce38f21"
+          }
+        },
+        {
+          "source": "initcpio-install-net",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "ce9f021763c020b9b62a761974437fd1e9e894df3effc58e71671bf83b061255"
+          }
+        },
+        {
+          "source": "initcpio-hook-net",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "29a5a4a9ebd61bfa1afbb8dcaf2187e487ee1f34b1979a85a853fa2acbeb510e"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "mkinitcpio-nfs-utils",
+          "licenses": [
+            "GPL2"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "mkinitcpio",
+      "version": "42.2-1",
+      "packages": [
+        "mkinitcpio"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/mkinitcpio.git",
+      "recipeCommit": "1e168223ec785e5a80ab36db5265db6870af73f7",
+      "recipeTag": "42.2-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/mkinitcpio/-/tree/1e168223ec785e5a80ab36db5265db6870af73f7",
+      "recipeArchive": "source-recipe-mkinitcpio-42.2-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://gitlab.archlinux.org/archlinux/mkinitcpio/mkinitcpio.git#tag=v42.2?signed",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "ddc6cb65586ea690ebdcf04f12eb0b441306efc900fb3045816512ec43b25cdec484d72cb1cbb928911a14ffd8637b14a2b7d0706232dd58797a3a07b0d40fc2",
+            "b2sums": "b2fb0987878f13a26ebae0c2b4a75b15f52d3f1f8d5eb46ba7e8114629889070472232a4cb5cb259a3fae0c1658ac2d049f17933bbaa6bab9fdd31cd8af18640"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "mkinitcpio",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "ndisc6",
+      "version": "1.0.9-1",
+      "packages": [
+        "ndisc6"
+      ],
+      "licenses": [
+        "GPL-2.0-only OR GPL-3.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/ndisc6.git",
+      "recipeCommit": "5123bfb53a79658e805993bccb38ab611a9a3dff",
+      "recipeTag": "1.0.9-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/ndisc6/-/tree/5123bfb53a79658e805993bccb38ab611a9a3dff",
+      "recipeArchive": "source-recipe-ndisc6-1.0.9-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://www.remlab.net/files/ndisc6/ndisc6-1.0.9.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "1fdcd2f2abc8a69f182631a53902d0720fc8b00703e2d9131dadab7e327f478b"
+          }
+        },
+        {
+          "source": "rdnssd@.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7b3055a55b6367691cc42e6ba30879f6a2690629ad66211448649a6e7a81758c"
+          }
+        },
+        {
+          "source": "resolvconf-hook",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "c485bb8e5ee480dca2897f950ba9854f8b9deaf782480072536fa4f2d0152d24"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "ndisc6",
+          "licenses": [
+            "GPL-2.0-only OR GPL-3.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "net-tools",
+      "version": "2.10-3",
+      "packages": [
+        "net-tools"
+      ],
+      "licenses": [
+        "GPL2"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/net-tools.git",
+      "recipeCommit": "9883f507fd2134c800bb8da98a21ec7e0937c169",
+      "recipeTag": "2.10-3",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/net-tools/-/tree/9883f507fd2134c800bb8da98a21ec7e0937c169",
+      "recipeArchive": "source-recipe-net-tools-2.10-3.tar.gz",
+      "sources": [
+        {
+          "source": "https://downloads.sourceforge.net/project/net-tools/net-tools-2.10.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "b262435a5241e89bfa51c3cabd5133753952f7a7b7b93f32e08cb9d96f580d69"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "net-tools",
+          "licenses": [
+            "GPL2"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "cachyos",
+      "base": "pahole",
+      "version": "1:1.32-2",
+      "packages": [
+        "pahole"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/CachyOS-PKGBUILDS",
+      "recipeCommit": "4235eec8e257993ea4d5d0016d2f0845014d2ee8",
+      "recipeSubdirectory": "pahole",
+      "recipeArchivePaths": [
+        "pahole"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/CachyOS-PKGBUILDS/tree/4235eec8e257993ea4d5d0016d2f0845014d2ee8/pahole",
+      "recipeArchive": "source-recipe-pahole-1-1.32-2.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/devel/pahole/pahole.git?signed#tag=v1.32",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "b9c66497f467bd5640738f3afc424bc3b9dd1646de50e778f17162e13965c7ef7ffe90cd31f163659b46a11d78cc59b07fbffa6cc5d476b418a3c34701bbc187"
+          }
+        },
+        {
+          "source": "git+https://github.com/libbpf/libbpf",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          },
+          "resolvedGitlink": {
+            "parentSource": "git+https://git.kernel.org/pub/scm/devel/pahole/pahole.git?signed#tag=v1.32",
+            "parentCommit": "fa725d687ce3a712ef296b46bc63ea57ef466014",
+            "path": "lib/bpf",
+            "commit": "dd92bef7f6c7a00bb0312554119b6d9cf38e4f32"
+          }
+        },
+        {
+          "source": "0001-CMakeLists.txt-Install-ostra.py-into-Python3_SITELIB.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "91a39841e4d432877a3ef384faf3eaffdeca6587c3002e50db20325075b1f438422a5ac30c2d9f344f0921f82473ae05bbb383870bc559b2c8caaf28d3e4470f"
+          }
+        },
+        {
+          "source": "0002-dwarf_loader-Take-the-merged-CU-language-from-a-CU-t.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "ffd6de0f5cd49bd4350e4506d6d70e00e698d54750c291ed6717f7d5c88334a3bc2b3a4a66ec5b6625d594a123685bd8b098bf3f2860d989b2e1dc8168868b7f"
+          }
+        },
+        {
+          "source": "0003-dwarf_loader-Load-types-that-kept-CUs-use-from-exclu.patch",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "99094a2029df23526f79dfa947db96b9ec918bad6cd1fde1e0159514c94a16306a8a93b1da5f25f63c5a3eda7a99cf3830c25e2af6d2ffd63e6f2cb7b9b014ca"
+          }
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "pahole",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "nftables",
+      "version": "1:1.1.7-3",
+      "packages": [
+        "nftables"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/nftables.git",
+      "recipeCommit": "dd19e42db2949597bf65d39e7136a795f53cea22",
+      "recipeTag": "1-1.1.7-3",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/nftables/-/tree/dd19e42db2949597bf65d39e7136a795f53cea22",
+      "recipeArchive": "source-recipe-nftables-1-1.1.7-3.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.netfilter.org/nftables.git?signed#tag=v1.1.7",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "f2e877f7cd67fb473f5ea4b3b1ab7c9227e939a00d64207979ee9236e1db6570"
+          }
+        },
+        {
+          "source": "nftables.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "fa2f984794025339cf2d26d329f9b0bf83a39b9fa310d06b4cc40a0c1b0c8f46"
+          }
+        },
+        {
+          "source": "nftables.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "deffeef36fe658867dd9203ec13dec85047a6d224ea63334dcf60db97e1809ea"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "nftables",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "numactl",
+      "version": "2.0.19-1",
+      "packages": [
+        "numactl"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/numactl.git",
+      "recipeCommit": "f879ed0af47dfdb4665a9719b6a9359b9f01ec4f",
+      "recipeTag": "2.0.19-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/numactl/-/tree/f879ed0af47dfdb4665a9719b6a9359b9f01ec4f",
+      "recipeArchive": "source-recipe-numactl-2.0.19-1.tar.gz",
+      "sources": [
+        {
+          "source": "numactl-2.0.19.tar.gz::https://github.com/numactl/numactl/archive/refs/tags/v2.0.19.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "a9aa93bdc6333b620c10ff3573d6ff645ab54beece75e67be8cdddb27d062cc56cea34db342005a171877f85f05eb1d24e43f8466be907ba3b7c8b1f897cd954",
+            "b2sums": "4e98de90a3c3abede9eb5a86c9427ab363c5c1fbb048985b2b7e7e3a150e541b5f99464540f600d2c0771b8fd518af7f6a27d2302077f41f4f67b886c3c0d9bc"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "numactl",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "openvpn",
+      "version": "2.7.9-1",
+      "packages": [
+        "openvpn"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/openvpn.git",
+      "recipeCommit": "1ee7587378fa57ea59782ea8b534158946d976c7",
+      "recipeTag": "2.7.9-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/openvpn/-/tree/1ee7587378fa57ea59782ea8b534158946d976c7",
+      "recipeArchive": "source-recipe-openvpn-2.7.9-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/OpenVPN/openvpn.git?signed#tag=v2.7.9",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "311abbab897b99e115d7797a067cb03ffc88ad3af946baba982c826a010cab5e"
+          }
+        },
+        {
+          "source": "openvpn.sysusers",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "15669f82ac8b412eb3840ba9b39de20ca9b04bf082516c229577a5cb4e1a9610"
+          }
+        },
+        {
+          "source": "openvpn.tmpfiles",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "b1436f953a4f1be7083711d11928a9924993f940ff56ff92d288d6100df673fc"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "openvpn",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "pam",
+      "version": "1.7.3-1",
+      "packages": [
+        "pam"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/pam.git",
+      "recipeCommit": "8d366d7b5a846cc26dcbb99c5123ff5413ba81b6",
+      "recipeTag": "1.7.3-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/pam/-/tree/8d366d7b5a846cc26dcbb99c5123ff5413ba81b6",
+      "recipeArchive": "source-recipe-pam-1.7.3-1.tar.gz",
+      "sources": [
+        {
+          "source": "pam::git+https://github.com/linux-pam/linux-pam?signed#tag=v1.7.3",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "a533679b3362f9ebb67a7652454af9402ee845e1bd6f99064b870b38f9dc7a6ec62a73d65af2086e863448742714b6eb6a91d0ad2209e77325fd127635230648"
+          }
+        },
+        {
+          "source": "pam.tmpfiles",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "36582c80020008c3810b311a2e126d2fb4ffc94e565ea4c0c0ab567fdb92943e269781ffa548550742feb685847c26c340906c7454dcc31df4e1e47d511d8d6f"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "pam",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "pciutils",
+      "version": "3.15.0-1",
+      "packages": [
+        "pciutils"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/pciutils.git",
+      "recipeCommit": "263855a716e2b94cd0a619ad4de8dc115a08418e",
+      "recipeTag": "3.15.0-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/pciutils/-/tree/263855a716e2b94cd0a619ad4de8dc115a08418e",
+      "recipeArchive": "source-recipe-pciutils-3.15.0-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/utils/pciutils/pciutils.git#tag=v3.15.0?signed",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "634c114f928f37e11054c424d0745f8aaa236a342a62e3fae59519619f5d7a1e9f60bb026e5e8949b0b3f636772f62bb9c1743fd73eb97b2a2e3c09d872a2075"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "pciutils",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "pkcs11-helper",
+      "version": "1.31.0-2",
+      "packages": [
+        "pkcs11-helper"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "BSD"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/pkcs11-helper.git",
+      "recipeCommit": "6724703bf4d1a6fa74fca6f22cdb1e269f64b219",
+      "recipeTag": "1.31.0-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/pkcs11-helper/-/tree/6724703bf4d1a6fa74fca6f22cdb1e269f64b219",
+      "recipeArchive": "source-recipe-pkcs11-helper-1.31.0-2.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/OpenSC/pkcs11-helper#tag=pkcs11-helper-1.31.0",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "477dcf27a2d2a278ec0f06e1bd7ffcc4fd0138b342986a267d6958a69c19266a"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "pkcs11-helper",
+          "licenses": [
+            "GPL-2.0-only",
+            "BSD"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "poppler",
+      "version": "26.11.0-1",
+      "packages": [
+        "poppler",
+        "poppler-qt6"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "GPL-3.0-or-later",
+        "LGPL-2.0-or-later",
+        "LGPL-2.1-or-later",
+        "MIT",
+        "HPND-sell-variant"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/poppler.git",
+      "recipeCommit": "ef84e3cea5b8eb4b3da8fef8afb821f61adc660a",
+      "recipeTag": "26.11.0-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/poppler/-/tree/ef84e3cea5b8eb4b3da8fef8afb821f61adc660a",
+      "recipeArchive": "source-recipe-poppler-26.11.0-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://gitlab.freedesktop.org/poppler/poppler.git#tag=poppler-26.11.0?signed",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "36abd9009d9eb1c10e86d682d0d216ee3cad10fdfeb23d87ff248af78c64084d"
+          }
+        },
+        {
+          "source": "test::git+https://gitlab.freedesktop.org/poppler/test.git#commit=0ef006dca68d2206387eca1d36ae06733812e387",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "471237858abcae53edf5f2bbf56a4a518b70ae77c9da1276917872386c3d13c6"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "poppler",
+          "licenses": [
+            "GPL-2.0-only",
+            "GPL-3.0-or-later",
+            "LGPL-2.0-or-later",
+            "LGPL-2.1-or-later",
+            "MIT",
+            "HPND-sell-variant"
+          ]
+        },
+        {
+          "name": "poppler-qt6",
+          "licenses": [
+            "GPL-2.0-only",
+            "GPL-3.0-or-later",
+            "LGPL-2.0-or-later",
+            "LGPL-2.1-or-later",
+            "MIT",
+            "HPND-sell-variant"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "qemu",
+      "version": "11.1.3-1",
+      "packages": [
+        "qemu-guest-agent"
+      ],
+      "licenses": [
+        "BSD-2-Clause",
+        "BSD-2-Clause-Patent",
+        "BSD-3-Clause",
+        "CC0-1.0",
+        "FSFAP",
+        "GPL-1.0-or-later",
+        "GPL-2.0-only",
+        "GPL-2.0-only WITH Linux-syscall-note",
+        "GPL-2.0-only WITH Linux-syscall-note OR BSD-2-Clause",
+        "GPL-2.0-only WITH Linux-syscall-note OR BSD-3-Clause",
+        "GPL-2.0-or-later",
+        "GPL-2.0-or-later OR BSD-3-Clause",
+        "GPL-2.0-or-later WITH Linux-syscall-note",
+        "ISC",
+        "LGPL-2.1-only OR BSD-3-Clause",
+        "LGPL-2.0-or-later",
+        "LGPL-2.1-or-later",
+        "LicenseRef-Public-Domain",
+        "MIT"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/qemu.git",
+      "recipeCommit": "c0bdf139e821b89ed3279b2774eb1e506462c26a",
+      "recipeTag": "11.1.3-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/qemu/-/tree/c0bdf139e821b89ed3279b2774eb1e506462c26a",
+      "recipeArchive": "source-recipe-qemu-11.1.3-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://download.qemu.org/qemu-11.1.3.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "6bcade0af849e6a7f124e2b07d07e8a6e1fd160dcdc7f3c9c968cbdbc8922b2ddfa68493105ac14516f8eea83db6ef4dba07cc6776a61aa023508b31e53b9ef7",
+            "b2sums": "01daa99edd251f76c8da7cfd95889e48b87ffbe271006fcbabf662dc6a0d1653777f7b8a5accf46105af5af60f287dde23a01ff9c15f0b153f5a737832a20819"
+          }
+        },
+        {
+          "source": "https://download.qemu.org/qemu-11.1.3.tar.xz.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP",
+            "b2sums": "SKIP"
+          }
+        },
+        {
+          "source": "bridge.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "7b412ffa5dcda47b0a4ec9e2c5e5e1d9eaaaf0a087b7ea3ead3e706ba4c9cafb919beadd088a0299b6f7aab753b81a5eafb545b4842ee5f26646d16544dd02a7",
+            "b2sums": "b1eca364aa60f130ff5e649f5d004d3fcb75356d3421a4542efdfc410d39b40d9434d15e1dd7bbdbd315cb72b5290d3ea5f77f9c41961a5601cd28ef7bbe72e8"
+          }
+        },
+        {
+          "source": "qemu-ga.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "6e838773d63ae0ffdffe2b891bf611d8f5f3c67a9bc4cbbedf8363c150c2c9971c8e44d92270bc581af40eb0ece02192760bcdd6aee229fff55635f3a4825afa",
+            "b2sums": "2102e4a34e11e406e9606c97e026e7b92e887e296a7f77b9cede1b37119d0df33735f3588628167b2b8e32244c196c491bfab623e2caddac9014d445aa2a6d98"
+          }
+        },
+        {
+          "source": "qemu-sysusers.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "87c3175aeecbb84852f9aea91fd775af13c21340eef8047520d78550ef72d3d1935a396bb843fc571db8fcb5ca2154d8a135dcca04ca0dfeba3191b16a5a402c",
+            "b2sums": "3c8e365b9dbba8ca06e8be0b99f2e6393a8ad0019a3c6fddc2d7806b454fafd65e99a0a1dbedf55b86e982c2e7b2825e67f4d28a61d8078795cae499956e98f6"
+          }
+        },
+        {
+          "source": "99-qemu-guest-agent.rules",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "93b905046fcea8a0a89513b9259c222494ab3b91319dde23baebcb40dc17376a56661b159b99785d6e816831974a0f3cbd7b2f7d89e5fc3c258f88f4492f3839",
+            "b2sums": "a9a2bdfeeb44eb86cbe88ac7c65f72800bdb2fd5cecb02f3a258cf9470b52832180aab43c89d481f7fd4d067342a9a27dd6c8a94d625b95d6e2b912e47d274e7"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "qemu-guest-agent",
+          "licenses": [
+            "BSD-2-Clause",
+            "BSD-2-Clause-Patent",
+            "BSD-3-Clause",
+            "CC0-1.0",
+            "FSFAP",
+            "GPL-1.0-or-later",
+            "GPL-2.0-only",
+            "GPL-2.0-only WITH Linux-syscall-note",
+            "GPL-2.0-only WITH Linux-syscall-note OR BSD-2-Clause",
+            "GPL-2.0-only WITH Linux-syscall-note OR BSD-3-Clause",
+            "GPL-2.0-or-later",
+            "GPL-2.0-or-later OR BSD-3-Clause",
+            "GPL-2.0-or-later WITH Linux-syscall-note",
+            "ISC",
+            "LGPL-2.1-only OR BSD-3-Clause",
+            "LGPL-2.0-or-later",
+            "LGPL-2.1-or-later",
+            "LicenseRef-Public-Domain",
+            "MIT"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "refind",
+      "version": "0.14.2-3",
+      "packages": [
+        "refind"
+      ],
+      "licenses": [
+        "BSD-2-Clause",
+        "CC-BY-SA-3.0",
+        "CC-BY-SA-4.0",
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "GPL-3.0-or-later",
+        "LGPL-2.1-or-later",
+        "LGPL-3.0-or-later OR CC-BY-SA-3.0"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/refind.git",
+      "recipeCommit": "93d0a6eca833119e1fa4ea8593bc477fe661c356",
+      "recipeTag": "0.14.2-3",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/refind/-/tree/93d0a6eca833119e1fa4ea8593bc477fe661c356",
+      "recipeArchive": "source-recipe-refind-0.14.2-3.tar.gz",
+      "sources": [
+        {
+          "source": "https://sourceforge.net/projects/refind/files/0.14.2/refind-src-0.14.2.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "76a52ed422ab3d431e6530fae4d13a51e8ed100568d4290207aaee87a84700b077bb79c4f4917027f5286de422954e1872fca288252ec756072d6c075b102e1e",
+            "b2sums": "987acb29d4d81c01db245cd8e1c9761072e34cf3dfaa3e4fa77e549ee2c1dc4c3f8cbd9218f42e4eb77478df3453095dba8b36324c289c6a10b81f1ecb202743"
+          }
+        },
+        {
+          "source": "/gnu-efi-4-compat.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "8d472401fb0b91aa0ea2ae0c386d02a8b923dabfc58b70bb7fea770b7d54702f4fa8c931d70ec3770484bd414ddd32631e0aeae4c0125e8624d53f01f7e979dd",
+            "b2sums": "00fec4f15d41c8eaa2c5cc5d36d4364cedcc81adaefbe76b4bced9cf4314f6787959fd71be8e200c95a1cf9dd5333b981cb5be284283433dbbe82ca5a71ab439"
+          }
+        },
+        {
+          "source": "/fix-target-option.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "20b48d5f5c6499ca361f05316f0b4a8d3a5c4b3339c99947cb9933a27e86cc250942b223fd9b5fb14134dc91f1dc11385749501b7702feb620cb1237138c8575",
+            "b2sums": "de56b51bb80e29b684775530a4b33d61b17c219cf77bce0ffa82b8500aaa19ae8b5144d683d189cc6dcb17fb7255a818bd1bb1282b19c9864f3280d21aa33205"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "refind",
+          "licenses": [
+            "BSD-2-Clause",
+            "CC-BY-SA-3.0",
+            "CC-BY-SA-4.0",
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "GPL-3.0-or-later",
+            "LGPL-2.1-or-later",
+            "LGPL-3.0-or-later OR CC-BY-SA-3.0"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "sound-theme-freedesktop",
+      "version": "0.8-6",
+      "packages": [
+        "sound-theme-freedesktop"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "LGPL-2.0-or-later",
+        "CC-BY-SA-3.0",
+        "CC-BY-3.0",
+        "CC-BY-4.0"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/sound-theme-freedesktop.git",
+      "recipeCommit": "d493a167c4e114ad11c43414a83df30e4196ab43",
+      "recipeTag": "0.8-6",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/sound-theme-freedesktop/-/tree/d493a167c4e114ad11c43414a83df30e4196ab43",
+      "recipeArchive": "source-recipe-sound-theme-freedesktop-0.8-6.tar.gz",
+      "sources": [
+        {
+          "source": "https://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "f08e0414443f3a47bc433a69a7226d2b9383bc7c64e0711e8a605bd761ac69ea052a6db7f0037d88fbf0900efddaae6466ca96391eb71295ee1d0edbd0364621"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "sound-theme-freedesktop",
+          "licenses": [
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "LGPL-2.0-or-later",
+            "CC-BY-SA-3.0",
+            "CC-BY-3.0",
+            "CC-BY-4.0"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "sysfsutils",
+      "version": "2.1.1-2",
+      "packages": [
+        "sysfsutils"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/sysfsutils.git",
+      "recipeCommit": "9c43a94c001fecaa5e22401f77feaca9780f7166",
+      "recipeTag": "2.1.1-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/sysfsutils/-/tree/9c43a94c001fecaa5e22401f77feaca9780f7166",
+      "recipeArchive": "source-recipe-sysfsutils-2.1.1-2.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/linux-ras/sysfsutils.git#tag=v2.1.1",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "sysfsutils",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "traceroute",
+      "version": "2.1.6-1",
+      "packages": [
+        "traceroute"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/traceroute.git",
+      "recipeCommit": "13ccf7feedf7091af87e4a995e60d25a15b6ca82",
+      "recipeTag": "2.1.6-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/traceroute/-/tree/13ccf7feedf7091af87e4a995e60d25a15b6ca82",
+      "recipeArchive": "source-recipe-traceroute-2.1.6-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://downloads.sourceforge.net/traceroute/traceroute-2.1.6.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "9ccef9cdb9d7a98ff7fbf93f79ebd0e48881664b525c4b232a0fcec7dcb9db5e",
+            "b2sums": "452daa7cbf5322981a36cc1e155447ea617ed4a0dfa9ef4f67ff7d2c36c7b9bc6145ddb1111eca5489ccc038f30fb0799def27efae1c385e043e9243339361cb"
+          }
+        },
+        {
+          "source": "reproducible-build.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7da5bb24044f6f4b7289ba7cab6bebed01f1ddbf664101405761ca160b62c9db",
+            "b2sums": "6aec98056399e8cf5a6e33a6355314c527bd34a2f704046ac6b7524f60136ede05dc035e2b08c5ac06ed53f0eda5198afff62d05ea8aeababcd679ecb1484a8d"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "traceroute",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "usbmuxd",
+      "version": "1.1.1-4",
+      "packages": [
+        "usbmuxd"
+      ],
+      "licenses": [
+        "GPL2",
+        "GPL3"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/usbmuxd.git",
+      "recipeCommit": "e5c91bd781bf9eec358680101197ef1f5f8b172d",
+      "recipeTag": "1.1.1-4",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/usbmuxd/-/tree/e5c91bd781bf9eec358680101197ef1f5f8b172d",
+      "recipeArchive": "source-recipe-usbmuxd-1.1.1-4.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/libimobiledevice/usbmuxd#commit=79c8b38d1488a6b07e1e68f39d8caec3f1a45622",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "SKIP"
+          }
+        },
+        {
+          "source": "usbmuxd.sysusers",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "67a843cd95e750555d1c43c4d01cc90e325ae1b69a5b24bb0e72480b903064f81baeaaa9e1dd95758b456b1444ed869b099be903d6533bb7f5dfe88a87ca1d4e"
+          }
+        },
+        {
+          "source": "libplist-2.3.0.diff",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "483559477f83f59933d95a8279b21abf92a9d5ad6fe29802ff8966b4a94a79ac80d11f7fc0648846a189484b9f3a7ffa3bd8337940aa255a13ae78b61bb556f4"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "usbmuxd",
+          "licenses": [
+            "GPL2",
+            "GPL3"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "usbutils",
+      "version": "020-1",
+      "packages": [
+        "usbutils"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "GPL-3.0-only",
+        "LGPL-2.1-or-later",
+        "MIT"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/usbutils.git",
+      "recipeCommit": "1cd8ace74052d271ed2396f718fabc144863ef68",
+      "recipeTag": "020-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/usbutils/-/tree/1cd8ace74052d271ed2396f718fabc144863ef68",
+      "recipeArchive": "source-recipe-usbutils-020-1.tar.gz",
+      "sources": [
+        {
+          "source": "https://www.kernel.org/pub/linux/utils/usb/usbutils/usbutils-020.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "61234ddd4f45dca4b33eb9d0babf09d82a3ddb3f02e7eec2709487a126951de626ca82af20809e75410e7f06875a6a83ad42ee65959686c58e9a9d73d11c14af",
+            "b2sums": "98dab3fd9e10d4490ee4b852af78b9106e9ca37cf3fa88dfa3480bdbd07ebc8223b135dca9d3df192dadd7b2a17363a7d822e5816b672d2ca088553c7bbb74c9"
+          }
+        },
+        {
+          "source": "https://www.kernel.org/pub/linux/utils/usb/usbutils/usbutils-020.tar.sign",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP",
+            "b2sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "usbutils",
+          "licenses": [
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "GPL-3.0-only",
+            "LGPL-2.1-or-later",
+            "MIT"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "util-linux",
+      "version": "2.42.4-1",
+      "packages": [
+        "util-linux",
+        "util-linux-libs"
+      ],
+      "licenses": [
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "BSD-4-Clause-UC",
+        "GPL-2.0-only",
+        "GPL-2.0-or-later",
+        "GPL-3.0-or-later",
+        "ISC",
+        "LGPL-2.1-or-later",
+        "LicenseRef-PublicDomain"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/util-linux.git",
+      "recipeCommit": "1959b6ecef6b57acd92ca97b783553174b747f6a",
+      "recipeTag": "2.42.4-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/util-linux/-/tree/1959b6ecef6b57acd92ca97b783553174b747f6a",
+      "recipeArchive": "source-recipe-util-linux-2.42.4-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/util-linux/util-linux?signed#tag=v2.42.4",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "9f065d81ff7d1e7a18f875fd72fa88f5f69e8a0910fbaaca76e34dd757c18cca"
+          }
+        },
+        {
+          "source": "util-linux-BSD-2-Clause.txt::https://raw.githubusercontent.com/Cyan4973/xxHash/f035303b8a86c1db9be70cbb638678ef6ef4cb2d/LICENSE",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+          }
+        },
+        {
+          "source": "login.pam",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "ee917d55042f78b8bb03f5467e5233e3e2ddc2fe01e302bc53b218003fe22275"
+          }
+        },
+        {
+          "source": "common.pam",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "57e057758944f4557762c6def939410c04ca5803cbdd2bfa2153ce47ffe7a4af"
+          }
+        },
+        {
+          "source": "remote.pam",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "8bfbee453618ba44d60ba7fb00eced6c62edebfc592f2e75dede08e769ed8931"
+          }
+        },
+        {
+          "source": "runuser.pam",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "48d6fba767631e3dd3620cf02a71a74c5d65a525d4c4ce4b5a0b7d9f41ebfea1"
+          }
+        },
+        {
+          "source": "su.pam",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "5f4d36be03cc980930ba0a0e109d6b5625201f88a4ae7f913d632f5ab5866b87"
+          }
+        },
+        {
+          "source": "util-linux.sysusers",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "4a0b3dd8aa6d34dd29e1d153f396cacf908b0d64f7218276cbcab684587c0a0a"
+          }
+        },
+        {
+          "source": "60-rfkill.rules",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7423aaaa09fee7f47baa83df9ea6fef525ff9aec395c8cbd9fe848ceb2643f37"
+          }
+        },
+        {
+          "source": "rfkill-unblock_.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "8ccec10a22523f6b9d55e0d6cbf91905a39881446710aa083e935e8073323376"
+          }
+        },
+        {
+          "source": "rfkill-block_.service",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "a22e0a037e702170c7d88460cc9c9c2ab1d3e5c54a6985cd4a164ea7beff1b36"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "util-linux",
+          "licenses": [
+            "BSD-2-Clause",
+            "BSD-3-Clause",
+            "BSD-4-Clause-UC",
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "GPL-3.0-or-later",
+            "ISC",
+            "LGPL-2.1-or-later",
+            "LicenseRef-PublicDomain"
+          ]
+        },
+        {
+          "name": "util-linux-libs",
+          "licenses": [
+            "BSD-2-Clause",
+            "BSD-3-Clause",
+            "BSD-4-Clause-UC",
+            "GPL-2.0-only",
+            "GPL-2.0-or-later",
+            "GPL-3.0-or-later",
+            "ISC",
+            "LGPL-2.1-or-later",
+            "LicenseRef-PublicDomain"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "volume_key",
+      "version": "0.3.12-12",
+      "packages": [
+        "volume_key"
+      ],
+      "licenses": [
+        "GPL2"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/volume_key.git",
+      "recipeCommit": "9fd16cd0f3bca922f113d73de89caaae91ac0eff",
+      "recipeTag": "0.3.12-12",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/volume_key/-/tree/9fd16cd0f3bca922f113d73de89caaae91ac0eff",
+      "recipeArchive": "source-recipe-volume_key-0.3.12-12.tar.gz",
+      "sources": [
+        {
+          "source": "https://releases.pagure.org/volume_key/volume_key-0.3.12.tar.xz",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "d056154c9b9d23e4eb661946dd59ed97e116903a3afcff9d9e29258408082f33dcbb69958724143f6bf191a3da488a03b6c02af287790990ed6459e29d66553c",
+            "b2sums": "4a0424d51878855c69bdf969b616f3a563074976ad7b07aa848140266d97f66de9c52e1a6ed8913df93077d5966c3ab99afc78c3b22c410f1eadf5447ca2f416"
+          },
+          "fallbackUrls": [
+            "https://src.fedoraproject.org/repo/pkgs/volume_key/volume_key-0.3.12.tar.xz/sha512/d056154c9b9d23e4eb661946dd59ed97e116903a3afcff9d9e29258408082f33dcbb69958724143f6bf191a3da488a03b6c02af287790990ed6459e29d66553c/volume_key-0.3.12.tar.xz"
+          ]
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "volume_key",
+          "licenses": [
+            "GPL2"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "vpnc",
+      "version": "1:0.5.3.r557.r241-2",
+      "packages": [
+        "vpnc"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/vpnc.git",
+      "recipeCommit": "1e836e3f8c3938d328bd1fa594e22799647f28d8",
+      "recipeTag": "1-0.5.3.r557.r241-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/vpnc/-/tree/1e836e3f8c3938d328bd1fa594e22799647f28d8",
+      "recipeArchive": "source-recipe-vpnc-1-0.5.3.r557.r241-2.tar.gz",
+      "sources": [
+        {
+          "source": "vpnc::git+https://github.com/streambinder/vpnc#commit=95f08ac4434d59752f2447a2c568b325df4c5903",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP"
+          }
+        },
+        {
+          "source": "vpnc-scripts::git+https://gitlab.com/openconnect/vpnc-scripts.git#commit=ce9e961bd0f6b867e1c7c35f78f6fb973f6ff101",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP"
+          }
+        },
+        {
+          "source": "git+https://github.com/streambinder/vpnc.wiki.git",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "SKIP"
+          }
+        },
+        {
+          "source": "vpnc.conf",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "ac70712192c01ff638a9badc5cff7105bee5c4fed5d3a3b728e9597661952d156041c82fe1e544e2bab602d193d4105d3689c79c46d964623f6ce38dd89f0ea7"
+          }
+        },
+        {
+          "source": "vpnc@.service",
+          "architecture": "any",
+          "checksums": {
+            "sha512sums": "cafcab676986c1a2e49441f01d61997f1c6b54bbb68661b9af007d4816f8e76eee6b7ac2dfab55b55965fa407e8331c663cf11aa79384c30b0c9049c1477b791"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "vpnc",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "x264",
+      "version": "3:0.165.r3222.b35605a-2",
+      "packages": [
+        "x264"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/x264.git",
+      "recipeCommit": "9376684b3d0ed6dfbfd56271ae09f3a02ede796a",
+      "recipeTag": "3-0.165.r3222.b35605a-2",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/x264/-/tree/9376684b3d0ed6dfbfd56271ae09f3a02ede796a",
+      "recipeArchive": "source-recipe-x264-3-0.165.r3222.b35605a-2.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://code.videolan.org/videolan/x264.git#commit=b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "x264",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "cachyos",
+      "base": "zstd",
+      "version": "1.5.7-4",
+      "packages": [
+        "zstd"
+      ],
+      "licenses": [
+        "BSD-3-Clause",
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Exact recipe and source declarations retained; split module/floating VCS/static dependency closure remains separately reviewed.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://github.com/CachyOS/CachyOS-PKGBUILDS",
+      "recipeCommit": "57350d00981b2cf8aa8a04cb2020f33f87b4be97",
+      "recipeSubdirectory": "zstd/zstd",
+      "recipeArchivePaths": [
+        "zstd/zstd"
+      ],
+      "recipeUrl": "https://github.com/CachyOS/CachyOS-PKGBUILDS/tree/57350d00981b2cf8aa8a04cb2020f33f87b4be97/zstd/zstd",
+      "recipeArchive": "source-recipe-zstd-1.5.7-4.tar.gz",
+      "sources": [
+        {
+          "source": "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.zst",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "5b331d961d6989dc21bb03397fc7a2a4d86bc65a14adc5ffbbce050354e30fd2",
+            "b2sums": "20df0493d9d960b8fc98f7cac7630f84dae6226bd906364ab9c9ce7dfb2be44a303fd077e4264979f3ee92efd59072d63c4bb4ae7b65c52f6ce0153513088837"
+          }
+        },
+        {
+          "source": "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.zst.sig",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "SKIP",
+            "b2sums": "SKIP"
+          }
+        },
+        {
+          "source": "https://github.com/facebook/zstd/commit/6af3842118ea5325480b403213b2a9fbed3d3d74.patch",
+          "architecture": "any",
+          "checksums": {
+            "sha256sums": "7c07be222d45718b81fb16f97e611adfeb24efa0712ca77fb1e08f4c67803ec3",
+            "b2sums": "02e472b01ead30ebc703f64d35ccbfe1db8a9eae6b15a3690e6e5092c6b8cdfaaca585b31b965d94eea7da04cebd6bcca7f5c8bbf9e2c2e84b4acd7f3ce54e5d"
+          }
+        }
+      ],
+      "packageLicenses": [
+        {
+          "name": "zstd",
+          "licenses": [
+            "BSD-3-Clause",
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "core",
+      "base": "xfsprogs",
+      "version": "7.2.1-1",
+      "packages": [
+        "xfsprogs"
+      ],
+      "licenses": [
+        "GPL-2.0-only",
+        "LGPL-2.1-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/xfsprogs.git",
+      "recipeCommit": "c4776d000e48378e139cf6cc541ba9f73a338348",
+      "recipeTag": "7.2.1-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/xfsprogs/-/tree/c4776d000e48378e139cf6cc541ba9f73a338348",
+      "recipeArchive": "source-recipe-xfsprogs-7.2.1-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://git.kernel.org/pub/scm/fs/xfs/xfsprogs-dev.git?signed#tag=v7.2.1",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "5ed15066ed3ef1db80554f868c966b9776f71b91e071ca6e400b694d8559dfdbaf28d275c94927d2b12a633b1bfd29edbd6b2bd42568d5847bc99d9c1dff0abc"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "xfsprogs",
+          "licenses": [
+            "GPL-2.0-only",
+            "LGPL-2.1-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "xvidcore",
+      "version": "1.3.7-4",
+      "packages": [
+        "xvidcore"
+      ],
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/xvidcore.git",
+      "recipeCommit": "dec80ae83746e5ae307e6e6edc61a43003148135",
+      "recipeTag": "1.3.7-4",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/xvidcore/-/tree/dec80ae83746e5ae307e6e6edc61a43003148135",
+      "recipeArchive": "source-recipe-xvidcore-1.3.7-4.tar.gz",
+      "sources": [
+        {
+          "source": "https://downloads.xvid.com/downloads/xvidcore-1.3.7.tar.gz",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "26b2dce1456fd49a5afb4d2edc718c70b86240843e267cae4d267e6dd38ee37b6f6beabbb8bb3f7e2237a1ac6d2d34f2431df50c98a785fa4a45f591f021ac24"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "xvidcore",
+          "licenses": [
+            "GPL-2.0-only"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "extra",
+      "base": "xxhash",
+      "version": "0.8.4-1",
+      "packages": [
+        "xxhash"
+      ],
+      "licenses": [
+        "GPL2",
+        "BSD"
+      ],
+      "sourceAccess": "Recipe and exact source declarations retained; upstream source bytes and static/VCS dependencies not yet all collected.",
+      "status": "exact-historical-recipe-retained",
+      "recipeRepository": "https://gitlab.archlinux.org/archlinux/packaging/packages/xxhash.git",
+      "recipeCommit": "3e88d81a2399d9db0bb0ad95db440da1a8996c52",
+      "recipeTag": "0.8.4-1",
+      "recipeUrl": "https://gitlab.archlinux.org/archlinux/packaging/packages/xxhash/-/tree/3e88d81a2399d9db0bb0ad95db440da1a8996c52",
+      "recipeArchive": "source-recipe-xxhash-0.8.4-1.tar.gz",
+      "sources": [
+        {
+          "source": "git+https://github.com/Cyan4973/xxHash.git#tag=v0.8.4",
+          "architecture": "any",
+          "checksums": {
+            "b2sums": "cd0decd603803637cb4c1f0edaff8ad7ac22c1a08cba38d0139cf6ba36209881d2043c40b7fcad8f93a17daef13a82219f793d30ba63f4f573ee9b56ae06f70d"
+          }
+        }
+      ],
+      "recipeSubdirectory": "",
+      "recipeArchivePaths": [],
+      "packageLicenses": [
+        {
+          "name": "xxhash",
+          "licenses": [
+            "GPL2",
+            "BSD"
+          ]
+        }
+      ]
+    }
+  ],
+  "reuseCollectionRun": 46686827711
+}

@@ -30,7 +30,7 @@ jobs:
       - name: Validate retained image selection
         id: request
         run: |
-          python3 -m py_compile scripts/observe-calamares.py scripts/observe-installed.py scripts/observe-vm.py
+          python3 -m py_compile scripts/observe-calamares.py scripts/observe-installed.py scripts/observe-vm.py scripts/calamares-app-monitor.py scripts/check-installed-signatures.py scripts/inspect-calamares-disk.py
           bash -n scripts/run-observer.sh
           bash -n scripts/calamares-installed-check.sh
           node --input-type=module <<'JS'

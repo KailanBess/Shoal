@@ -29,12 +29,26 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Validate fixed retained build request
         id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'JS'
-          import fs from 'node:fs';
+          import fs from 'node:fs';import cp from 'node:child_process';
           const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
-          if(!Number.isSafeInteger(r.runId)||r.runId<=0||!['shoal','baseline'].includes(r.kind)) throw Error('Invalid retained build');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\n`);
+          if(!Number.isSafeInteger(r.runId)||r.runId<=0||r.kind!=='shoal') throw Error('Requires retained Shoal build');
+          const run=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${r.runId}`],{encoding:'utf8'}));
+          if(run.path!=='.github/workflows/preview-iso.yml'||run.repository?.full_name!=='KailanBess/Shoal'||!/^[a-f0-9]{40}$/.test(run.head_sha??'')) throw Error('Invalid retained build source');
+          const version=JSON.parse(fs.readFileSync('config/preview.json','utf8')).version;
+          if(!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version))throw Error('Invalid preview version');
+          const sources=JSON.parse(fs.readFileSync('config/source-assets-request.json','utf8'));
+          if(sources.schemaVersion!==1||!Number.isSafeInteger(sources.runId)||sources.runId<=0)throw Error('Requires completed retained source collection');
+          const sourceRun=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${sources.runId}`],{encoding:'utf8'}));
+          if(sourceRun.status!=='completed'||sourceRun.conclusion!=='success'||sourceRun.path!=='.github/workflows/source-retention.yml'||!/^[a-f0-9]{40}$/.test(sourceRun.head_sha??''))throw Error('Source collection did not succeed');
+          const planFile=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/contents/config/source-retention-plan.json?ref=${sourceRun.head_sha}`],{encoding:'utf8'}));
+          if(planFile.encoding!=='base64')throw Error('Missing exact source plan');
+          const plan=JSON.parse(Buffer.from(planFile.content,'base64').toString('utf8'));
+          if(plan.buildRun!==r.runId||plan.buildSource!==run.head_sha)throw Error('Sources refer to another image');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\nsource=${run.head_sha}\nversion=${version}\nsourceRun=${sources.runId}\n`);
           JS
       - name: Download exact retained ISO
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -44,6 +58,14 @@ jobs:
           repository: KailanBess/Shoal
           name: ${{ steps.request.outputs.artifact }}
           path: out/
+      - name: Download exact source collection for this image
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.sourceRun }}
+          repository: KailanBess/Shoal
+          name: shoal-system-sources-${{ steps.request.outputs.sourceRun }}
+          path: source-assets/
       - name: Verify original image and prepare bounded assets
         run: |
           (cd out && sha256sum -c SHA256SUMS)
@@ -51,6 +73,20 @@ jobs:
           test "${#images[@]}" = 1 && test -f "${images[0]}"
           python3 scripts/prepare-download.py "${images[0]}" out/SHA256SUMS build/download
           cp scripts/Join-ShoalIso.ps1 docs/DOWNLOAD.md docs/THIRD-PARTY.md docs/BUILD-EVIDENCE.md build/download/
+      - name: Verify and retain exact native package assets from that same build
+        env:
+          BUILD_SOURCE: ${{ steps.request.outputs.source }}
+          PREVIEW_VERSION: ${{ steps.request.outputs.version }}
+        run: node scripts/publication-packages.mjs out/packages build/download "$BUILD_SOURCE" "$PREVIEW_VERSION"
+      - name: Verify and retain measured system sources and coverage
+        env:
+          BUILD_SOURCE: ${{ steps.request.outputs.source }}
+          BUILD_RUN: ${{ steps.request.outputs.run }}
+          SOURCE_RUN: ${{ steps.request.outputs.sourceRun }}
+        run: |
+          mkdir -p reports/source-assets
+          node scripts/publication-system-sources.mjs source-assets build/download "$BUILD_SOURCE" "$BUILD_RUN" "$SOURCE_RUN" > reports/source-assets/verification.json
+          cp build/download/SYSTEM-SOURCES.json reports/source-assets/
       - name: Extract actual package notices and metadata
         run: |
           sudo apt-get update -qq
@@ -74,5 +110,13 @@ jobs:
           path: |
             reports/iso-notices/inventory.json
             reports/iso-notices/iso-notices.tar.gz
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Retain compact source validation and measured coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-prepared-source-proof-${{ github.run_id }}
+          path: reports/source-assets/
           if-no-files-found: warn
           retention-days: 14

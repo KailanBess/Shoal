@@ -223,10 +223,43 @@ def installed_ui(qmp, process, serial, output, result, phase):
     type_text(qmp, PASSWORD, enter=True)
     time.sleep(35)
     observer.capture(qmp, output, "user-desktop", result)
+    # Authenticate normally on a real VT before mounting our acceptance-only
+    # scripts. This neither changes packaged apps nor fixes installed profiles.
+    observer.send_key(qmp, "ctrl", "alt", "f3")
+    time.sleep(3)
+    observer.type_command(qmp, "shoal")
+    time.sleep(2)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(3)
+    if phase == "first":
+        observer.type_command(qmp, "mkdir -p /home/shoal/.local/share/shoal-lab")
+        time.sleep(2)
+        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture")
+        for command in ("sudo mount -t 9p -o ro fixture /mnt/shoal-fixture",
+                        "sudo mkdir /var/lib/shoal-calamares-check",
+                        "sudo cp /mnt/shoal-fixture/calamares-installed-check.sh /var/lib/shoal-calamares-check/check.sh",
+                        "sudo cp /mnt/shoal-fixture/lab-app-launch.py /var/lib/shoal-calamares-check/open.py",
+                        "sudo cp /mnt/shoal-fixture/calamares-app-monitor.py /var/lib/shoal-calamares-check/monitor.py",
+                        "sudo cp /mnt/shoal-fixture/check-installed-signatures.py /var/lib/shoal-calamares-check/check-installed-signatures.py",
+                        "sudo cp /mnt/shoal-fixture/signed-input.json /var/lib/shoal-calamares-check/signed-input.json",
+                        "sudo cp /mnt/shoal-fixture/cachyos-keyring-20240331-1-any.pkg.tar.zst /var/lib/shoal-calamares-check/",
+                        "sudo cp /mnt/shoal-fixture/cachyos-keyring-20240331-1-any.pkg.tar.zst.sig /var/lib/shoal-calamares-check/",
+                        "sudo umount /mnt/shoal-fixture"):
+            observer.type_command(qmp, command)
+            time.sleep(2)
+    authenticate_command(qmp, "sudo -k python /var/lib/shoal-calamares-check/monitor.py " + phase)
+    wait_check(process, serial, "SHOAL_CALAMARES_GUI_VT=", seconds=30)
+    import re
+    matches = re.findall(r"^SHOAL_CALAMARES_GUI_VT=([1-9][0-2]?)\s*$", serial.read_text(errors="replace"), re.MULTILINE)
+    if len(matches) != 1 or not 1 <= int(matches[0]) <= 12:
+        raise ValueError('Actual graphical VT was not observed')
+    observer.send_key(qmp, "ctrl", "alt", "f" + matches[0])
+    time.sleep(4)
     observer.send_key(qmp, "alt", "f2")
     time.sleep(2)
-    observer.type_command(qmp, "deviceinventory")
-    time.sleep(20)
+    observer.type_command(qmp, "python /var/lib/shoal-calamares-check/open.py deviceinventory")
+    wait_check(process, serial, "SHOAL_CALAMARES_APP_READY=deviceinventory", seconds=65)
+    time.sleep(2)
     if phase == "first":
         # Actual retained-ISO Device Inventory frame: the 1040x760 owner is at
         # x119/y0, with the name textbox spanning x144..1136/y387..420.
@@ -243,8 +276,9 @@ def installed_ui(qmp, process, serial, output, result, phase):
         for app in ("aquarium", "fileorganizer", "workspacelauncher", "fishnet", "fishtank", "fishbowl"):
             observer.send_key(qmp, "alt", "f2")
             time.sleep(2)
-            observer.type_command(qmp, app)
-            time.sleep(25)
+            observer.type_command(qmp, "python /var/lib/shoal-calamares-check/open.py " + app)
+            wait_check(process, serial, "SHOAL_CALAMARES_APP_READY=" + app, seconds=65)
+            time.sleep(2)
             observer.capture(qmp, output, "app-" + app, result)
             observer.send_key(qmp, "alt", "f4")
             time.sleep(2)
@@ -253,18 +287,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
         time.sleep(2)
     observer.send_key(qmp, "ctrl", "alt", "f3")
     time.sleep(3)
-    observer.type_command(qmp, "shoal")
-    time.sleep(2)
-    type_text(qmp, PASSWORD, enter=True)
-    time.sleep(3)
-    if phase == "first":
-        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture")
-        for command in ("sudo mount -t 9p -o ro fixture /mnt/shoal-fixture",
-                        "sudo mkdir /var/lib/shoal-calamares-check",
-                        "sudo cp /mnt/shoal-fixture/calamares-installed-check.sh /var/lib/shoal-calamares-check/check.sh",
-                        "sudo umount /mnt/shoal-fixture"):
-            observer.type_command(qmp, command)
-            time.sleep(2)
+    wait_check(process, serial, "SHOAL_CALAMARES_OWNED_WINDOWS_PASSED=" + phase, seconds=30)
     authenticate_command(qmp, "sudo -k bash /var/lib/shoal-calamares-check/check.sh " + phase)
     wait_check(process, serial, "SHOAL_CALAMARES_INSTALLED_CHECK_PASSED=" + phase)
     observer.capture(qmp, output, "installed-checks", result)
@@ -325,6 +348,10 @@ def main():
             fixture = output / "fixture"
             fixture.mkdir()
             shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "calamares-installed-check.sh")
+            for name in ('lab-app-launch.py', 'calamares-app-monitor.py', 'check-installed-signatures.py'):
+                shutil.copyfile(project / 'scripts' / name, fixture / name)
+            for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
+                shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)
             for name in ("first", "reboot"):
                 phase = {"name": "installed-" + name, "frames": [], "opticalMedia": "detached",
                          "hostFixture": "read-only acceptance script only" if name == "first" else "detached"}

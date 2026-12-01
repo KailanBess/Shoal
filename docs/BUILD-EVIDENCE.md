@@ -1,6 +1,30 @@
 # Measured development build record
 
-Updated 2026-11-30. Evidence here distinguishes generated artifacts, observed application rendering and a usable booted desktop.
+Updated 2026-12-01. Evidence here distinguishes generated artifacts, observed application rendering and a usable booted desktop. Historical preview.2 evidence remains below; it must not be attributed to the newer seven-app candidate.
+
+## Seven-app preview.3 candidate: built, acceptance underway
+
+The [corrected retained build](https://github.com/KailanBess/Shoal/actions/runs/46681500905) produced `shoal-2026.12.01-x86_64.iso` from exact source `910d96f5e6e4e56a559f05cc442fa299b62a5a97`. The image is **3,960,143,872 bytes**, SHA-256 **`5aa3a5b4df9cbac7d738c6f45ee1ef03f6beac0bdb778153fbad173cc62e1c53`**. Its [ISO artifact](https://github.com/KailanBess/Shoal/actions/runs/46681500905/artifacts/15508110258), [build reports](https://github.com/KailanBess/Shoal/actions/runs/46681500905/artifacts/15507580818) and [separate native packages](https://github.com/KailanBess/Shoal/actions/runs/46681500905/artifacts/15506371481) are retained development artifacts, not a public release.
+
+The actual package inventory and independently downloaded archives identify all seven apps: Aquarium `0.1.0pre1-3`, FishBowl `1.34.0-2`, FishNet `0.1.0pre1-1`, FishTank `0.1.0pre3-1` and File Organizer / Device Inventory / Workspace Launcher `0.1.0pre1-2`. Their shared runtime, `shoal-system` and `shoal-installer 0.1.0pre3-2` bring the custom package set to ten. Native pacman and Konsole are present. Each package archive's length, SHA-256 and `.PKGINFO` identity were checked independently; FishBowl's pinned base and three overlay file hashes are retained. The package assets are unsigned development files and do not establish a signed custom update repository.
+
+The builder validates the selected signed Calamares package's nine audited configuration templates before compiling apps and again against the assembled root. Actual UI testing still found a missing mandatory slideshow setting in the first candidate, so that candidate was preserved as failure evidence and replaced. The corrected installer uses only its original local icon as a static slideshow and disables log uploads. [Actual corrected wizard frames](https://github.com/KailanBess/Shoal/actions/runs/46683393293/artifacts/15509196295), ZIP SHA-256 `b1c24c3dd47b910b620301684e2e2e4ee001642858816e296bb81c2ac5ec4210`, show Welcome, Location and Keyboard. A subsequent [real partition/user-form run](https://github.com/KailanBess/Shoal/actions/runs/46688031603/artifacts/15509928374), ZIP SHA-256 `b86f5d1c366575f2d722ba32d62d431577239ade547185e945c1eb24e38124b2`, selected only the newly created 40GiB virtual disk, with a 2GiB FAT EFI partition and 38GiB Btrfs root. It correctly refused Next on an incomplete generated password confirmation. Neither run is installation acceptance.
+
+Manual review of the first new-image recovery fixture found a separate **fixture ownership defect**: root-created intermediate `.local/share` directories prevented several normal-user apps from creating profiles. Aquarium reported access denied, FishNet displayed its preserved-profile error window, and some launch-attempt captures still showed a prior app. Its green guest script therefore does **not** qualify all seven apps. The corrected fixture explicitly owns/writes the XDG parents as the generated user and requires current-boot, PID-matched exact XWayland app windows and writable owned profiles before each capture. Actual display bodies still require review; a launch request or process alone never counts as a working app.
+
+The corrected [controlled recovery run 46697698264](https://github.com/KailanBess/Shoal/actions/runs/46697698264) passed six private-VM phases. Its artifact `15515183463`, ZIP SHA-256 `69bb667b8b80cebce512b13bed81594085ca0f4229c09c0f4d7d520706235040`, was independently downloaded and all fourteen restored/paired-restored app frames reviewed by two agents. All seven applications rendered their own current-boot UID/PID-matched windows with writable user profiles; the injected Inventory record persisted. This qualifies the controlled extraction/recovery scenario only.
+
+Actual [Calamares run 46697673701](https://github.com/KailanBess/Shoal/actions/runs/46697673701) reached its visible **All done** page. Its artifact `15516490377`, ZIP SHA-256 `25bd325d56825d94fdabfed8140ce5c7e9143c2199a373639baa24b72d39ce01`, then shows a firmware shell on the first disk-only boot. No installed-user login, actual UI Save or reboot acceptance is claimed. The [diagnostic receipt](https://raw.githubusercontent.com/KailanBess/Shoal/v0.1.0-preview.3/docs/evidence/preview3-910-diagnostic-receipt.json) binds retained metadata and hashes of locally preserved original screenshots to this superseded candidate. Diagnostic screenshots are not included in the source tree; installer completion and failed firmware boot must be assessed together.
+
+A separate [static trust audit](https://github.com/KailanBess/Shoal/actions/runs/46703585590) confirmed that the image ships vendor public seeds but no persistent installed pacman keyring. Live ephemeral initialization does not establish installed package-signing trust. A target-only offline initialization fix and an exact rebuilt image must pass trusted signed-input verification and tampered/unsigned negative checks before publication. Normal-user Save/reboot persistence and actual installed seven-app windows remain release gates. Physical hardware/controllers, Secure Boot, real online kernel upgrades, automatic interrupted-recovery repair and frozen-package reproducibility remain separate gates.
+
+## Controlled paired root/EFI recovery
+
+[Run 46670729933](https://github.com/KailanBess/Shoal/actions/runs/46670729933) completed six clean private-VM phases using source `debb8dd9c594876258fad7b3f94625f3b6556eed` and the unchanged older preview.2 ISO, with explicit helper-source injection because that image predates these packages. The [retained ZIP](https://github.com/KailanBess/Shoal/actions/runs/46670729933/artifacts/15503013393), SHA-256 `0f4e72d2ac3440d2b58d900b75335c453f234333d4e05ed35d0443487d2ab209`, was downloaded/hash-checked and its serial metadata and restored desktop/Aquarium/FishBowl frames independently reviewed by two agents. The [bounded receipt](evidence/paired-recovery-2026-12-01.json) records its scope.
+
+This scenario exercised actual checkpointed pacman fixture install/remove and completed journals, a subsequent real pacman transaction after database restoration, wrong-confirmation refusal and a separate live boot restoring a deliberately damaged private root/EFI pair. After a disk-only boot, fixed kernel/initramfs/EFI payload hashes matched the checkpoint, the previous damaged root and boot archive remained, and separate home data persisted. Current `loader/random-seed` was preserved rather than rewound, then legitimately rotated at boot. Read-only review used `rescue=nologreplay` with no writable fallback.
+
+This is controlled local-package and matching-payload recovery evidence. It is not Calamares, seven-app acceptance, a real online rolling kernel upgrade, power-loss atomicity, physical hardware or Secure Boot acceptance.
 
 ## Installed virtual-disk and recovery milestone
 
@@ -56,7 +80,7 @@ An earlier unchanged upstream baseline reached ISO generation, then its wrapper 
 
 Aquarium's native Linux subset passed its core checks and an actual Xvfb launch/render/lifetime smoke on an Ubuntu runner. The captured window contained 1,085 colors and was visually reviewed. This proves the application can render on that Linux test environment. It does not prove its launch or package observations inside the live ISO; Ubuntu correctly reports pacman unavailable.
 
-The suite's remaining five Linux applications and full Aquarium feature parity are still open in the [Linux acceptance ledger](LINUX-APPS.md).
+The older two-app preview does not establish the other five apps. Their newer native source/UI checks, Linux-specific capability limits and remaining image acceptance are tracked in the [Linux acceptance ledger](LINUX-APPS.md) and the current candidate section above.
 
 ## UEFI observation: working desktop and application launches
 
@@ -70,6 +94,6 @@ The same frames found two integration defects: Aquarium's installed-package resp
 
 ## Limits and publication
 
-The image is unsigned, package repositories were recorded rather than frozen, and installed-system persistence, updates/recovery, physical hardware, controllers and Secure Boot remain unqualified. No personal computer disk was attached or modified.
+The images are unsigned and repository inputs were recorded rather than frozen. Acceptance is limited to the exact source, image and scenario recorded above; physical hardware, controllers, Secure Boot, real online kernel upgrades and automatic power-loss repair remain unqualified. No personal computer disk was attached or modified.
 
 Owner publication authorization does not change the licenses of owner-written code or third-party components. Retain package notices and corresponding-source information when preparing binary assets. GitHub requires each release asset to be under 2 GiB; this image needs smaller parts with per-part hashes and an independently verified final ISO hash. [GitHub release limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).

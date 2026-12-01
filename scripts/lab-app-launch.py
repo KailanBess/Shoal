@@ -44,7 +44,7 @@ def owned_window(pid, expected):
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in TITLES or os.getuid() != 1000 or not os.environ.get('DISPLAY'):
         raise ValueError('Only the generated installed-lab user/session may launch this fixture')
-    if Path('/sys/block/vda/serial').read_text().strip() != 'SHOAL_LAB_ONLY' or Path('/run/archiso/bootmnt').exists():
+    if Path('/sys/block/vda/serial').read_text().strip() not in ('SHOAL_LAB_ONLY', 'SHOAL_CALAMARES_LAB') or Path('/run/archiso/bootmnt').exists():
         raise ValueError('Only the private installed QCOW2 lab is supported')
     app = sys.argv[1]
     root = Path('/home/shoal/.local/share/shoal-lab')

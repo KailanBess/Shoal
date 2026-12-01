@@ -26,6 +26,7 @@ pacman --config /etc/aquarium/pacman-query.conf --color never --query "${package
 pacman --config /etc/aquarium/pacman-query.conf --color never --query --check "${packages[@]}"
 pacman --version
 command -v konsole
+python /var/lib/shoal-calamares-check/check-installed-signatures.py
 shoal-system status
 df -h /boot
 find /boot -maxdepth 4 -type f -printf '%P %s bytes\n' | sort
@@ -35,6 +36,19 @@ for entry in /boot/loader/entries/*.conf; do
 done
 [[ $(stat -c '%U' /home/shoal) == shoal ]]
 export SHOAL_ACCEPTANCE_PHASE=$1
+python - <<'PY'
+import json,pathlib,stat,os
+phase=os.environ['SHOAL_ACCEPTANCE_PHASE']
+receipt=pathlib.Path('/var/lib/shoal-calamares-check/owned-windows-'+phase+'.json')
+metadata=receipt.lstat()
+assert stat.S_ISREG(metadata.st_mode) and metadata.st_uid==0 and metadata.st_size<=65536
+document=json.loads(receipt.read_text())
+assert document['bootId']==pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase=='first' else ['deviceinventory']
+assert [record['app'] for record in document['applications']]==expected
+assert all(record['uid']==1000 and record['state']=='window-observed' and record['profileWritable'] is True for record in document['applications'])
+print('SHOAL_CALAMARES_REQUIRED_APP_WINDOWS_PASSED')
+PY
 runuser -u shoal --preserve-environment -- python - <<'PY'
 import hashlib,json,os,pathlib
 root=pathlib.Path('/home/shoal/.local/share')

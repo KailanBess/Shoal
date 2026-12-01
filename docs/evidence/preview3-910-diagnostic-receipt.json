@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "910d96f5e6e4e56a559f05cc442fa299b62a5a97",
+  "buildRun": 46681500905,
+  "imageSha256": "5aa3a5b4df9cbac7d738c6f45ee1ef03f6beac0bdb778153fbad173cc62e1c53",
+  "controlledRecovery": {
+    "run": 46697698264,
+    "artifact": 15515183463,
+    "artifactSha256": "69bb667b8b80cebce512b13bed81594085ca0f4229c09c0f4d7d520706235040",
+    "result": "Six phases; seven actual PID-owned native windows after controlled recovery; frames reviewed by both agents. Extraction fixture is not Calamares installation or signed-repository trust."
+  },
+  "actualInstaller": {
+    "run": 46697673701,
+    "artifact": 15516490377,
+    "artifactSha256": "25bd325d56825d94fdabfed8140ce5c7e9143c2199a373639baa24b72d39ce01",
+    "result": "Actual packaged wizard reached All Done. Disk-only first boot reached firmware shell. Installed login/UI Save/reboot remain unqualified."
+  },
+  "files": [
+    {
+      "path": "preview3-910-calamares-incomplete.json",
+      "sha256": "2c97d54fe511f133d03d6576ae9d209c5ed7e03fc426d7e0cef153b96323e409"
+    },
+    {
+      "path": "preview3-910-controlled-recovery-observation.json",
+      "sha256": "d2d13c7cf46279709912400daaecd3e0a6da71000dd8e2965a03a1647fe973c1"
+    }
+  ],
+  "localDiagnosticScreenshots": {
+    "publication": "Not included in the source tree; original generated-VM screenshots preserved locally",
+    "files": [
+      {
+        "path": "preview3-910-calamares-completed.png",
+        "sha256": "e2f516e575246eb30d692f59b6c1222d7b375a03069d4e9f82f4023f6e5941e1"
+      },
+      {
+        "path": "preview3-910-failed-firmware-boot.png",
+        "sha256": "b68db3fdd7eddfce657776b8f1bf5f593e9c3f9c435e3c693f3fb874ab1d4262"
+      },
+      {
+        "path": "preview3-910-recovery-aquarium.png",
+        "sha256": "9c6562c2d86e7ff98d0149f2f1652a5d047929e697016f2d1946e24f10150354"
+      },
+      {
+        "path": "preview3-910-recovery-deviceinventory.png",
+        "sha256": "c9bdb320800da5f12a0f444376828c04ef9c1c888177b2391cde71da22b11025"
+      },
+      {
+        "path": "preview3-910-recovery-fileorganizer.png",
+        "sha256": "0913bdbf6fb4f713153524445ab3596cd26bd5a46acaa6695c283ff8430de3ce"
+      },
+      {
+        "path": "preview3-910-recovery-fishbowl.png",
+        "sha256": "0c864b85ce1dbe3fc9270d89dc7ee70d8a1e0c25a769940916a2415fa7f45729"
+      },
+      {
+        "path": "preview3-910-recovery-fishnet.png",
+        "sha256": "46fc84bf630b73a5b3fdbd0045c981785c16ae47e759e17f239b8ef7cd129c20"
+      },
+      {
+        "path": "preview3-910-recovery-fishtank.png",
+        "sha256": "e1f2c526827c79c9117a84abe4d5f3994dbf17006607cc15b6876891d7fc8089"
+      },
+      {
+        "path": "preview3-910-recovery-workspacelauncher.png",
+        "sha256": "4a30b0cd135d142acae9fe13350363995a0443be41cd33b46236d8fbd8a47f64"
+      }
+    ]
+  }
+}

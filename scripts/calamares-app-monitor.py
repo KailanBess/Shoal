@@ -1,0 +1,77 @@
+#!/usr/bin/python3
+"""Acceptance-only root observer of normal-user app windows; never launches apps."""
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import time
+
+APPS = ('deviceinventory', 'aquarium', 'fileorganizer', 'workspacelauncher', 'fishnet', 'fishtank', 'fishbowl')
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ('first', 'reboot') or os.geteuid() != 0:
+        raise ValueError('Expected disposable installed root observer phase')
+    if Path('/sys/block/vda/serial').read_text().strip() != 'SHOAL_CALAMARES_LAB' or Path('/run/archiso/bootmnt').exists():
+        raise ValueError('Only the new Calamares fixture disk is supported')
+    boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+    root = Path('/home/shoal/.local/share/shoal-lab')
+    sessions = subprocess.run(['/usr/bin/loginctl', 'list-sessions', '--no-legend', '--no-pager'], capture_output=True, text=True, check=True, timeout=10).stdout
+    graphical = []
+    for line in sessions.splitlines():
+        session = line.split()[0]
+        if not session.isalnum():
+            continue
+        properties = subprocess.run(['/usr/bin/loginctl', 'show-session', session, '--property=User,Type,VTNr'], capture_output=True, text=True, check=True, timeout=10).stdout
+        values = dict(line.split('=',1) for line in properties.splitlines() if '=' in line)
+        if values.get('User') == '1000' and values.get('Type') in ('wayland','x11'):
+            graphical.append(int(values['VTNr']))
+    if len(graphical) != 1 or not 1 <= graphical[0] <= 12:
+        raise ValueError('Expected one actual generated-user graphical session')
+    applications = APPS if sys.argv[1] == 'first' else APPS[:1]
+    with open('/dev/ttyS0', 'w', buffering=1) as console:
+        console.write('SHOAL_CALAMARES_GUI_VT=' + str(graphical[0]) + '\n')
+        records = []
+        for app in applications:
+            path = root / ('app-' + app + '.json')
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline:
+                if path.exists():
+                    value = path.lstat()
+                    if not stat.S_ISREG(value.st_mode) or value.st_uid != 1000 or value.st_size > 8192:
+                        raise ValueError('Unowned application observation')
+                    record = json.loads(path.read_text())
+                    if record.get('bootId') == boot:
+                        if record.get('state') == 'failed':
+                            raise RuntimeError(record)
+                        if record.get('state') == 'window-observed':
+                            break
+                time.sleep(.2)
+            else:
+                raise TimeoutError('Expected actual application window: ' + app)
+            if record['app'] != app or record['uid'] != 1000 or type(record['pid']) is not int or record['pid'] <= 1 or record['profileWritable'] is not True:
+                raise ValueError('Invalid application observation')
+            process = Path('/proc', str(record['pid']))
+            if process.stat().st_uid != 1000 or process.joinpath('stat').read_text().rsplit(') ',1)[1].split()[19] != record['startTicks']:
+                raise ValueError('Application process identity changed')
+            profile = root.parent / record['profile']
+            if '/' in record['profile'] or record['profile'] in ('.','..') or profile.is_symlink() or not profile.is_dir() or profile.stat().st_uid != 1000:
+                raise ValueError('Application profile ownership mismatch')
+            records.append(record)
+            console.write('SHOAL_CALAMARES_APP_WINDOW=' + json.dumps(record, ensure_ascii=True) + '\n')
+            console.write('SHOAL_CALAMARES_APP_READY=' + app + '\n')
+        receipt = Path('/var/lib/shoal-calamares-check/owned-windows-' + sys.argv[1] + '.json')
+        with receipt.open('x') as stream:
+            json.dump({'bootId': boot, 'applications': records}, stream)
+        console.write('SHOAL_CALAMARES_OWNED_WINDOWS_PASSED=' + sys.argv[1] + '\n')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception:
+        with open('/dev/ttyS0', 'w') as console:
+            console.write('SHOAL_CALAMARES_CHECK_FAILED owned-window-observer\n')
+        raise
