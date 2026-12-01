@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=File Organizer
+Name=Reef
+GenericName=File Manager
+Keywords=file organizer;file manager;compare;rename;
 Comment=Review file operations and compare contents
 Exec=fileorganizer
 Icon=aquarium-utilities

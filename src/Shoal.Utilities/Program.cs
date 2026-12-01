@@ -47,7 +47,7 @@ public sealed partial class UtilityWindow : Window
     private readonly string profile;
     public UtilityWindow(string mode)
     {
-        Title = mode switch { "inventory" => "Device Inventory", "workspaces" => "Workspace Launcher", _ => "File Organizer" };
+        Title = mode switch { "inventory" => "Sonar", "workspaces" => "Current", _ => "Reef" };
         Width = 1040; Height = 760; MinWidth = 640; MinHeight = 480; Background = Brush.Parse("#09151D");
         Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://Shoal.Utilities/Assets/Aquarium.ico")));
         profile = Paths.DataRoot(mode switch { "inventory" => "AquariumDeviceInventory", "workspaces" => "AquariumWorkspaceLauncher", _ => "AquariumFileOrganizer" });

@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Workspace Launcher
+Name=Current
+GenericName=Workspace Launcher
+Keywords=workspace launcher;application groups;workspaces;
 Comment=Review and launch local Linux application groups
 Exec=workspacelauncher
 Icon=aquarium-utilities

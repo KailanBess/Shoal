@@ -17,9 +17,9 @@ public static class Suite
         new SuiteApp("FishBowl", "fishbowl-shoal", "/usr/bin/fishbowl", "Your game library and Living Room interface."),
         new SuiteApp("FishNet", "fishnet-shoal", "/usr/bin/fishnet", "Media library and playback. Linux edition still in development."),
         new SuiteApp("FishTank", "fishtank-shoal", "/usr/bin/fishtank", "Linux security and recovery edition still in development."),
-        new SuiteApp("File Organizer", "aquarium-file-organizer", "/usr/bin/aquarium-file-organizer", "Linux file organization edition still in development."),
-        new SuiteApp("Device Inventory", "aquarium-device-inventory", "/usr/bin/aquarium-device-inventory", "Linux device records edition still in development."),
-        new SuiteApp("Workspace Launcher", "aquarium-workspace-launcher", "/usr/bin/aquarium-workspace-launcher", "Linux workspace edition still in development.")
+        new SuiteApp("Reef", "fileorganizer-shoal", "/usr/bin/fileorganizer", "File Organizer. Browse folders, compare files and review moves."),
+        new SuiteApp("Sonar", "deviceinventory-shoal", "/usr/bin/deviceinventory", "Device Inventory. Track devices, receipts, warranties and maintenance."),
+        new SuiteApp("Current", "workspacelauncher-shoal", "/usr/bin/workspacelauncher", "Workspace Launcher. Save and launch groups of Linux applications.")
     });
 }
 

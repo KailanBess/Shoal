@@ -11,7 +11,7 @@ cleanup() {
 trap cleanup EXIT
 export XDG_DATA_HOME="$fixture/data" LIBGL_ALWAYS_SOFTWARE=1
 for mode in inventory workspaces organizer inventory; do
-  case "$mode" in inventory) title='Device Inventory';; workspaces) title='Workspace Launcher';; organizer) title='File Organizer';; esac
+  case "$mode" in inventory) title='Sonar';; workspaces) title='Current';; organizer) title='Reef';; esac
   before=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null || true)
   [[ -z $before ]] || exit 1
   dotnet src/Shoal.Utilities/bin/Release/net10.0/Shoal.Utilities.dll "$mode" > "reports/utilities-ui/$mode.log" 2>&1 &

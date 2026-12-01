@@ -1,6 +1,6 @@
 # Native Linux utility editions
 
-Reference: Aquarium Windows source `ebdf5057ce7e12beea768c3f54e5f854674c5f9a` (0.16.0), utilities under `tools/`. Names and the existing aquatic form/list/action layout are retained. The native UI adapter is Avalonia 11.3.22, matching the existing Aquarium/FishBowl Linux framework. The source stays in Shoal; Windows applications are unchanged.
+Reference: Aquarium Windows source `ebdf5057ce7e12beea768c3f54e5f854674c5f9a` (0.16.0), utilities under `tools/`. Reef handles file organization, Sonar handles device records, and Current launches workspaces. The existing aquatic form/list/action layout is retained. The native UI adapter is Avalonia 11.3.22, matching the existing Aquarium/FishBowl Linux framework. The source stays in Shoal; Windows applications are unchanged.
 
 ## Capability ledger
 

@@ -1,6 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Device Inventory
+Name=Sonar
+GenericName=Device Manager
+Keywords=device inventory;device manager;warranty;maintenance;
 Comment=Device, warranty, maintenance and receipt references
 Exec=deviceinventory
 Icon=aquarium-utilities

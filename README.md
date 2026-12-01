@@ -18,9 +18,9 @@ Shoal OS is a fish-themed Linux gaming distribution in development for PCs and h
 
 ## Built-in Linux applications
 
-The complete Shoal system will include Linux editions of **Aquarium, FishBowl, FishNet, FishTank, File Organizer, Device Inventory and Workspace Launcher**. These are built-in OS applications, with Linux packaging and adaptations maintained here. FishBowl-first prototypes are intermediate milestones, not the complete suite. See [Linux editions and acceptance requirements](docs/LINUX-APPS.md). These editions are not all implemented yet.
+The complete Shoal system will include Linux editions of **Aquarium, FishBowl, FishNet, FishTank, Reef (File Organizer), Sonar (Device Inventory) and Current (Workspace Launcher)**. These are built-in OS applications, with Linux packaging and adaptations maintained here. FishBowl-first prototypes are intermediate milestones, not the complete suite. See [Linux editions and acceptance requirements](docs/LINUX-APPS.md). These editions are not all implemented yet.
 
-Existing apps retain their names and established shell/UI designs; the work is to port them to Linux. New apps and system interfaces use fish, ocean or body-of-water themed names and visuals. See the [naming and visual direction](docs/LINUX-APPS.md#naming-and-visual-direction).
+Aquarium, FishBowl, FishNet and FishTank retain their names and established designs. New apps and system interfaces use fish, ocean or body-of-water themed names and visuals. See the [naming and visual direction](docs/LINUX-APPS.md#naming-and-visual-direction).
 
 ## Project boundaries
 

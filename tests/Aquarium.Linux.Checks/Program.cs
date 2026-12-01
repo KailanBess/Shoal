@@ -18,5 +18,15 @@ Check(PackageObservations.ParseUpdates(0, "linux ?? -> 6.2-1\n", "").State == Av
 Check(PackageObservations.ParseUpdates(0, new string('x', 131073), "").State == Availability.Unknown, "oversized update response");
 try { PackageObservations.ParsePackage("--root=/", 0, "", ""); throw new Exception("accepted option as package"); } catch (ArgumentException) { checks++; }
 Check(Suite.Apps.Count == 7 && Suite.Apps.Select(app => app.Package).Distinct().Count() == 7, "fixed suite identities");
+foreach (var (name, packageName, executable) in new[]
+{
+    ("Reef", "fileorganizer-shoal", "/usr/bin/fileorganizer"),
+    ("Sonar", "deviceinventory-shoal", "/usr/bin/deviceinventory"),
+    ("Current", "workspacelauncher-shoal", "/usr/bin/workspacelauncher")
+})
+{
+    Check(Suite.Apps.Any(app => app.Name == name && app.Package == packageName && app.Executable == executable),
+        $"catalog matches the installed {name} package and launcher");
+}
 if (!OperatingSystem.IsLinux()) Check((await PackageObservations.QueryAsync(package, CancellationToken.None)).State == Availability.Unsupported, "unsupported platform");
 Console.WriteLine($"{checks} Aquarium Linux package-observation checks passed.");
