@@ -66,6 +66,13 @@ class InstalledObserverChecks(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 module.wait_marker(Process(), serial, "expected-success", 1)
 
+    def test_firmware_shell_is_reported_without_waiting_guest_deadline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            serial = Path(directory) / "serial.log"
+            serial.write_text("UEFI Interactive Shell v2.2\nShell>")
+            with self.assertRaisesRegex(RuntimeError, "firmware shell"):
+                module.wait_marker(None, serial, "expected-success", 1500)
+
 
 if __name__ == "__main__":
     unittest.main()

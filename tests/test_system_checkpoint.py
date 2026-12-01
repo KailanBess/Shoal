@@ -11,6 +11,25 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_reviewed_single_package_operations_delegate_normal_pacman_semantics(self):
+        self.assertEqual(system.transaction_command('install', 'extra/konsole'),
+                         ['/usr/bin/pacman', '--sync', '--refresh', '--sysupgrade', '--', 'extra/konsole'])
+        self.assertEqual(system.transaction_command('remove', 'fileorganizer-shoal'),
+                         ['/usr/bin/pacman', '--remove', '--', 'fileorganizer-shoal'])
+        self.assertEqual(system.transaction_command('upgrade'), ['/usr/bin/pacman', '--sync', '--refresh', '--sysupgrade'])
+        self.assertIsNone(system.transaction_command('checkpoint'))
+        self.assertIsNone(system.transaction_command('status'))
+
+    def test_package_requests_reject_options_extra_targets_and_unreviewed_identifiers(self):
+        for action, target in [('install', None), ('install', 'konsole'), ('install', 'extra/--noconfirm'),
+                               ('install', 'extra/konsole extra/bash'), ('install', 'extra/../bash'),
+                               ('install', 'extra/bash\n--noconfirm'), ('install', '/extra/bash'),
+                               ('install', 'extra/bash/more'), ('remove', 'extra/bash'), ('remove', '-Rns'),
+                               ('remove', 'bash pacman'), ('remove', None), ('upgrade', 'extra/bash'),
+                               ('status', 'bash'), ('checkpoint', 'bash'), ('unsupported', None)]:
+            with self.subTest(action=action, target=target), self.assertRaises(ValueError):
+                system.transaction_command(action, target)
+
     def test_failed_unmount_keeps_mount_tree_and_never_recursively_cleans(self):
         import subprocess
         with tempfile.TemporaryDirectory() as directory:
@@ -33,6 +52,20 @@ class SystemCheckpointChecks(unittest.TestCase):
                        "systemPrograms": mount, "systemConfiguration": mount}
         with self.assertRaises(ValueError):
             system.checkpoint(observation)
+
+    def test_nested_or_wrong_filesystem_home_is_refused_before_mount(self):
+        import copy
+        mount = {"fstype": "btrfs", "target": "/", "source": "/dev/vda2[/@]", "fsroot": "/@", "uuid": "aaaa-bbbb"}
+        observation = {"root": mount, "liveSession": False, "packageDatabase": mount, "systemPrograms": mount, "systemConfiguration": mount,
+                       "boot": {"target": "/boot", "fstype": "vfat", "uuid": "EEEE-FFFF"},
+                       "home": {"target": "/home", "fstype": "btrfs", "uuid": "aaaa-bbbb", "fsroot": "/@home"}}
+        for key, value in [('fsroot', '/@/home'), ('uuid', 'another-home'), ('fstype', 'ext4')]:
+            changed = copy.deepcopy(observation)
+            changed['home'][key] = value
+            with self.subTest(key=key), patch.object(system, 'mounted_top') as mount_top:
+                with self.assertRaises(ValueError):
+                    system.checkpoint(changed)
+                mount_top.assert_not_called()
 
     def test_captured_transient_lock_is_removed_only_for_exact_checkpoint_pid(self):
         with tempfile.TemporaryDirectory() as directory:

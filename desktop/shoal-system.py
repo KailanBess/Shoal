@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Installed-system observations and reviewed full upgrades with recovery evidence.
 
-Does not restore snapshots, modify firmware, reboot, install an OS or back up home.
+Does not modify firmware, reboot, install an OS or back up home. Paired offline
+recovery is a separate explicit shoal-recovery command from a live image.
 """
 import argparse
 from contextlib import contextmanager
@@ -27,7 +28,7 @@ def command(arguments, timeout=60):
 
 def mount_info(path):
     values = json.loads(command(["/usr/bin/findmnt", "--json", "--target", path,
-                                 "--output", "SOURCE,FSTYPE,FSROOT,TARGET"]))["filesystems"]
+                                 "--output", "SOURCE,FSTYPE,FSROOT,TARGET,UUID,PARTUUID"]))["filesystems"]
     if len(values) != 1:
         raise ValueError("Ambiguous mount observation")
     return values[0]
@@ -133,10 +134,17 @@ def checkpoint(observation):
         if observation[key].get("target") != "/" or observation[key].get("source") != observation["root"].get("source"):
             raise ValueError("Package database, system programs and configuration must be covered by the same root snapshot")
     # An EFI backup that silently includes the whole root is not meaningful.
-    if observation["boot"].get("target") != "/boot":
-        raise ValueError("This checkpoint edition requires a separately mounted /boot")
+    if observation["boot"].get("target") != "/boot" or observation["boot"].get("fstype") != "vfat":
+        raise ValueError("This checkpoint edition requires a separately mounted FAT EFI /boot")
     if observation["home"].get("target") != "/home":
         raise ValueError("This checkpoint edition requires a separately mounted /home")
+    for mount in (observation["root"], observation["boot"]):
+        if not re.fullmatch(r"[A-Za-z0-9-]{4,64}", mount.get("uuid") or ""):
+            raise ValueError("Stable root and EFI filesystem UUIDs are required")
+    if not re.fullmatch(r"/@[A-Za-z0-9_-]{0,47}", observation["root"].get("fsroot") or ""):
+        raise ValueError("This checkpoint edition requires a single named root subvolume")
+    if observation["root"]["fsroot"] in ("/@home", "/@shoal-recovery") or observation["home"].get("fstype") != "btrfs" or observation["home"].get("fsroot") != "/@home" or observation["home"].get("uuid") != observation["root"]["uuid"]:
+        raise ValueError("This checkpoint edition requires disjoint top-level root and @home subvolumes on the same Btrfs filesystem")
     identifier = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12]
     with mounted_top(source) as top:
         observed = mount_info(str(top))
@@ -146,10 +154,10 @@ def checkpoint(observation):
         protected_directory(storage)
         destination = storage / identifier
         destination.mkdir(mode=0o700)
-        record = {"schemaVersion": 1, "id": identifier, "state": "incomplete",
+        record = {"schemaVersion": 2, "id": identifier, "state": "incomplete",
                   "createdUtc": datetime.now(timezone.utc).isoformat(), "mounts": observation,
                   "rootSnapshot": "root", "bootArchive": "boot.tar", "userDataIncluded": False,
-                  "restore": "manual-offline-review-required"}
+                  "restore": "explicit-shoal-recovery-review-and-restore-from-live-image"}
         record_path = destination / "checkpoint.json"
         write_record(record_path, record)
         with package_database_lock():
@@ -173,11 +181,38 @@ def checkpoint(observation):
                 "state": "complete", "bootSha256": digest}
 
 
+def transaction_command(action, package=None):
+    """Validate the complete request before any observation, mount or mutation."""
+    package_name = r"[a-z0-9][a-z0-9@._+-]{0,199}"
+    if action in ("status", "checkpoint"):
+        if package is not None:
+            raise ValueError("This action accepts no package operand")
+        return None
+    if action == "upgrade":
+        if package is not None:
+            raise ValueError("A full upgrade accepts no package operand")
+        return ["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade"]
+    if action == "install":
+        if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}/" + package_name, package):
+            raise ValueError("Install requires one reviewed repository/package identifier")
+        return ["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade", "--", package]
+    if action == "remove":
+        if not isinstance(package, str) or not re.fullmatch(package_name, package):
+            raise ValueError("Remove requires one reviewed package identifier, without a repository")
+        return ["/usr/bin/pacman", "--remove", "--", package]
+    raise ValueError("Unsupported system transaction")
+
+
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("status", "checkpoint", "upgrade"))
+    parser.add_argument("action", choices=("status", "checkpoint", "upgrade", "install", "remove"))
+    parser.add_argument("--package", action="append", default=[])
     arguments = parser.parse_args()
+    if len(arguments.package) > 1:
+        parser.error("Only one reviewed package target is accepted")
+    package = arguments.package[0] if arguments.package else None
+    transaction_arguments = transaction_command(arguments.action, package)
     observation = status()
     if arguments.action == "status":
         print(json.dumps(observation, indent=2))
@@ -195,22 +230,23 @@ def main():
         fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
         prepared = checkpoint(observation)
         print(json.dumps({"checkpoint": prepared}), flush=True)
-        if arguments.action == "upgrade":
+        if transaction_arguments is not None:
             history = Path("/var/lib/shoal-system")
             protected_directory(history)
             record_path = history / (prepared["id"] + ".json")
-            transaction = {"schemaVersion": 1, "checkpoint": prepared, "upgrade": "starting", "exitCode": None}
+            transaction = {"schemaVersion": 2, "action": arguments.action, "package": package,
+                           "checkpoint": prepared, "state": "starting", "exitCode": None}
             write_record(record_path, transaction)
-            print("Recovery checkpoint is complete. Review pacman's full system transaction below. User data is not backed up.", flush=True)
+            print("Recovery checkpoint is complete. Review pacman's " + arguments.action + " transaction below. User data is not backed up.", flush=True)
             # Keep pacman's own interactive review/authentication semantics. No
             # partial package upgrades, unattended acceptance or reboot follows.
             try:
-                result = subprocess.run(["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade"], check=False).returncode
-                transaction.update(upgrade="completed" if result == 0 else "failed-or-declined", exitCode=result)
+                result = subprocess.run(transaction_arguments, check=False).returncode
+                transaction.update(state="completed" if result == 0 else "failed-or-declined", exitCode=result)
                 return result
             finally:
-                if transaction["upgrade"] == "starting":
-                    transaction["upgrade"] = "interrupted"
+                if transaction["state"] == "starting":
+                    transaction["state"] = "interrupted"
                 write_record(record_path, transaction)
     return 0
 

@@ -26,10 +26,10 @@ jobs:
           node scripts/validate-foundation.mjs
           node --test tests/*.test.mjs
           node --check scripts/stage-preview.mjs
-          python -m py_compile desktop/shoal-welcome.py
+          python -m py_compile desktop/shoal-welcome.py desktop/shoal-system.py desktop/shoal-recovery.py
           python -m py_compile desktop/shoal-installer.py desktop/shoal-install-finalize.py scripts/check-installer-profile.py
           python -m unittest discover -s tests -p 'test_*.py'
-          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD; do bash -n "$file"; done
+          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh scripts/recover-lab.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD; do bash -n "$file"; done
           node scripts/validate-release-request.mjs
           node --check scripts/publish-preview.mjs
           node --check scripts/verify-public-download.mjs
