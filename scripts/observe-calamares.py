@@ -92,6 +92,7 @@ def type_text(qmp, text, enter=False):
     for character in text:
         code = punctuation.get(character, character.lower())
         observer.send_key(qmp, *(["shift", code] if character.isupper() else [code]))
+        time.sleep(.2)
     if enter:
         observer.send_key(qmp, "ret")
 
@@ -151,7 +152,7 @@ def wait_check(process, serial, marker, seconds=360):
     raise TimeoutError("Installed guest check deadline")
 
 
-PASSWORD = "M7zQ4vN9pL2xR8cT"  # Public generated fixture; networkless disposable VM only.
+PASSWORD = "m7zq4v-n9pl2xr8c"  # Public generated fixture; no Shift chords, no real credential.
 
 
 def authenticate_command(qmp, command):
@@ -180,9 +181,22 @@ def install_ui(qmp, process, output, result):
         observer.send_key(qmp, "ctrl", "a")
         time.sleep(.5)
         type_text(qmp, value)
-        time.sleep(.5)
+        time.sleep(2)
         observer.capture(qmp, output, 'users-field-%d' % index, result)
     time.sleep(2)
+    observer.capture(qmp, output, 'users-complete', result)
+    with Image.open(output / 'users-complete.png') as image:
+        for name, box, expected in (('full-name',(329,153,520,173),'shoal'),
+                                    ('login-name',(329,213,520,233),'shoal'),
+                                    ('host-name',(329,273,520,293),'shoalvm')):
+            region=image.crop(box)
+            filename=output/('assert-'+name+'.png')
+            region.resize((region.width*3,region.height*3),Image.Resampling.LANCZOS).save(filename)
+            observed=subprocess.run(['tesseract',str(filename),'stdout','--psm','7','-c',
+                                      'tessedit_char_whitelist=abcdefghijklmnopqrstuvwxyz0123456789-'],
+                                     capture_output=True,text=True,check=True,timeout=30).stdout.strip()
+            if observed!=expected:
+                raise ValueError('Generated user field did not match: '+name)
     click_text(qmp, output, "Next", "users-populated", result, navigation=True)
     observer.capture(qmp, output, "installation-summary", result)
     click_text(qmp, output, "Install", "summary-reviewed", result, navigation=True)
@@ -220,7 +234,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
         # avoid relying on low-contrast placeholder OCR again.
         locate_text(qmp, output, "Inventory", "inventory-empty", result, lower=False, bounds=(320,0,960,40))
         click_at(qmp, 1280,800,640,403)
-        type_text(qmp, "Calamares saved device")
+        type_text(qmp, "calamares saved device")
         click_text(qmp, output, "Save", "inventory-entered", result)
     observer.capture(qmp, output, "inventory-persisted", result)
     observer.send_key(qmp, "ctrl", "q")

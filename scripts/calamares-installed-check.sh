@@ -42,7 +42,7 @@ assert inventory.is_file() and not inventory.is_symlink()
 assert inventory.stat().st_uid==os.getuid()
 document=json.loads(inventory.read_text())
 assert document['Version']==1
-assert any(item.get('Name')=='Calamares saved device' for item in document['Records'])
+assert any(item.get('Name')=='calamares saved device' for item in document['Records'])
 receipt=root/'shoal-calamares-persistence.json'
 observed=hashlib.sha256(inventory.read_bytes()).hexdigest()
 if os.environ['SHOAL_ACCEPTANCE_PHASE']=='first':
