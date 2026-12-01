@@ -10,6 +10,8 @@ using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using FishTank.Linux.Core;
 using System.Security.Cryptography;
+using Shoal.Shared.UI;
+using Shoal.Utilities.Core;
 
 namespace FishTank.Linux;
 
@@ -38,11 +40,28 @@ public sealed class TankWindow : Window
     private bool busy;
     private string? record, backup, selectedScan;
     private readonly TextBox passphrase = new() { Watermark = "Recovery passphrase", PasswordChar = '●', MaxLength = 1024, MinWidth = 240 };
+    private readonly CornerLauncher corner;
+    private WindowState lastState = WindowState.Normal;
 
     public TankWindow(string? recoveryFile = null)
     {
         Title = "FishTank"; Width = 1060; Height = 760; MinWidth = 640; MinHeight = 460; Background = Brush.Parse("#0b1925");
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://FishTank.Linux/Assets/app.ico")));
+        using var cornerArtwork = AssetLoader.Open(new Uri("avares://FishTank.Linux/Assets/app.ico"));
+        corner = new CornerLauncher(this, "FishTank", Path.Combine(Paths.DataRoot("FishTankLinux"), "corner-v1.json"),
+            cornerArtwork, 3, value => status.Text = value, () =>
+            {
+                passphrase.Text = "";
+                if (!busy) Render("Overview");
+                WindowState = lastState; Show(); Activate();
+                return Task.CompletedTask;
+            });
+        PropertyChanged += (_, change) =>
+        {
+            if (change.Property != WindowStateProperty) return;
+            if (WindowState == WindowState.Minimized) passphrase.Text = "";
+            else lastState = WindowState;
+        };
         var menu = new StackPanel { Spacing = 10, Margin = new Thickness(16) };
         menu.Children.Add(Text("FishTank", 28)); menu.Children.Add(Text("Linux security companion"));
         foreach (string page in new[] { "Overview", "Permissions", "File scan", "Recovery", "Support", "Settings" })
@@ -54,7 +73,11 @@ public sealed class TankWindow : Window
         Grid.SetColumn(area, 1); grid.Children.Add(area); Content = grid;
         Closed += (_, _) => { lifetime.Cancel(); scanner?.Cancel(); passphrase.Text = ""; };
         backup = recoveryFile == null ? null : Path.GetFullPath(recoveryFile);
-        KeyDown += (_, key) => { if (!busy && key.KeyModifiers == KeyModifiers.Alt && key.Key >= Key.D1 && key.Key <= Key.D6) { Render(new[] { "Overview", "Permissions", "File scan", "Recovery", "Support", "Settings" }[(int)key.Key - (int)Key.D1]); key.Handled = true; } };
+        KeyDown += (_, key) =>
+        {
+            if (key.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift) && key.Key == Key.M) { corner.SetEnabled(!corner.Enabled); key.Handled = true; }
+            if (!busy && key.KeyModifiers == KeyModifiers.Alt && key.Key >= Key.D1 && key.Key <= Key.D6) { Render(new[] { "Overview", "Permissions", "File scan", "Recovery", "Support", "Settings" }[(int)key.Key - (int)Key.D1]); key.Handled = true; }
+        };
         Render(backup == null ? "Overview" : "Recovery");
     }
     private static TextBlock Text(string value, double size = 14) => new() { Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap, Foreground = Brush.Parse("#e5f4fa") };
@@ -134,6 +157,8 @@ public sealed class TankWindow : Window
         }
         else
         {
+            body.Children.Add(corner.Option());
+            if (corner.Warning != null) Note(corner.Warning);
             Note("FishTank runs as your normal desktop user. Scans and recovery operations are explicit; no passphrase, background upload or privileged GUI is enabled.");
             Note("Linux uses native service/permission evidence and authenticated record copies. Windows Defender, DPAPI vaults, Windows permissions history and Windows app-lock/MFA records are not imported or presented as Linux protection.");
             Note("System updates and Btrfs/EFI checkpoints are reviewed separately through Aquarium and shoal-system. An application recovery copy is not a system snapshot or a backup of game libraries.");

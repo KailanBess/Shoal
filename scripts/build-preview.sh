@@ -68,7 +68,12 @@ mkdir -p build/fishbowl build/packages
 cp packages/fishbowl/PKGBUILD build/fishbowl/
 cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishbowl/
 cp -a .cache/fishbowl build/fishbowl/source
+mkdir -p build/fishbowl/shoal
+git archive HEAD src/FishBowl.Corner.Core src/FishTank.Linux.Core src/Shoal.Utilities.Core src/Shared.Avalonia tests/FishBowl.Corner.Checks | tar -x -C build/fishbowl/shoal
+python scripts/apply-fishbowl-corner.py build/fishbowl/source /work --references /work/build/fishbowl/shoal
+cp build/fishbowl/source/SHOAL-CORNER-OVERLAY.json build/reports/fishbowl-corner-overlay.json
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/fishbowl/SOURCE-NOTICE.txt",`FishBowl source: ${c.fishbowl.repository}\nCommit: ${c.fishbowl.commit}\nDevelopment build for the source owner. Redistribution/license review remains open.\nThird-party runtime and Avalonia notices remain in the published payload.\n`);'
+printf 'Native corner overlay: exact Shoal commit %s, patches/fishbowl and src/FishBowl.Corner.Core. Pinned FishBowl base above is retained; this package includes reviewed Shoal source changes.\n' "$(git rev-parse HEAD)" >> build/fishbowl/SOURCE-NOTICE.txt
 chown -R shoal-build:shoal-build build/fishbowl
 runuser -u shoal-build -- bash -c 'cd /work/build/fishbowl && makepkg --noconfirm --nodeps'
 mapfile -t packages < <(find build/fishbowl -maxdepth 1 -type f -name 'fishbowl-shoal-*.pkg.tar.zst')
@@ -105,6 +110,7 @@ done
 mkdir -p build/system
 cp packages/system/PKGBUILD build/system/
 git show HEAD:desktop/shoal-system.py > build/system/shoal-system.py
+git show HEAD:desktop/shoal-recovery.py > build/system/shoal-recovery.py
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nInstalled-system checkpoint and reviewed upgrade helper. Standard Python library dependencies retain Python licensing.\n' "$(git rev-parse HEAD)" > build/system/SOURCE-NOTICE.txt
 chown -R shoal-build:shoal-build build/system
 runuser -u shoal-build -- bash -c 'cd /work/build/system && makepkg --noconfirm --nodeps'

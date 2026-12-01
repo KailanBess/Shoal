@@ -6,10 +6,11 @@ arch=('any')
 url='https://github.com/KailanBess/Shoal'
 license=('custom:owner-source-and-component-notices')
 depends=('python' 'btrfs-progs' 'pacman' 'util-linux' 'tar' 'aquarium-shoal')
-source=('shoal-system.py' 'SOURCE-NOTICE.txt')
-sha256sums=('SKIP' 'SKIP')
+source=('shoal-system.py' 'shoal-recovery.py' 'SOURCE-NOTICE.txt')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 package() {
   install -Dm755 "$srcdir/shoal-system.py" "$pkgdir/usr/bin/shoal-system"
+  install -Dm755 "$srcdir/shoal-recovery.py" "$pkgdir/usr/bin/shoal-recovery"
   install -Dm644 "$srcdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
 }
