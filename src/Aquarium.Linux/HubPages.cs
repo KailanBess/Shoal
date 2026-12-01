@@ -108,6 +108,8 @@ public sealed partial class AquariumWindow
         else
         {
             body.Children.Add(corner.Option());
+            body.Children.Add(Button("Open terminal", () => Launch("/usr/bin/konsole")));
+            body.Children.Add(Label("Shoal includes the standard pacman command-line package manager. Use the terminal for its normal commands; system package changes use ordinary administrator authentication.", 14, true));
             body.Children.Add(Button("Open desktop settings", () => Launch("/usr/bin/systemsettings")));
             body.Children.Add(Button("Open system information", () => Launch("/usr/bin/kinfocenter")));
             body.Children.Add(Button("Review installed-system status", () => Launch("/usr/bin/konsole", "--hold", "-e", "/usr/bin/shoal-system", "status")));
@@ -137,7 +139,6 @@ public sealed partial class AquariumWindow
     private void RenderStore()
     {
         body.Children.Add(Label("The native suite is included in the Shoal image. Additional packages must come from reviewed signed repositories or local Linux archives. Windows release ZIPs cannot install Linux editions. A remote signed Shoal app repository has not been configured for this preview."));
-        RenderRepositories();
         foreach (var app in Suite.Apps) body.Children.Add(Card(Label(app.Name + " · " + app.Package + "\n" + app.Description)));
         body.Children.Add(AsyncButton("Review local Linux package…", async token =>
         { string? path = await PickOne("Choose a native .pkg.tar.zst suite package"); if (path == null) return; offline = await OfflinePackages.Review(path, token); Log("offline-reviewed"); Render(); }));
