@@ -102,6 +102,37 @@ def main():
             raise ValueError("Expected one regular retained ISO")
         subprocess.run(["xorriso", "-osirrox", "on", "-indev", str(images[0]), "-extract", "/arch/x86_64/airootfs.sfs", str(root / "airootfs.sfs")], check=True, capture_output=True, timeout=180)
         image = root / "airootfs.sfs"
+        # Read only the public bootloader implementation actually shipped in
+        # this retained SquashFS. No module is imported or executed.
+        module = "usr/lib/calamares/modules/bootloader"
+        listing = run(["unsquashfs", "-ll", "-no-progress", str(image), module])
+        prefix = "squashfs-root/" + module + "/"
+        members = []
+        for line in listing.stdout.decode("utf-8", "replace").splitlines():
+            if prefix not in line or not line.startswith("-"):
+                continue
+            name = module + "/" + line.split(prefix, 1)[1]
+            if not re.fullmatch(r"usr/lib/calamares/modules/bootloader/[A-Za-z0-9_.+-]+", name):
+                raise ValueError("Unexpected bootloader source member")
+            if name.endswith((".py", ".conf")):
+                members.append(name)
+        if module + "/main.py" not in members or len(members) > 50:
+            raise ValueError("Missing or excessive shipped bootloader source")
+        bootloader = reports / "bootloader"
+        bootloader.mkdir()
+        output["bootloaderPublicSources"] = []
+        for name in sorted(members):
+            value = run(["unsquashfs", "-cat", str(image), name])
+            if value.returncode or len(value.stdout) > 2 * 1024 * 1024:
+                raise ValueError("Cannot read bounded bootloader source")
+            (bootloader / Path(name).name).write_bytes(value.stdout)
+            output["bootloaderPublicSources"].append({"path": name, "bytes": len(value.stdout), "sha256": hashlib.sha256(value.stdout).hexdigest()})
+        identity = "var/lib/pacman/local/calamares-3.4.2-6/desc"
+        value = run(["unsquashfs", "-cat", str(image), identity])
+        if value.returncode or len(value.stdout) > 128 * 1024:
+            raise ValueError("Missing exact installed Calamares identity")
+        (bootloader / "installed-package-desc.txt").write_bytes(value.stdout)
+        output["calamaresInstalledIdentity"] = {"path": identity, "sha256": hashlib.sha256(value.stdout).hexdigest(), "fields": parse_desc(value.stdout.decode())}
         output["filesystemMetadata"] = [observed_file(image, name) for name in METADATA]
         output["publicFiles"] = []
         public_root = root / "public-files"
