@@ -54,6 +54,64 @@ def drop(name):
         path.unlink()
 
 
+def require_persistent_keyring(path, mountinfo):
+    # A live tmpfs/bind mount must never receive an installed machine's keys.
+    # The fixed path has no escaped characters in /proc/self/mountinfo.
+    if any(len(fields := line.split()) >= 6 and fields[4] == str(path)
+           for line in mountinfo.splitlines()):
+        raise ValueError("Installer keyring must use persistent target storage")
+    if path.is_symlink():
+        raise ValueError("Linked installer keyring")
+    if path.exists():
+        value = path.lstat()
+        if not stat.S_ISDIR(value.st_mode) or value.st_uid != 0 or value.st_mode & 0o022:
+            raise ValueError("Unprotected installer keyring")
+        # Check metadata only; private key contents are never copied or logged.
+        for child in path.iterdir():
+            if child.is_symlink() or child.lstat().st_uid != 0:
+                raise ValueError("Linked or unowned installer keyring entry")
+
+
+def initialize_keyring_commands():
+    directory = "/etc/pacman.d/gnupg"
+    environment = {"PATH": "/usr/bin", "HOME": "/root", "LC_ALL": "C.UTF-8"}
+    completed = False
+    try:
+        # --init generates a unique local key inside this installed target.
+        # --populate imports/local-signs packaged public seeds without a network.
+        subprocess.run(["/usr/bin/pacman-key", "--gpgdir", directory, "--init"],
+                       check=True, timeout=180, env=environment)
+        subprocess.run(["/usr/bin/pacman-key", "--gpgdir", directory, "--populate", "archlinux", "cachyos"],
+                       check=True, timeout=180, env=environment)
+        completed = True
+    finally:
+        # Restrict daemon cleanup to this target homedir. A cleanup failure must
+        # not replace the original initialization/population error.
+        try:
+            subprocess.run(["/usr/bin/gpgconf", "--homedir", directory, "--kill", "all"],
+                           check=True, timeout=30, env=environment)
+        except (OSError, subprocess.SubprocessError):
+            if completed:
+                raise
+
+
+def populate_persistent_keyring():
+    path = Path("/etc/pacman.d/gnupg")
+    protected_parent(path)
+    require_persistent_keyring(path, Path("/proc/self/mountinfo").read_text())
+    for vendor in ("archlinux", "cachyos"):
+        for suffix in (".gpg", "-trusted", "-revoked"):
+            seed = Path("/usr/share/pacman/keyrings") / (vendor + suffix)
+            protected_parent(seed)
+            value = seed.lstat()
+            if (not stat.S_ISREG(value.st_mode) or value.st_uid != 0 or value.st_mode & 0o022
+                    or value.st_size > 8 * 1024 * 1024 or (suffix != "-revoked" and value.st_size == 0)):
+                raise ValueError("Missing or unprotected packaged public keyring seed")
+    path.mkdir(mode=0o700, exist_ok=True)
+    path.chmod(0o700)
+    initialize_keyring_commands()
+
+
 def prepare():
     for name in (
         "/etc/mkinitcpio.conf.d/archiso.conf", "/etc/mkinitcpio.d/linux.preset",
@@ -108,6 +166,10 @@ def finish(info):
                               check=True, capture_output=True, text=True, timeout=30).stdout
     subprocess.run(["/usr/bin/pacman", "--config", "/etc/aquarium/pacman-query.conf", "--query", "--check", *packages], check=True, timeout=60)
     prepare()
+    # The live keyring is ephemeral and was deliberately not included in the
+    # SquashFS. Populate a persistent, machine-local ring before installation
+    # can report success. This also preserves normal pacman signature policy.
+    populate_persistent_keyring()
     for name in ("/etc/plasmalogin.conf", "/etc/plasmalogin.conf.d/autologin.conf"):
         path = Path(name)
         if path.is_file() and re.search(r"^User\s*=\s*liveuser\s*$", path.read_text(), re.MULTILINE):
