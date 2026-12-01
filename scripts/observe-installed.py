@@ -41,6 +41,8 @@ def wait_marker(process, serial, marker, limit):
         text = serial.read_text(errors="replace") if serial.exists() else ""
         if "SHOAL_LAB_INSTALL_FAILED" in text or "SHOAL_LAB_BOOT_FAILED" in text:
             raise RuntimeError("Guest acceptance failed; inspect retained serial log")
+        if "UEFI Interactive Shell" in text and "Shell>" in text:
+            raise RuntimeError("Guest entered firmware shell instead of the requested OS; inspect retained serial log")
         if marker in text:
             return
         if process.poll() is not None:
@@ -74,6 +76,9 @@ def run_phase(arguments, output, name, result, install=False):
             if install:
                 time.sleep(90)
                 observer.capture(qmp, phase, "live-before-install", phase_result)
+                boot_text = serial.read_text(errors="replace") if serial.exists() else ""
+                if "UEFI Interactive Shell" in boot_text and "Shell>" in boot_text:
+                    raise RuntimeError("Requested live recovery media was not booted")
                 observer.send_key(qmp, "ctrl", "alt", "f3")
                 time.sleep(3)
                 observer.type_command(qmp, "liveuser")
@@ -158,15 +163,24 @@ def main():
             "-display", "none", "-device", "virtio-vga", "-monitor", "none", "-nic", "none", "-no-reboot",
             "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
             "-drive", "if=pflash,format=raw,file=" + str(variables),
-            "-drive", "if=none,id=system,format=qcow2,file=" + str(disk), "-device", "virtio-blk-pci,drive=system,serial=SHOAL_LAB_ONLY"]
+            "-drive", "if=none,id=system,format=qcow2,file=" + str(disk), "-device", "virtio-blk-pci,drive=system,serial=SHOAL_LAB_ONLY,bootindex=2"]
+    optical = ["-boot", "strict=on", "-drive", "if=none,id=livecd,media=cdrom,readonly=on,format=raw,file=" + str(image),
+               "-device", "ide-cd,drive=livecd,bootindex=1", "-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"]
     result = {"qualification": "incomplete", "display": "manual-review-required", "physicalHardware": "not-tested",
               "fixture": "private-32GiB-qcow2-UEFI-KVM-8GiB-2cpu-network-disabled", "phases": [],
               "scope": "offline laboratory extraction and controlled paired EFI/root damage recovery; not Calamares, online kernel upgrades or interruption acceptance"}
     try:
-        run_phase(base + ["-boot", "order=d", "-cdrom", str(image), "-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"], output, "install", result, install=True)
+        run_phase(base + optical, output, "install", result, install=True)
         for name in ("first", "recovery", "restored"):
             run_phase(base + ["-boot", "order=c"], output, name, result)
-        run_phase(base + ["-boot", "order=d", "-cdrom", str(image), "-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"], output, "paired-recovery", result, install=True)
+        # Installed OVMF variables can prioritize their discovered disk despite
+        # legacy -boot order=d. Explicit device indexes and a fresh private
+        # recovery firmware store model choosing the live recovery medium.
+        recovery_variables = output / "recovery-uefi-vars.fd"
+        shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", recovery_variables)
+        normal_store = "if=pflash,format=raw,file=" + str(variables)
+        recovery_base = ["if=pflash,format=raw,file=" + str(recovery_variables) if part == normal_store else part for part in base]
+        run_phase(recovery_base + optical, output, "paired-recovery", result, install=True)
         run_phase(base + ["-boot", "order=c"], output, "paired-restored", result)
         result["qualification"] = "guest-checks-passed-display-review-required"
     finally:
