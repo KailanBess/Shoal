@@ -9,7 +9,6 @@ import re
 import shutil
 import subprocess
 import urllib.parse
-import urllib.request
 
 PUBLIC = [
     "etc/pacman.d/gnupg/pubring.gpg", "etc/pacman.d/gnupg/pubring.kbx", "etc/pacman.d/gnupg/trustdb.gpg",
@@ -52,12 +51,11 @@ def public_status(result):
 
 
 def fingerprints(home, keyrings=None):
-    arguments = ["gpg", "--no-options", "--no-autostart", "--homedir", str(home), "--batch", "--no-tty", "--no-auto-key-retrieve"]
+    arguments = ["gpg", "--no-options", "--homedir", str(home), "--batch", "--no-tty", "--no-auto-key-retrieve"]
     if keyrings:
-        arguments += ["--no-default-keyring"]
-        for file in keyrings:
-            arguments += ["--keyring", str(file)]
-    result = run([*arguments, "--with-colons", "--fingerprint", "--list-keys"])
+        result = run([*arguments, "--with-colons", "--fingerprint", "--show-keys", *map(str, keyrings)])
+    else:
+        result = run([*arguments, "--with-colons", "--fingerprint", "--list-keys"])
     values = []
     primary = False
     for line in result.stdout.decode("utf-8", "replace").splitlines():
@@ -142,11 +140,11 @@ def main():
             raise ValueError("Unexpected package identity")
         url = "https://mirror.cachyos.org/repo/x86_64/cachyos/" + urllib.parse.quote(filename, safe="")
         package = root / "signed-package.pkg.tar.zst"
-        with urllib.request.urlopen(url, timeout=90) as response, package.open("xb") as target:
-            value = response.read(16 * 1024 * 1024 + 1)
-            if len(value) > 16 * 1024 * 1024:
-                raise ValueError("Signed fixture exceeds bound")
-            target.write(value)
+        if package.exists():
+            raise ValueError("Requires a new signed fixture path")
+        downloaded = run(["curl", "--fail", "--location", "--silent", "--show-error", "--max-time", "90", "--output", str(package), url])
+        if downloaded.returncode != 0 or not package.is_file() or package.stat().st_size > 16 * 1024 * 1024:
+            raise ValueError("Cannot retrieve bounded public signed fixture")
         digest = hashlib.sha256(package.read_bytes()).hexdigest()
         if digest != record["SHA256SUM"][0]:
             raise ValueError("Downloaded package differs from retained signed input metadata")
@@ -156,7 +154,7 @@ def main():
         for file in keyrings:
             arguments += ["--keyring", str(file)]
         packaged = public_status(run([*arguments, str(signature), str(package)]))
-        actual = public_status(run(["gpg", "--no-options", "--no-autostart", "--homedir", str(actual_home), "--batch", "--no-tty", "--no-auto-key-retrieve", "--no-auto-key-import", "--status-fd", "1", "--verify", str(signature), str(package)]))
+        actual = public_status(run(["gpg", "--no-options", "--homedir", str(actual_home), "--batch", "--no-tty", "--no-auto-key-retrieve", "--no-auto-key-import", "--status-fd", "1", "--verify", str(signature), str(package)]))
         tampered = root / "tampered-package.pkg.tar.zst"
         altered = bytearray(package.read_bytes())
         altered[-1] ^= 1
