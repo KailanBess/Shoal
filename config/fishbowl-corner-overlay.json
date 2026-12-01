@@ -1,0 +1,7 @@
+{
+  "baseCommit": "bbb634c9f781db5999b8a2d1e31ad5c22dde45f4",
+  "inputs": {
+    "FishBowl.Avalonia/MainWindow.cs": "63db26656e2962a8b55b1ae97c6b2c4bf17217a5fe4feed89b997892646055f8",
+    "FishBowl.Avalonia/FishBowl.Avalonia.csproj": "11c60cf3641c3e8766b3e47a6f38d8ec6accb7c81c07d6ff2fc1ce00903c80ce"
+  }
+}

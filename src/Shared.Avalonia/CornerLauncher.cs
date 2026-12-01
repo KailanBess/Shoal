@@ -34,6 +34,11 @@ public sealed class CornerLauncher : IDisposable
     public bool Enabled => current.Enabled;
     public bool Writable => preferences != null && bitmap != null;
     public string? Warning { get; }
+    public bool IsVisible => !disposed && popup.IsVisible;
+    // Caller owns bounded decoded frames and updates only on the UI thread.
+    // Null restores the original app artwork; owner/authentication semantics stay
+    // entirely in the existing restore callback above.
+    public void SetCharacterFrame(IImage? frame) { if (!disposed) icon.Source = frame ?? bitmap; }
 
     public CornerLauncher(Window owner, string appName, string preferenceFile, Stream artwork, int slot, Action<string> report, Func<Task>? restore = null)
     {
@@ -57,17 +62,23 @@ public sealed class CornerLauncher : IDisposable
         };
         button.Click += async (_, _) =>
         {
+            Trace("click owner=" + owner.WindowState + " previous=" + previousState);
             if (restoring || disposed) return; restoring = true;
             try
             {
                 if (restore != null) await restore();
-                else { owner.Show(); owner.WindowState = previousState; owner.Activate(); }
+                else { owner.WindowState = previousState; owner.Show(); owner.Activate(); }
+                Trace("restore returned owner=" + owner.WindowState + " visible=" + owner.IsVisible);
                 if (owner.WindowState != WindowState.Minimized) popup.Hide();
             }
             catch (Exception e) { report("Could not restore " + appName + ": " + e.Message); }
             finally { restoring = false; }
         };
         popup.Closing += (_, e) => { if (!disposed) { e.Cancel = true; dismissed = true; popup.Hide(); } };
+        popup.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent,
+            (_, e) => Trace("pointer pressed=" + e.GetPosition(popup) + " enabled=" + button.IsEnabled), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
+        popup.AddHandler(Avalonia.Input.InputElement.PointerReleasedEvent,
+            (_, e) => Trace("pointer released=" + e.GetPosition(popup) + " over=" + button.IsPointerOver), Avalonia.Interactivity.RoutingStrategies.Tunnel, true);
         owner.PropertyChanged += Changed; owner.Closed += Closed;
         timer.Tick += (_, _) => { if (!disposed && popup.IsVisible) Position(); }; timer.Start();
         Update();
@@ -92,7 +103,9 @@ public sealed class CornerLauncher : IDisposable
         { if (reference.TryGetTarget(out var option)) { if (option.IsChecked != current.Enabled) option.IsChecked = current.Enabled; } else options.Remove(reference); }
     }
     private void Changed(object? sender, AvaloniaPropertyChangedEventArgs e)
-    { if (e.Property == Window.WindowStateProperty) Update(); }
+    { if (e.Property == Window.WindowStateProperty) { Trace("owner state=" + owner.WindowState); Update(); } }
+    private void Trace(string value)
+    { if (Environment.GetEnvironmentVariable("SHOAL_CORNER_DIAGNOSTICS") == "1") Console.Error.WriteLine(appName + " corner: " + value); }
     private void Update()
     {
         if (disposed) return;

@@ -1,0 +1,17 @@
+# Native corner launchers
+
+The optional native launcher uses each application's original artwork, a 40-logical-pixel popup and the existing window. It defaults off and is shown when that application is minimized. Closing the app closes its popup. Ctrl+Shift+M toggles the option; the compositor may control placement and stacking. X11/Openbox observations do not establish identical Wayland or physical-display behavior.
+
+FishTank uses the qualified shared window helper and `FishTankLinux/corner-v1.json` under its normal XDG data root. Minimizing clears the transient recovery passphrase. Clicking its corner callback clears the phrase again, resets an idle UI to Overview and restores the same window. No verify/decrypt operation occurs on restore. In-flight operations retain their explicit cancellation/authorization semantics; this is not imported Windows app-lock/MFA.
+
+FishBowl is built from the exact v1.34 source pin plus an explicit Shoal overlay. `scripts/apply-fishbowl-corner.py` verifies the pinned commit and SHA-256 of both changed original inputs, refusing any modification other than the exact LF-to-CRLF checkout conversion. It operates only under this checkout's cache/build directories. The builder retains `SHOAL-CORNER-OVERLAY.json` and source notices; the package is `fishbowl-shoal 1.34.0-2`, distinguished from the unmodified base.
+
+FishBowl's Tools → Corner launcher and character (Ctrl+Shift+K) offers its original icon, PNG/GIF import, animation on/off and the opt-in Dragon Quest slime download. Pending transfers disable Apply and competing choices; closing cancels the request, which has a 30-second deadline and 4 MiB bound. No third-party character artwork is bundled. The source link and Square Enix attribution appear in the dialog.
+
+The image decoder accepts PNG/GIF only, up to 1024×1024, 300 frames and 32 million source pixels. Skia composes dependent GIF frames; bounded 48×48 transparent PNG frames are retained in memory and update only the existing popup image. Original imported bytes are stored by SHA-256 under `FishBowl/Launcher/Characters/HASH.image`; preferences are `FishBowl/Launcher/corner-v1.json` and `character-v1.json`. Keeping these outside the top-level JSON library files also avoids changing existing artwork-backup discovery. Missing/bad character artwork falls back to the original icon and leaves the library available for reimport.
+
+Aquarium's JSON recovery copies may include the known preference JSON. Binary sprite assets are deliberately a separate import: restoring preferences alone can require reimporting that character. No active profile is overwritten by this feature.
+
+Source checks use generated transparent two-frame GIF/PNG data and verify actual distinct frame bytes, alpha, timing, limits, strict preference types, preservation of unknown fields and content-addressed private imports. The native UI workflow records actual WM minimization, 40px popups, distinct visible animation frames and restoration of the same owner. Captures require review before a UI acceptance claim. The actual opt-in downloader also fetched a six-frame 3015-byte slime during development (SHA-256 `9af1546367e6bb27a9b1057178d4b44ca0b9650473c744ce2ff12dfcb16a70b1`); the third-party URL can change or become unavailable.
+
+Decoder behavior follows the [SkiaSharp frame/PriorFrame API](https://learn.microsoft.com/en-us/dotnet/api/skiasharp.skcodecoptions.priorframe?view=skiasharp-2.88). Original artwork and third-party dependency notices remain with each package.
