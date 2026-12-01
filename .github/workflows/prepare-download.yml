@@ -40,7 +40,15 @@ jobs:
           if(run.path!=='.github/workflows/preview-iso.yml'||run.repository?.full_name!=='KailanBess/Shoal'||!/^[a-f0-9]{40}$/.test(run.head_sha??'')) throw Error('Invalid retained build source');
           const version=JSON.parse(fs.readFileSync('config/preview.json','utf8')).version;
           if(!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version))throw Error('Invalid preview version');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\nsource=${run.head_sha}\nversion=${version}\n`);
+          const sources=JSON.parse(fs.readFileSync('config/source-assets-request.json','utf8'));
+          if(sources.schemaVersion!==1||!Number.isSafeInteger(sources.runId)||sources.runId<=0)throw Error('Requires completed retained source collection');
+          const sourceRun=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${sources.runId}`],{encoding:'utf8'}));
+          if(sourceRun.status!=='completed'||sourceRun.conclusion!=='success'||sourceRun.path!=='.github/workflows/source-retention.yml'||!/^[a-f0-9]{40}$/.test(sourceRun.head_sha??''))throw Error('Source collection did not succeed');
+          const planFile=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/contents/config/source-retention-plan.json?ref=${sourceRun.head_sha}`],{encoding:'utf8'}));
+          if(planFile.encoding!=='base64')throw Error('Missing exact source plan');
+          const plan=JSON.parse(Buffer.from(planFile.content,'base64').toString('utf8'));
+          if(plan.buildRun!==r.runId||plan.buildSource!==run.head_sha)throw Error('Sources refer to another image');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\nsource=${run.head_sha}\nversion=${version}\nsourceRun=${sources.runId}\n`);
           JS
       - name: Download exact retained ISO
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -50,6 +58,14 @@ jobs:
           repository: KailanBess/Shoal
           name: ${{ steps.request.outputs.artifact }}
           path: out/
+      - name: Download exact source collection for this image
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.sourceRun }}
+          repository: KailanBess/Shoal
+          name: shoal-system-sources-${{ steps.request.outputs.sourceRun }}
+          path: source-assets/
       - name: Verify original image and prepare bounded assets
         run: |
           (cd out && sha256sum -c SHA256SUMS)
@@ -62,6 +78,12 @@ jobs:
           BUILD_SOURCE: ${{ steps.request.outputs.source }}
           PREVIEW_VERSION: ${{ steps.request.outputs.version }}
         run: node scripts/publication-packages.mjs out/packages build/download "$BUILD_SOURCE" "$PREVIEW_VERSION"
+      - name: Verify and retain measured system sources and coverage
+        env:
+          BUILD_SOURCE: ${{ steps.request.outputs.source }}
+          BUILD_RUN: ${{ steps.request.outputs.run }}
+          SOURCE_RUN: ${{ steps.request.outputs.sourceRun }}
+        run: node scripts/publication-system-sources.mjs source-assets build/download "$BUILD_SOURCE" "$BUILD_RUN" "$SOURCE_RUN"
       - name: Extract actual package notices and metadata
         run: |
           sudo apt-get update -qq

@@ -11,11 +11,12 @@ export function validateReleaseRequest(request) {
   if (request.tagSourcePolicy !== 'main-ancestor-with-identical-runtime-inputs') throw Error('Invalid release tag source policy');
   if (!request.reviewed || ['desktop', 'aquarium', 'fishbowl'].some(key => typeof request.reviewed[key] !== 'boolean')) throw Error('Invalid desktop review record');
   for (const key of ['observationRun', 'preparedRun']) if (!Number.isSafeInteger(request[key]) || request[key] < 0) throw Error('Invalid evidence run');
-  for (const key of ['installedRun', 'installerRun']) if (request[key] !== undefined && (!Number.isSafeInteger(request[key]) || request[key] < 0)) throw Error('Invalid installed evidence run');
+  for (const key of ['installedRun', 'installerRun', 'sourceRun']) if (request[key] !== undefined && (!Number.isSafeInteger(request[key]) || request[key] < 0)) throw Error('Invalid installed/source evidence run');
   if (request.enabled && (request.observationRun === 0 || request.preparedRun === 0 ||
       !Number.isSafeInteger(request.installedRun) || request.installedRun <= 0 || !Number.isSafeInteger(request.installerRun) || request.installerRun <= 0 ||
+      !Number.isSafeInteger(request.sourceRun) || request.sourceRun <= 0 ||
       REQUIRED_REVIEWS.some(key => request.reviewed[key] !== true) || !Object.values(request.reviewed).every(value => value === true)))
-    throw Error('Publication requires reviewed seven-app, installed-system and Calamares evidence');
+    throw Error('Publication requires reviewed seven-app, installed-system and Calamares evidence plus same-image source collection');
   return request;
 }
 
@@ -28,7 +29,8 @@ export function checkPublicationRuns(request, api, ancestor) {
     ['observationRun', sameRunObservation ? '.github/workflows/preview-iso.yml' : '.github/workflows/observe-iso.yml', sameRunObservation ? 'observe-uefi' : 'observe', sameRunObservation ? null : 'observation-request.json'],
     ['preparedRun', '.github/workflows/prepare-download.yml', 'prepare', 'observation-request.json'],
     ['installedRun', '.github/workflows/installed-system.yml', 'install', 'observation-request.json'],
-    ['installerRun', '.github/workflows/calamares.yml', 'observe', 'calamares-request.json']
+    ['installerRun', '.github/workflows/calamares.yml', 'observe', 'calamares-request.json'],
+    ['sourceRun', '.github/workflows/source-retention.yml', 'collect', 'source-retention-plan.json']
   ];
   for (const [key, workflow, jobName, retainedRequest] of workflows) {
     const run = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}`);
@@ -45,7 +47,7 @@ export function checkPublicationRuns(request, api, ancestor) {
       const file = api(`repos/KailanBess/Shoal/contents/config/${retainedRequest}?ref=${run.head_sha}`);
       if (file.encoding !== 'base64') throw Error('Missing retained-build request');
       const retained = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
-      if (retained.runId !== request.buildRun || retained.kind !== 'shoal') throw Error('Evidence refers to a different image');
+      if (key === 'sourceRun' ? retained.buildRun !== request.buildRun || retained.buildSource !== request.buildSource : retained.runId !== request.buildRun || retained.kind !== 'shoal') throw Error('Evidence refers to a different image');
     }
   }
 }

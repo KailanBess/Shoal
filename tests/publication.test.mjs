@@ -17,13 +17,14 @@ test('publication refuses unreviewed captures, mismatched image evidence and uns
   request.reviewed = Object.fromEntries(REQUIRED_REVIEWS.map(key => [key, true]));
   request.installedRun = 4;
   request.installerRun = 5;
-  const paths = { [request.buildRun]: '.github/workflows/preview-iso.yml', 2: '.github/workflows/observe-iso.yml', 3: '.github/workflows/prepare-download.yml', 4: '.github/workflows/installed-system.yml', 5: '.github/workflows/calamares.yml' };
+  request.sourceRun = 6;
+  const paths = { [request.buildRun]: '.github/workflows/preview-iso.yml', 2: '.github/workflows/observe-iso.yml', 3: '.github/workflows/prepare-download.yml', 4: '.github/workflows/installed-system.yml', 5: '.github/workflows/calamares.yml', 6: '.github/workflows/source-retention.yml' };
   let image = request.buildRun;
   let conclusion = 'success';
-  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal' })).toString('base64') } : endpoint.includes('/jobs?') ? { jobs: ['build', 'observe', 'observe-uefi', 'prepare', 'install'].map(name => ({name, status:'completed', conclusion})) } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
+  const api = endpoint => endpoint.includes('/contents/') ? { encoding: 'base64', content: Buffer.from(JSON.stringify({ runId: image, kind: 'shoal', buildRun: image, buildSource: request.buildSource })).toString('base64') } : endpoint.includes('/jobs?') ? { jobs: ['build', 'observe', 'observe-uefi', 'prepare', 'install', 'collect'].map(name => ({name, status:'completed', conclusion})) } : { status: 'completed', conclusion, path: paths[endpoint.split('/').at(-1)], head_sha: request.buildSource, repository: { full_name: 'KailanBess/Shoal' } };
   const ancestors = [];
   checkPublicationRuns(request, api, sha => ancestors.push(sha));
-  assert.equal(ancestors.length, 5);
+  assert.equal(ancestors.length, 6);
   request.reviewed.calamaresInstaller = false;
   assert.throws(() => validateReleaseRequest(request), /Calamares/);
   request.reviewed.calamaresInstaller = true;
