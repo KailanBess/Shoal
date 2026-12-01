@@ -12,6 +12,7 @@ trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
 [[ $(findmnt -n -o FSROOT /home) == /@home ]]
 [[ $(findmnt -n -o FSTYPE /boot) == vfat ]]
 [[ $(passwd -S root | cut -d ' ' -f2) == L ]]
+[[ $(cat /etc/hostname) == shoal ]]
 ! getent passwd liveuser
 id -nG shoal | grep -w wheel
 [[ ! -e /etc/sudoers.d/g_wheel && ! -e /var/lib/pacman/db.lck ]]

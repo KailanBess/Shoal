@@ -174,7 +174,7 @@ def install_ui(qmp, process, output, result):
     # Grounded in both actual Calamares user-form captures: five real fields.
     # Pointer focus and a settled clear avoid asynchronous Tab/validation races
     # and OCR guesses on the low-contrast Repeat Password placeholder.
-    fields = ((426,163,"shoal"),(426,223,"shoal"),(426,283,"shoalvm"),
+    fields = ((426,163,"shoal"),(426,223,"shoal"),(426,283,"shoal"),
               (426,343,PASSWORD),(632,343,PASSWORD))
     for index, (x, y, value) in enumerate(fields):
         click_at(qmp, 1280, 800, x, y)
@@ -188,7 +188,7 @@ def install_ui(qmp, process, output, result):
     with Image.open(output / 'users-complete.png') as image:
         for name, box, expected in (('full-name',(329,153,520,173),'shoal'),
                                     ('login-name',(329,213,520,233),'shoal'),
-                                    ('host-name',(329,273,520,293),'shoalvm')):
+                                    ('host-name',(329,273,520,293),'shoal')):
             region=image.crop(box)
             filename=output/('assert-'+name+'.png')
             region.resize((region.width*3,region.height*3),Image.Resampling.LANCZOS).save(filename)

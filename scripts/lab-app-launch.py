@@ -11,7 +11,7 @@ import uuid
 
 TITLES = {'aquarium': 'Aquarium — Home', 'fishbowl': 'FishBowl',
           'fileorganizer': 'File Organizer', 'deviceinventory': 'Device Inventory',
-          'workspacelauncher': 'Workspace Launcher', 'fishnet': 'FishNet', 'fishtank': 'FishTank'}
+          'workspacelauncher': 'Workspace Launcher', 'fishnet': 'FishNet — Home', 'fishtank': 'FishTank'}
 PROFILES = {'aquarium': 'AquariumLinux', 'fishbowl': 'FishBowl',
             'fileorganizer': 'AquariumFileOrganizer', 'deviceinventory': 'AquariumDeviceInventory',
             'workspacelauncher': 'AquariumWorkspaceLauncher', 'fishnet': 'FishNet', 'fishtank': 'FishTankLinux'}
