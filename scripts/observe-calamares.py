@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Observe the packaged installer in a networkless VM with a new private disk.
 
-This initial navigation probe deliberately stops before partition selection.
-It does not extract an installed root or replace any packaged installer source.
+The optional install scenario uses only this new private disk and the visible
+wizard. It never extracts an installed root or replaces packaged product code.
 """
 import csv
+from contextlib import contextmanager
+import hashlib
 import io
 import json
 import os
@@ -21,26 +23,43 @@ spec.loader.exec_module(installed)
 observer = installed.observer
 
 
-def click_text(qmp, output, label, name, result):
-    """Click one actually rendered lower navigation button, never guess a disk."""
+def locate_text(qmp, output, label, name, result, lower=True, navigation=False):
+    """Locate one actually rendered label; retain OCR and the original frame."""
+    qmp.execute("input-send-event", {"events": [
+        {"type": "abs", "data": {"axis": "x", "value": 0}},
+        {"type": "abs", "data": {"axis": "y", "value": 0}}]})
+    time.sleep(.2)
     observer.capture(qmp, output, name, result)
     frame = output / (name + ".png")
-    text = subprocess.run(["tesseract", str(frame), "stdout", "--psm", "11", "tsv"],
-                          check=True, capture_output=True, text=True, timeout=30).stdout
-    (output / (name + ".tsv")).write_text(text)
     from PIL import Image
     with Image.open(frame) as image:
         width, height = image.size
+        # The actual 1280x800 wizard frames place its navigation row here.
+        # Isolate it from the keyboard drawing and underline-sized OCR noise.
+        left, top = (width // 2, round(height * .82)) if navigation else (0, 0)
+        region = image.crop((left, top, width, round(height * .92) if navigation else height))
+        scaled = region.resize((region.width * 3, region.height * 3), Image.Resampling.LANCZOS)
+        ocr = output / (name + "-ocr.png")
+        scaled.save(ocr)
+    text = subprocess.run(["tesseract", str(ocr), "stdout", "--psm", "11", "tsv"],
+                          check=True, capture_output=True, text=True, timeout=30).stdout
+    (output / (name + ".tsv")).write_text(text)
     matches = []
     for word in csv.DictReader(io.StringIO(text), delimiter="\t"):
-        if word["text"].strip().strip("&>") == label and float(word["conf"]) >= 50:
-            x = int(word["left"]) + int(word["width"]) // 2
-            y = int(word["top"]) + int(word["height"]) // 2
-            if y > height // 2:
+        if word["text"].strip().strip("&>").casefold() == label.casefold() and float(word["conf"]) >= 50:
+            x = left + round((int(word["left"]) + int(word["width"]) / 2) / 3)
+            y = top + round((int(word["top"]) + int(word["height"]) / 2) / 3)
+            if not lower or y > height // 2:
                 matches.append((x, y))
     if len(matches) != 1:
-        raise ValueError("Expected one rendered installer navigation button: " + label)
+        raise ValueError("Expected one rendered UI label: " + label)
     x, y = matches[0]
+    return width, height, x, y
+
+
+def click_at(qmp, width, height, x, y):
+    if not 0 <= x < width or not 0 <= y < height:
+        raise ValueError("Pointer target is outside the captured guest display")
     qmp.execute("input-send-event", {"events": [
         {"type": "abs", "data": {"axis": "x", "value": round(x * 32767 / (width - 1))}},
         {"type": "abs", "data": {"axis": "y", "value": round(y * 32767 / (height - 1))}}]})
@@ -51,35 +70,28 @@ def click_text(qmp, output, label, name, result):
     time.sleep(4)
 
 
-def main():
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image")
-    parser.add_argument("output")
-    args = parser.parse_args()
-    project = Path(__file__).resolve().parent.parent
-    image, output = installed.guarded_paths(project, args.image, args.output)
-    if os.getuid() == 0 or not os.access("/dev/kvm", os.R_OK | os.W_OK):
-        raise ValueError("Requires unprivileged KVM on the disposable runner")
-    output.mkdir(parents=True)
-    variables = output / "uefi-vars.fd"
-    shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
-    disk = output / "calamares.qcow2"
-    subprocess.run(["qemu-img", "create", "-f", "qcow2", str(disk), "40G"], check=True)
+def click_text(qmp, output, label, name, result, lower=True, navigation=False):
+    click_at(qmp, *locate_text(qmp, output, label, name, result, lower, navigation))
+
+
+def type_text(qmp, text, enter=False):
+    # Fixed generated fixture fields only; no host shell or clipboard channel.
+    if len(text) > 128 or any(not (character.isascii() and character.isalnum()) and character not in " -./" for character in text):
+        raise ValueError("Unsupported fixture field")
+    punctuation = {" ": "spc", "-": "minus", ".": "dot", "/": "slash"}
+    for character in text:
+        code = punctuation.get(character, character.lower())
+        observer.send_key(qmp, *(["shift", code] if character.isupper() else [code]))
+    if enter:
+        observer.send_key(qmp, "ret")
+
+
+@contextmanager
+def guest(arguments, output, result):
+    output.mkdir()
+    serial = output / "serial.log"
     sock = output / "qmp.sock"
-    arguments = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm", "-cpu", "host", "-smp", "2", "-m", "8192",
-                 "-display", "none", "-device", "virtio-vga", "-monitor", "none", "-nic", "none", "-no-reboot",
-                 "-device", "qemu-xhci,id=pointerbus", "-device", "usb-tablet,bus=pointerbus.0",
-                 "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
-                 "-drive", "if=pflash,format=raw,file=" + str(variables),
-                 "-drive", "if=none,id=system,format=qcow2,file=" + str(disk),
-                 "-device", "virtio-blk-pci,drive=system,serial=SHOAL_CALAMARES_LAB,bootindex=2",
-                 "-drive", "if=none,id=livecd,media=cdrom,readonly=on,format=raw,file=" + str(image),
-                 "-device", "ide-cd,drive=livecd,bootindex=1",
-                 "-serial", "file:" + str(output / "serial.log"),
-                 "-qmp", "unix:" + str(sock) + ",server=on,wait=off"]
-    result = {"scope": "packaged Calamares navigation only; no partition selection or install yet",
-              "qualification": "incomplete", "physicalHardware": "not-tested", "frames": []}
+    arguments = arguments + ["-serial", "file:" + str(serial), "-qmp", "unix:" + str(sock) + ",server=on,wait=off"]
     connection = None
     qmp = None
     with (output / "qemu.log").open("wb") as log:
@@ -94,18 +106,7 @@ def main():
             connection.settimeout(20)
             connection.connect(str(sock))
             qmp = observer.Qmp(connection)
-            time.sleep(120)
-            observer.capture(qmp, output, "live-desktop", result)
-            observer.send_key(qmp, "alt", "f2")
-            time.sleep(2)
-            observer.type_command(qmp, "shoal-installer")
-            time.sleep(35)
-            # Only ordinary visible UI navigation. The disk stays unselected.
-            click_text(qmp, output, "Next", "installer-welcome", result)
-            click_text(qmp, output, "Next", "installer-location", result)
-            click_text(qmp, output, "Next", "installer-keyboard", result)
-            observer.capture(qmp, output, "installer-partition-review", result)
-            result["qualification"] = "navigation-observed-manual-review-required-no-install"
+            yield qmp, process, serial
         finally:
             if qmp and process.poll() is None:
                 try:
@@ -119,12 +120,188 @@ def main():
                 process.kill()
                 process.wait(timeout=10)
             result["processExitCode"] = process.returncode
-            (output / "calamares-observation.json").write_text(json.dumps(result, indent=2) + "\n")
             if qmp:
                 qmp.reader.close()
             if connection:
                 connection.close()
             sock.unlink(missing_ok=True)
+
+
+def wait_check(process, serial, marker, seconds=360):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        text = serial.read_text(errors="replace") if serial.exists() else ""
+        if "SHOAL_CALAMARES_CHECK_FAILED" in text:
+            raise RuntimeError("Installed guest check failed; inspect retained serial log")
+        if marker in text:
+            return
+        if process.poll() is not None:
+            raise RuntimeError("Guest exited before its actual acceptance marker")
+        time.sleep(2)
+    raise TimeoutError("Installed guest check deadline")
+
+
+PASSWORD = "M7zQ4vN9pL2xR8cT"  # Public generated fixture; networkless disposable VM only.
+
+
+def authenticate_command(qmp, command):
+    observer.type_command(qmp, command)
+    time.sleep(2)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(2)
+
+
+def install_ui(qmp, process, output, result):
+    click_text(qmp, output, "Erase", "partition-choice", result, lower=False)
+    observer.capture(qmp, output, "partition-selected", result)
+    click_text(qmp, output, "Next", "partition-review", result, navigation=True)
+    observer.capture(qmp, output, "users-empty", result)
+    # Calamares UsersPage::onActivate focuses full name. The five QLineEdits
+    # occur in this reviewed order: full name, login, hostname, password, repeat.
+    for index, value in enumerate(("shoal", "shoal", "shoalvm", PASSWORD, PASSWORD)):
+        if index:
+            observer.send_key(qmp, "tab")
+        observer.send_key(qmp, "ctrl", "a")
+        type_text(qmp, value)
+    time.sleep(2)
+    click_text(qmp, output, "Next", "users-populated", result, navigation=True)
+    observer.capture(qmp, output, "installation-summary", result)
+    click_text(qmp, output, "Install", "summary-reviewed", result, navigation=True)
+    click_text(qmp, output, "now", "final-confirmation", result)
+    deadline = time.monotonic() + 1500
+    for index in range(100):
+        if time.monotonic() >= deadline or process.poll() is not None:
+            break
+        time.sleep(15)
+        name = "install-progress-%02d" % index
+        try:
+            locate_text(qmp, output, "Done", name, result, navigation=True)
+        except ValueError:
+            continue
+        observer.capture(qmp, output, "installation-complete", result)
+        result["installer"] = "completed-visible-ui-manual-review-required"
+        return
+    raise TimeoutError("Calamares did not expose its actual completion button; inspect progress frames")
+
+
+def installed_ui(qmp, process, serial, output, result, phase):
+    time.sleep(100)
+    observer.capture(qmp, output, "password-login", result)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(35)
+    observer.capture(qmp, output, "user-desktop", result)
+    observer.send_key(qmp, "alt", "f2")
+    time.sleep(2)
+    observer.type_command(qmp, "deviceinventory")
+    time.sleep(20)
+    if phase == "first":
+        click_text(qmp, output, "name", "inventory-empty", result, lower=False)
+        type_text(qmp, "Calamares saved device")
+        click_text(qmp, output, "Save", "inventory-entered", result)
+    observer.capture(qmp, output, "inventory-persisted", result)
+    observer.send_key(qmp, "ctrl", "q")
+    time.sleep(3)
+    if phase == "first":
+        for app in ("aquarium", "fileorganizer", "workspacelauncher", "fishnet", "fishtank", "fishbowl"):
+            observer.send_key(qmp, "alt", "f2")
+            time.sleep(2)
+            observer.type_command(qmp, app)
+            time.sleep(25)
+            observer.capture(qmp, output, "app-" + app, result)
+            observer.send_key(qmp, "alt", "f4")
+            time.sleep(2)
+        # A clean FishBowl profile can have a first-run dialog above its owner.
+        observer.send_key(qmp, "alt", "f4")
+        time.sleep(2)
+    observer.send_key(qmp, "ctrl", "alt", "f3")
+    time.sleep(3)
+    observer.type_command(qmp, "shoal")
+    time.sleep(2)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(3)
+    if phase == "first":
+        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture")
+        for command in ("sudo mount -t 9p -o ro fixture /mnt/shoal-fixture",
+                        "sudo mkdir /var/lib/shoal-calamares-check",
+                        "sudo cp /mnt/shoal-fixture/calamares-installed-check.sh /var/lib/shoal-calamares-check/check.sh",
+                        "sudo umount /mnt/shoal-fixture"):
+            observer.type_command(qmp, command)
+            time.sleep(2)
+    authenticate_command(qmp, "sudo -k bash /var/lib/shoal-calamares-check/check.sh " + phase)
+    wait_check(process, serial, "SHOAL_CALAMARES_INSTALLED_CHECK_PASSED=" + phase)
+    observer.capture(qmp, output, "installed-checks", result)
+    result["checks"] = "actual-serial-marker-passed"
+    authenticate_command(qmp, "sudo -k " + ("reboot" if phase == "first" else "poweroff"))
+    process.wait(timeout=90)
+    if process.returncode != 0:
+        raise RuntimeError("Installed guest did not shut down cleanly")
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image")
+    parser.add_argument("output")
+    parser.add_argument("--install", action="store_true", help="Use visible Calamares only on the newly created private disk, then check disk-only boots")
+    args = parser.parse_args()
+    project = Path(__file__).resolve().parent.parent
+    image, output = installed.guarded_paths(project, args.image, args.output)
+    if os.getuid() == 0 or not os.access("/dev/kvm", os.R_OK | os.W_OK):
+        raise ValueError("Requires unprivileged KVM on the disposable runner")
+    output.mkdir(parents=True)
+    variables = output / "uefi-vars.fd"
+    shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
+    disk = output / "calamares.qcow2"
+    subprocess.run(["qemu-img", "create", "-f", "qcow2", str(disk), "40G"], check=True)
+    arguments = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm", "-cpu", "host", "-smp", "2", "-m", "8192",
+                 "-display", "none", "-device", "virtio-vga", "-monitor", "none", "-nic", "none", "-no-reboot",
+                 "-device", "qemu-xhci,id=pointerbus", "-device", "usb-tablet,bus=pointerbus.0",
+                 "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+                 "-drive", "if=pflash,format=raw,file=" + str(variables),
+                 "-drive", "if=none,id=system,format=qcow2,file=" + str(disk),
+                 "-device", "virtio-blk-pci,drive=system,serial=SHOAL_CALAMARES_LAB,bootindex=2"]
+    optical = ["-drive", "if=none,id=livecd,media=cdrom,readonly=on,format=raw,file=" + str(image),
+               "-device", "ide-cd,drive=livecd,bootindex=1"]
+    with image.open("rb") as source:
+        image_sha = hashlib.file_digest(source, "sha256").hexdigest()
+    result = {"scope": "visible packaged Calamares on a new private 40GiB disk; generated user/app fixtures only",
+              "qualification": "incomplete", "physicalHardware": "not-tested", "imageSha256": image_sha,
+              "image": image.name, "installRequested": args.install, "phases": []}
+    try:
+        phase = {"name": "live-installer", "frames": []}
+        result["phases"].append(phase)
+        directory = output / phase["name"]
+        with guest(arguments + optical, directory, phase) as (qmp, process, serial):
+            time.sleep(120)
+            observer.capture(qmp, directory, "live-desktop", phase)
+            observer.send_key(qmp, "alt", "f2")
+            time.sleep(2)
+            observer.type_command(qmp, "shoal-installer")
+            time.sleep(35)
+            for page in ("welcome", "location", "keyboard"):
+                click_text(qmp, directory, "Next", "installer-" + page, phase, navigation=True)
+            observer.capture(qmp, directory, "installer-partition-review", phase)
+            if args.install:
+                install_ui(qmp, process, directory, phase)
+        if args.install:
+            fixture = output / "fixture"
+            fixture.mkdir()
+            shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "calamares-installed-check.sh")
+            for name in ("first", "reboot"):
+                phase = {"name": "installed-" + name, "frames": [], "opticalMedia": "detached",
+                         "hostFixture": "read-only acceptance script only" if name == "first" else "detached"}
+                result["phases"].append(phase)
+                directory = output / phase["name"]
+                # No optical medium. The second boot has no host share at all;
+                # the first exposes only our read-only check script, not apps.
+                share = ["-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"] if name == "first" else []
+                with guest(arguments + share, directory, phase) as (qmp, process, serial):
+                    installed_ui(qmp, process, serial, directory, phase, name)
+            result["qualification"] = "actual-install-and-reboot-checks-passed-display-review-required"
+        else:
+            result["qualification"] = "navigation-observed-manual-review-required-no-install"
+    finally:
+        (output / "calamares-observation.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.label.name == 'shoal-calamares-lab')
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 65
     steps:
       - name: Check out reviewed observation source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -32,6 +32,7 @@ jobs:
         run: |
           python3 -m py_compile scripts/observe-calamares.py scripts/observe-installed.py scripts/observe-vm.py
           bash -n scripts/run-observer.sh
+          bash -n scripts/calamares-installed-check.sh
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const r=JSON.parse(fs.readFileSync('config/calamares-request.json','utf8'));
@@ -49,6 +50,11 @@ jobs:
       - name: Verify image and prepare disposable VM tools
         run: |
           (cd out && sha256sum -c SHA256SUMS)
+          # The regional EC2 mirror measured only 68kB/s in the prior runner.
+          # Use Ubuntu's official HTTPS archive for these test dependencies;
+          # ordinary signed apt metadata and package verification stay enabled.
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr
           bash scripts/run-observer.sh --check
@@ -56,7 +62,7 @@ jobs:
         run: |
           images=(out/*.iso)
           test "${#images[@]}" = 1 && test -f "${images[0]}"
-          bash scripts/run-observer.sh --calamares "${images[0]}" reports/calamares
+          bash scripts/run-observer.sh --calamares "${images[0]}" reports/calamares --install
       - name: Retain visible wizard and failure frames
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -67,8 +73,11 @@ jobs:
             reports/calamares/*.png
             reports/calamares/*.log
             reports/calamares/*.tsv
+            reports/calamares/*/*.png
+            reports/calamares/*/*.log
+            reports/calamares/*/*.tsv
           if-no-files-found: warn
           retention-days: 14
       - name: State current observation scope
         if: always()
-        run: echo 'Packaged Calamares visible navigation in a networkless disposable VM only. Initial probe stops before partition selection; no installation or physical hardware acceptance claimed.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Packaged Calamares visible installation onto a new private 40GiB virtual disk only; normal generated-user login, seven native app launches, actual UI device record Save and disk-only reboot checks. Review all frames and serial markers. Read-only acceptance script share on first installed boot only, detached on second. No physical disk/network/Secure Boot acceptance.' >> "$GITHUB_STEP_SUMMARY"
