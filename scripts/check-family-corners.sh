@@ -87,14 +87,23 @@ for attempt in $(seq 1 30); do
   sleep .1
 done
 ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1
+xdotool windowactivate --sync "$owner"
+sleep .5
 xdotool windowminimize "$owner"
 corner=$(timeout 15s xdotool search --sync --onlyvisible --name '^FishBowl corner$')
 sleep 1
 import -window "$corner" reports/native-corners/fishbowl-original-icon.png
 [[ $(identify -format '%k' reports/native-corners/fishbowl-original-icon.png) -gt 16 ]]
 xdotool mousemove --window "$corner" 20 20 click 1
-sleep 1
-[[ $(xdotool search --onlyvisible --name '^FishBowl$') == "$owner" ]]
+restored=false
+for attempt in $(seq 1 50); do
+  observed=$(xdotool search --onlyvisible --name '^FishBowl$' 2>/dev/null || true)
+  if [[ $observed == "$owner" ]]; then restored=true; break; fi
+  kill -0 "$app_pid"
+  sleep .1
+done
+[[ $restored == true ]]
+sleep .5
 kill "$app_pid"; wait "$app_pid" || true; app_pid=
 mkdir "$fixture/tank-fixture"
 # The existing test CLI requires a fresh directory named fishtank-ui-*.
