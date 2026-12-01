@@ -1,0 +1,59 @@
+name: Read-only retained image pacman trust audit
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-trust-audit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Validate exact retained source
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m py_compile scripts/audit-static-pacman-trust.py
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import cp from 'node:child_process';
+          const request=JSON.parse(fs.readFileSync('config/trust-audit-request.json'));
+          if(request.schemaVersion!==1||!Number.isSafeInteger(request.buildRun)||!/^[a-f0-9]{40}$/.test(request.buildSource??''))throw Error('Invalid exact audit request');
+          const run=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${request.buildRun}`],{encoding:'utf8'}));
+          if(run.head_sha!==request.buildSource||run.path!=='.github/workflows/preview-iso.yml')throw Error('Retained source differs');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${request.buildRun}\n`);
+          JS
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: KailanBess/Shoal
+          run-id: ${{ steps.request.outputs.run }}
+          name: shoal-shoal-development-live-${{ steps.request.outputs.run }}
+          path: out/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: KailanBess/Shoal
+          run-id: ${{ steps.request.outputs.run }}
+          name: shoal-build-evidence-${{ steps.request.outputs.run }}
+          path: evidence/
+      - name: Inspect only whitelisted public trust files and signed fixture
+        run: |
+          (cd out && sha256sum -c SHA256SUMS)
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xorriso squashfs-tools zstd gnupg gpgv
+          python3 scripts/audit-static-pacman-trust.py
+      - name: Retain metadata and public fingerprints only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shoal-trust-audit-${{ github.run_id }}
+          path: reports/trust-audit/*.json
+          if-no-files-found: warn
+          retention-days: 14
