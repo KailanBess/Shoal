@@ -42,6 +42,31 @@ mount -o subvolid=5 /dev/vda2 /run/shoal-top
 case "$phase" in
   first)
     [[ $(findmnt -n -o FSROOT /) == /@ ]]
+    # Exercise the actual reviewed helper and pacman without network or host
+    # transactions. This unsigned repository contains only our generated CC0
+    # fixture. The real signed repository policy is restored byte-for-byte before
+    # subsequent checkpoints and is never weakened in the distributable profile.
+    repo-add /home/shoal-lab-repository/shoal-lab.db.tar.gz /home/shoal-lab-repository/fixture-1.pkg.tar
+    python - <<'PY'
+import hashlib,json,pathlib,subprocess
+configuration=pathlib.Path('/etc/pacman.conf')
+original=configuration.read_bytes()
+try:
+    configuration.write_text('[options]\nArchitecture = auto\nSigLevel = PackageOptional DatabaseOptional\n[shoal-lab]\nServer = file:///home/shoal-lab-repository\n')
+    subprocess.run(['/usr/bin/shoal-system','remove','--package','shoal-lab-fixture'],input='y\n',text=True,check=True)
+    missing=subprocess.run(['/usr/bin/pacman','--config','/etc/aquarium/pacman-query.conf','--query','shoal-lab-fixture'],capture_output=True)
+    assert missing.returncode!=0
+    subprocess.run(['/usr/bin/shoal-system','install','--package','shoal-lab/shoal-lab-fixture'],input='y\n',text=True,check=True)
+    assert pathlib.Path('/usr/share/shoal-lab/package-version').read_text().strip()=='1'
+    records=[json.loads(p.read_text()) for p in pathlib.Path('/var/lib/shoal-system').glob('*.json')]
+    for action,target in [('remove','shoal-lab-fixture'),('install','shoal-lab/shoal-lab-fixture')]:
+        observed=[r for r in records if r.get('action')==action and r.get('package')==target]
+        assert len(observed)==1 and observed[0]['state']=='completed' and observed[0]['exitCode']==0
+finally:
+    configuration.write_bytes(original)
+assert hashlib.sha256(configuration.read_bytes()).digest()==hashlib.sha256(original).digest()
+print('SHOAL_LAB_PACMAN_INSTALL_REMOVE_JOURNAL_PASSED')
+PY
     shoal-system status
     shoal-system checkpoint | tee /home/shoal-lab-checkpoint.json
     checkpoint_id=$(python -c 'import json;print(json.load(open("/home/shoal-lab-checkpoint.json"))["checkpoint"]["id"])')

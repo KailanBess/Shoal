@@ -181,11 +181,38 @@ def checkpoint(observation):
                 "state": "complete", "bootSha256": digest}
 
 
+def transaction_command(action, package=None):
+    """Validate the complete request before any observation, mount or mutation."""
+    package_name = r"[a-z0-9][a-z0-9@._+-]{0,199}"
+    if action in ("status", "checkpoint"):
+        if package is not None:
+            raise ValueError("This action accepts no package operand")
+        return None
+    if action == "upgrade":
+        if package is not None:
+            raise ValueError("A full upgrade accepts no package operand")
+        return ["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade"]
+    if action == "install":
+        if not isinstance(package, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}/" + package_name, package):
+            raise ValueError("Install requires one reviewed repository/package identifier")
+        return ["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade", "--", package]
+    if action == "remove":
+        if not isinstance(package, str) or not re.fullmatch(package_name, package):
+            raise ValueError("Remove requires one reviewed package identifier, without a repository")
+        return ["/usr/bin/pacman", "--remove", "--", package]
+    raise ValueError("Unsupported system transaction")
+
+
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("status", "checkpoint", "upgrade"))
+    parser.add_argument("action", choices=("status", "checkpoint", "upgrade", "install", "remove"))
+    parser.add_argument("--package", action="append", default=[])
     arguments = parser.parse_args()
+    if len(arguments.package) > 1:
+        parser.error("Only one reviewed package target is accepted")
+    package = arguments.package[0] if arguments.package else None
+    transaction_arguments = transaction_command(arguments.action, package)
     observation = status()
     if arguments.action == "status":
         print(json.dumps(observation, indent=2))
@@ -203,22 +230,23 @@ def main():
         fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
         prepared = checkpoint(observation)
         print(json.dumps({"checkpoint": prepared}), flush=True)
-        if arguments.action == "upgrade":
+        if transaction_arguments is not None:
             history = Path("/var/lib/shoal-system")
             protected_directory(history)
             record_path = history / (prepared["id"] + ".json")
-            transaction = {"schemaVersion": 1, "checkpoint": prepared, "upgrade": "starting", "exitCode": None}
+            transaction = {"schemaVersion": 2, "action": arguments.action, "package": package,
+                           "checkpoint": prepared, "state": "starting", "exitCode": None}
             write_record(record_path, transaction)
-            print("Recovery checkpoint is complete. Review pacman's full system transaction below. User data is not backed up.", flush=True)
+            print("Recovery checkpoint is complete. Review pacman's " + arguments.action + " transaction below. User data is not backed up.", flush=True)
             # Keep pacman's own interactive review/authentication semantics. No
             # partial package upgrades, unattended acceptance or reboot follows.
             try:
-                result = subprocess.run(["/usr/bin/pacman", "--sync", "--refresh", "--sysupgrade"], check=False).returncode
-                transaction.update(upgrade="completed" if result == 0 else "failed-or-declined", exitCode=result)
+                result = subprocess.run(transaction_arguments, check=False).returncode
+                transaction.update(state="completed" if result == 0 else "failed-or-declined", exitCode=result)
                 return result
             finally:
-                if transaction["upgrade"] == "starting":
-                    transaction["upgrade"] = "interrupted"
+                if transaction["state"] == "starting":
+                    transaction["state"] = "interrupted"
                 write_record(record_path, transaction)
     return 0
 

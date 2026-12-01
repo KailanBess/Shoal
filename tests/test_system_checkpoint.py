@@ -11,6 +11,25 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_reviewed_single_package_operations_delegate_normal_pacman_semantics(self):
+        self.assertEqual(system.transaction_command('install', 'extra/konsole'),
+                         ['/usr/bin/pacman', '--sync', '--refresh', '--sysupgrade', '--', 'extra/konsole'])
+        self.assertEqual(system.transaction_command('remove', 'fileorganizer-shoal'),
+                         ['/usr/bin/pacman', '--remove', '--', 'fileorganizer-shoal'])
+        self.assertEqual(system.transaction_command('upgrade'), ['/usr/bin/pacman', '--sync', '--refresh', '--sysupgrade'])
+        self.assertIsNone(system.transaction_command('checkpoint'))
+        self.assertIsNone(system.transaction_command('status'))
+
+    def test_package_requests_reject_options_extra_targets_and_unreviewed_identifiers(self):
+        for action, target in [('install', None), ('install', 'konsole'), ('install', 'extra/--noconfirm'),
+                               ('install', 'extra/konsole extra/bash'), ('install', 'extra/../bash'),
+                               ('install', 'extra/bash\n--noconfirm'), ('install', '/extra/bash'),
+                               ('install', 'extra/bash/more'), ('remove', 'extra/bash'), ('remove', '-Rns'),
+                               ('remove', 'bash pacman'), ('remove', None), ('upgrade', 'extra/bash'),
+                               ('status', 'bash'), ('checkpoint', 'bash'), ('unsupported', None)]:
+            with self.subTest(action=action, target=target), self.assertRaises(ValueError):
+                system.transaction_command(action, target)
+
     def test_failed_unmount_keeps_mount_tree_and_never_recursively_cleans(self):
         import subprocess
         with tempfile.TemporaryDirectory() as directory:
