@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shoal desktop and gaming profiles
+Comment=Choose optional FishBowl startup and retain the desktop fallback
+Exec=/usr/bin/shoal-session gui
+Icon=fishbowl
+Terminal=false
+Categories=Settings;Game;
