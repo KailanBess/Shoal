@@ -18,6 +18,7 @@ export function validateSourcePlan(plan){
  if(plan.schemaVersion!==1||!SHA.test(plan.buildSource??'')||!Number.isSafeInteger(plan.buildRun)||plan.buildRun<=0||!HASH.test(plan.inventorySha256??'')||plan.completeCorrespondingSourceAudit!==false||!Array.isArray(plan.packages)||plan.packages.length<1||plan.packages.length>100)throw Error('Invalid bounded source-retention plan');
  const identities=new Set();
  if(plan.reuseCollectionRun!==undefined&&(!Number.isSafeInteger(plan.reuseCollectionRun)||plan.reuseCollectionRun<=0))throw Error('Invalid source reuse run');
+ if(plan.rebindFrom){const r=plan.rebindFrom;if(plan.reuseCollectionRun!==undefined||!Number.isSafeInteger(r.collectionRun)||r.collectionRun<=0||!Number.isSafeInteger(r.buildRun)||r.buildRun<=0||!SHA.test(r.buildSource??'')||!HASH.test(r.inventorySha256??'')||!HASH.test(r.manifestSha256??'')||(r.buildRun===plan.buildRun&&r.buildSource===plan.buildSource))throw Error('Invalid explicit cross-build rebind provenance');}
  for(const item of plan.packages){
   if(!LABEL.test(item.base??'')||!SHA.test(item.recipeCommit??'')||!/^https:\/\/(?:github\.com\/CachyOS\/[A-Za-z0-9_.-]+|gitlab\.archlinux\.org\/archlinux\/packaging\/packages\/[A-Za-z0-9_.+%-]+(?:\.git)?)$/.test(item.recipeRepository??'')||!Array.isArray(item.sources)||item.sources.length>100||!Array.isArray(item.packages)||item.packages.length<1||!item.packages.every(name=>LABEL.test(name))||!/^\d[^\s/\\]{0,100}$/.test(item.version??''))throw Error('Invalid fixed recipe identity');
   const key=item.base+'/'+item.version;if(identities.has(key))throw Error('Duplicate source group');identities.add(key);
@@ -222,5 +223,5 @@ export async function supplementSystemSources(project,plan,collectionRun){
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
  const project=path.resolve(import.meta.dirname,'..');const plan=validateSourcePlan(JSON.parse(await fsp.readFile(path.join(project,'config/source-retention-plan.json'),'utf8')));
  if(process.argv.includes('--check-plan'))console.log(`Validated ${plan.packages.length} fixed source recipe groups without downloading or executing them.`);
- else{const manifest=await(plan.reuseCollectionRun?supplementSystemSources:collectSystemSources)(project,plan,Number(process.env.GITHUB_RUN_ID));console.log(JSON.stringify({assets:manifest.assets.length,records:manifest.records.length,unresolved:manifest.unresolved.length,completeCorrespondingSourceAudit:false}));}
+ else{const collect=plan.rebindFrom?(await import('./rebind-system-sources.mjs')).rebindSystemSources:plan.reuseCollectionRun?supplementSystemSources:collectSystemSources;const manifest=await collect(project,plan,Number(process.env.GITHUB_RUN_ID));console.log(JSON.stringify({assets:manifest.assets.length,records:manifest.records.length,unresolved:manifest.unresolved.length,completeCorrespondingSourceAudit:false}));}
 }
