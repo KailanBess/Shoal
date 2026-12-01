@@ -5,12 +5,14 @@ pkgdesc='Shoal installed-system observations and reviewed upgrades with Btrfs ch
 arch=('any')
 url='https://github.com/KailanBess/Shoal'
 license=('custom:owner-source-and-component-notices')
-depends=('python' 'btrfs-progs' 'pacman' 'util-linux' 'tar' 'aquarium-shoal')
-source=('shoal-system.py' 'shoal-recovery.py' 'SOURCE-NOTICE.txt')
-sha256sums=('SKIP' 'SKIP' 'SKIP')
+depends=('python' 'tk' 'btrfs-progs' 'pacman' 'util-linux' 'tar' 'aquarium-shoal')
+source=('shoal-system.py' 'shoal-recovery.py' 'shoal-session.py' 'shoal-session.desktop' 'SOURCE-NOTICE.txt')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
   install -Dm755 "$srcdir/shoal-system.py" "$pkgdir/usr/bin/shoal-system"
   install -Dm755 "$srcdir/shoal-recovery.py" "$pkgdir/usr/bin/shoal-recovery"
+  install -Dm755 "$srcdir/shoal-session.py" "$pkgdir/usr/bin/shoal-session"
+  install -Dm644 "$srcdir/shoal-session.desktop" "$pkgdir/usr/share/applications/shoal-session.desktop"
   install -Dm644 "$srcdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
 }

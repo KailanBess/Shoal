@@ -76,7 +76,9 @@ def main():
     tools = [
         ("Open Aquarium", ["aquarium"]),
         ("Open FishBowl", ["fishbowl"]),
+        ("Open FishNet", ["fishnet"]),
         ("Open FishBowl Living Room", ["fishbowl", "--living-room"]),
+        ("Desktop, living-room and handheld startup profiles", ["shoal-session", "gui"]),
         ("Open FishTank", ["fishtank"]),
         ("Open File Organizer", ["fileorganizer"]),
         ("Open Device Inventory", ["deviceinventory"]),
@@ -84,9 +86,11 @@ def main():
         ("Display, audio, network and input settings", ["systemsettings"]),
         ("Open files", ["dolphin"]),
         ("System information", ["kinfocenter"]),
+        ("Open terminal for native pacman", ["konsole"]),
     ]
     for label, command in tools:
         ttk.Button(body, text=label, command=lambda args=command: run_program(root, args)).pack(fill="x", pady=3)
+    ttk.Label(body, text="Pacman is the native command-line package manager: pacman -Ss searches repositories; pacman -Qi reviews an installed package; sudo pacman -Syu performs a full system upgrade. The optional shoal-system wrapper adds an installed-system checkpoint before the same native transaction.", wraplength=660).pack(anchor="w", pady=(8, 8))
     if live_session:
         ttk.Button(body, text="Open the offline Shoal installer…", command=lambda: run_program(root, ["shoal-installer"])).pack(fill="x", pady=3)
 
@@ -97,7 +101,7 @@ def main():
             run_program(root, ["konsole", "--hold", "-e", *arguments])
 
     ttk.Button(body, text="Review a full system upgrade…", command=update).pack(fill="x", pady=3)
-    ttk.Label(body, text="Aquarium provides an initial Linux subset; full suite feature parity remains in development. Close this welcome app to use the KDE desktop; no restart loop is enabled.", wraplength=660).pack(anchor="w", pady=(16, 10))
+    ttk.Label(body, text="Linux capabilities and remaining acceptance gates are recorded separately from Windows. Close this welcome app to use the KDE desktop; no restart loop is enabled.", wraplength=660).pack(anchor="w", pady=(16, 10))
     ttk.Button(body, text="Continue to desktop", command=root.destroy).pack(anchor="e")
     root.mainloop()
 

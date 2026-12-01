@@ -111,6 +111,8 @@ mkdir -p build/system
 cp packages/system/PKGBUILD build/system/
 git show HEAD:desktop/shoal-system.py > build/system/shoal-system.py
 git show HEAD:desktop/shoal-recovery.py > build/system/shoal-recovery.py
+git show HEAD:desktop/shoal-session.py > build/system/shoal-session.py
+git show HEAD:desktop/shoal-session.desktop > build/system/shoal-session.desktop
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nInstalled-system checkpoint and reviewed upgrade helper. Standard Python library dependencies retain Python licensing.\n' "$(git rev-parse HEAD)" > build/system/SOURCE-NOTICE.txt
 chown -R shoal-build:shoal-build build/system
 runuser -u shoal-build -- bash -c 'cd /work/build/system && makepkg --noconfirm --nodeps'
