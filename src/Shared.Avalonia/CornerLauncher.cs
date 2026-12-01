@@ -62,11 +62,13 @@ public sealed class CornerLauncher : IDisposable
         };
         button.Click += async (_, _) =>
         {
+            Trace("click owner=" + owner.WindowState + " previous=" + previousState);
             if (restoring || disposed) return; restoring = true;
             try
             {
                 if (restore != null) await restore();
-                else { owner.Show(); owner.WindowState = previousState; owner.Activate(); }
+                else { owner.WindowState = previousState; owner.Show(); owner.Activate(); }
+                Trace("restore returned owner=" + owner.WindowState + " visible=" + owner.IsVisible);
                 if (owner.WindowState != WindowState.Minimized) popup.Hide();
             }
             catch (Exception e) { report("Could not restore " + appName + ": " + e.Message); }
@@ -97,7 +99,9 @@ public sealed class CornerLauncher : IDisposable
         { if (reference.TryGetTarget(out var option)) { if (option.IsChecked != current.Enabled) option.IsChecked = current.Enabled; } else options.Remove(reference); }
     }
     private void Changed(object? sender, AvaloniaPropertyChangedEventArgs e)
-    { if (e.Property == Window.WindowStateProperty) Update(); }
+    { if (e.Property == Window.WindowStateProperty) { Trace("owner state=" + owner.WindowState); Update(); } }
+    private void Trace(string value)
+    { if (Environment.GetEnvironmentVariable("SHOAL_CORNER_DIAGNOSTICS") == "1") Console.Error.WriteLine(appName + " corner: " + value); }
     private void Update()
     {
         if (disposed) return;

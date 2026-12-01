@@ -53,7 +53,7 @@ public sealed class TankWindow : Window
             {
                 passphrase.Text = "";
                 if (!busy) Render("Overview");
-                Show(); WindowState = lastState; Activate();
+                WindowState = lastState; Show(); Activate();
                 return Task.CompletedTask;
             });
         PropertyChanged += (_, change) =>

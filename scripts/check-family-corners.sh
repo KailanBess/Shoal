@@ -15,7 +15,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'result=$?; echo "NATIVE_CORNER_UI_FAILED line=$LINENO exit=$result"; import -window root reports/native-corners/failure.png 2>/dev/null || true; exit "$result"' ERR
 dotnet tests/FishBowl.Corner.Checks/bin/Release/net10.0/FishBowl.Corner.Checks.dll --ui-fixture "$fixture"
-export XDG_DATA_HOME="$fixture" XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1
+export XDG_DATA_HOME="$fixture" XDG_CONFIG_HOME="$fixture/config" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1 SHOAL_CORNER_DIAGNOSTICS=1
 python - "$fixture" <<'PY'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
@@ -76,12 +76,18 @@ xdotool windowfocus --sync "$dialog"
 xdotool key --window "$dialog" ctrl+alt+i
 xdotool key --window "$dialog" ctrl+Return
 sleep 1
-import -window "$dialog" reports/native-corners/fishbowl-original-applied.png
+if xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1; then
+  import -window "$dialog" reports/native-corners/fishbowl-original-applied.png
+else
+  import -window "$owner" reports/native-corners/fishbowl-original-applied.png
+fi
 python - "$fixture/FishBowl/Launcher/character-v1.json" <<'PY'
 import json,sys
 p=json.load(open(sys.argv[1]));assert p['Version']==1 and p['Records'][0]['Image']==''
 PY
-xdotool key --window "$dialog" Escape
+if xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1; then
+  xdotool key --window "$dialog" Escape || { ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1; }
+fi
 for attempt in $(seq 1 30); do
   if ! xdotool search --onlyvisible --name '^FishBowl corner launcher$' >/dev/null 2>&1; then break; fi
   sleep .1
