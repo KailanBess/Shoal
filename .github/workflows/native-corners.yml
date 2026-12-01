@@ -1,9 +1,9 @@
 name: Native family corner launchers
 on:
   push:
-    paths: ['src/Shared.Avalonia/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
+    paths: ['src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'src/FishTank.Linux.Core/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
   pull_request:
-    paths: ['src/Shared.Avalonia/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
+    paths: ['src/Shared.Avalonia/**', 'src/Shoal.Utilities.Core/**', 'src/FishTank.Linux.Core/**', 'src/FishBowl.Corner.Core/**', 'src/FishTank.Linux/**', 'patches/fishbowl/**', 'tests/FishBowl.Corner.Checks/**', 'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py', 'scripts/check-family-corners.sh', '.github/workflows/native-corners.yml']
 permissions:
   contents: read
 jobs:

@@ -91,9 +91,23 @@ jobs:
             reports/bootstrap.log
           if-no-files-found: warn
           retention-days: 14
+      - name: Retain exact custom package assets separately
+        if: always() && env.BUILD_KIND == 'shoal'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-native-packages-${{ github.run_id }}
+          path: out/packages/
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 14
       - name: Prepare same-run disposable installation acceptance
         if: success() && env.BUILD_KIND == 'shoal'
         run: |
+          # The isolated root builder created this reports parent. Transfer only
+          # that exact non-linked directory so the VM observer remains unprivileged.
+          test -d reports && test ! -L reports
+          test "$(realpath reports)" = "$GITHUB_WORKSPACE/reports"
+          sudo chown "$(id -u):$(id -g)" reports
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil
           bash scripts/run-observer.sh --check
