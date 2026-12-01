@@ -221,7 +221,12 @@ export async function supplementSystemSources(project,plan,collectionRun){
  await fsp.writeFile(path.join(output,'SYSTEM-SOURCES.json'),JSON.stringify(manifest,null,2)+'\n');return manifest;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
+ async function main(){
  const project=path.resolve(import.meta.dirname,'..');const plan=validateSourcePlan(JSON.parse(await fsp.readFile(path.join(project,'config/source-retention-plan.json'),'utf8')));
  if(process.argv.includes('--check-plan'))console.log(`Validated ${plan.packages.length} fixed source recipe groups without downloading or executing them.`);
  else{const collect=plan.rebindFrom?(await import('./rebind-system-sources.mjs')).rebindSystemSources:plan.reuseCollectionRun?supplementSystemSources:collectSystemSources;const manifest=await collect(project,plan,Number(process.env.GITHUB_RUN_ID));console.log(JSON.stringify({assets:manifest.assets.length,records:manifest.records.length,unresolved:manifest.unresolved.length,completeCorrespondingSourceAudit:false}));}
+ }
+ // Finish evaluating this module before the rebind helper imports its shared
+ // functions. Awaiting that import at top level would form an ESM wait cycle.
+ main().catch(error=>{console.error(error);process.exitCode=1;});
 }
