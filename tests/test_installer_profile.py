@@ -123,6 +123,21 @@ class InstalledBootChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             finalize.boot_entry_references(self.entry(options=self.command_line + ' root=/dev/wrong'), self.command_line)
 
+    def test_native_duplicate_options_allow_earlier_single_root_entry(self):
+        parameters = self.command_line + ' ' + self.command_line
+        self.assertEqual(finalize.boot_entry_references(self.entry(), parameters),
+                         ('/machine/version/linux', ['/machine/version/initrd']))
+
+    def test_native_duplicate_options_allow_later_repeated_root_entry(self):
+        parameters = self.command_line + ' ' + self.command_line
+        self.assertEqual(finalize.boot_entry_references(self.entry(options=parameters), parameters),
+                         ('/machine/version/linux', ['/machine/version/initrd']))
+
+    def test_conflicting_installer_root_arguments_remain_invalid(self):
+        parameters = self.command_line + ' root=UUID=different'
+        with self.assertRaises(ValueError):
+            finalize.boot_entry_references(self.entry(options=parameters), parameters)
+
     def test_encryption_parameters_must_not_be_dropped(self):
         parameters = self.command_line + ' rd.luks.uuid=abcdef'
         with self.assertRaises(ValueError):

@@ -11,6 +11,24 @@ import time
 APPS = ('deviceinventory', 'aquarium', 'fileorganizer', 'workspacelauncher', 'fishnet', 'fishtank', 'fishbowl')
 
 
+def require_completed_installation(document, version):
+    expected = {'schemaVersion': 1, 'version': version,
+                'installer': 'shoal-offline-calamares', 'bootPayloads': 'verified',
+                'persistentKeyring': 'initialized-from-packaged-public-seeds'}
+    if not isinstance(document, dict) or any(document.get(key) != value for key, value in expected.items()):
+        raise ValueError('Native installer did not record successful finalization')
+
+
+def read_completed_installation():
+    path = Path('/var/lib/shoal-system/installation.json')
+    metadata = path.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o077 or not 0 < metadata.st_size <= 65536:
+        raise ValueError('Expected the private root-owned installer completion receipt')
+    document = json.loads(path.read_text())
+    require_completed_installation(document, json.loads(Path('/etc/shoal-release').read_text())['version'])
+    return document['version']
+
+
 def fixture_uid():
     import pwd
     account = pwd.getpwnam('shoal')
@@ -34,6 +52,9 @@ def main():
         raise ValueError('Expected disposable installed root observer phase')
     if Path('/sys/block/vda/serial').read_text().strip() != 'SHOAL_CALAMARES_LAB' or Path('/run/archiso/bootmnt').exists():
         raise ValueError('Only the new Calamares fixture disk is supported')
+    version = read_completed_installation()
+    with open('/dev/ttyS0', 'w') as console:
+        console.write('SHOAL_CALAMARES_INSTALLATION_RECEIPT_PASSED=' + version + '\n')
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
     root = Path('/home/shoal/.local/share/shoal-lab')
     sessions = subprocess.run(['/usr/bin/loginctl', 'list-sessions', '--no-legend', '--no-pager'], capture_output=True, text=True, check=True, timeout=10).stdout

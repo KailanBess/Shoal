@@ -126,10 +126,14 @@ def boot_entry_references(text, command_line):
     initrds = [value for key, value in directives if key == 'initrd']
     options = [value.split() for key, value in directives if key == 'options']
     expected = command_line.split()
-    roots = [value for value in expected if value.startswith('root=')]
+    # Calamares can append the same root/Btrfs options for each kernel. The
+    # command line and earlier entry can therefore have different duplicate
+    # counts. Require one distinct root target, preserving every parameter;
+    # conflicting root targets must still fail.
+    roots = {value for value in expected if value.startswith('root=')}
     if len(roots) != 1 or len(kernels) != 1 or not initrds or len(options) != 1 or any(key == 'efi' for key, _ in directives):
         raise ValueError('Generated plain-kernel boot entry is incomplete')
-    if any(value not in options[0] for value in expected) or [value for value in options[0] if value.startswith('root=')] != roots:
+    if any(value not in options[0] for value in expected) or {value for value in options[0] if value.startswith('root=')} != roots:
         raise ValueError('Boot entry lost the installer-generated kernel parameters')
     for value in [*kernels, *initrds]:
         if not re.fullmatch(r'/[A-Za-z0-9_./+-]{1,512}', value) or any(part in ('', '.', '..') for part in value[1:].split('/')):

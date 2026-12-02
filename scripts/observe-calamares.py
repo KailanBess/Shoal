@@ -216,6 +216,28 @@ def bootstrap_fixture(qmp, process, output, result):
         authenticate_command(qmp, command, process, output, result)
 
 
+def require_successful_completion_text(text):
+    if re.search(r'\b(?:installation\s*failed|with\s*errors)\b', text, re.IGNORECASE):
+        raise RuntimeError('The actual installer reported failure; Done is not success')
+    if not re.search(r'\ball\s+done\b|\binstallation\s+(?:is\s+)?complet(?:e|ed)\b|\bhas\s+been\s+installed\b', text, re.IGNORECASE):
+        raise ValueError('No explicit successful installer completion was observed')
+
+
+def verify_completion_frame(output):
+    from PIL import Image
+    image_path = output / 'installation-complete.png'
+    ocr = output / 'installation-result-ocr.png'
+    with Image.open(image_path) as frame:
+        frame.resize((frame.width * 2, frame.height * 2), Image.Resampling.LANCZOS).save(ocr)
+    readings = []
+    for mode in (6, 11):
+        text = subprocess.run(['tesseract', str(ocr), 'stdout', '--psm', str(mode)],
+                              capture_output=True, text=True, check=True, timeout=30).stdout
+        (output / ('installation-result-psm' + str(mode) + '.txt')).write_text(text)
+        readings.append(text)
+    require_successful_completion_text('\n'.join(readings))
+
+
 def install_ui(qmp, process, output, result):
     click_text(qmp, output, "Erase", "partition-choice", result, lower=False)
     observer.capture(qmp, output, "partition-selected", result)
@@ -266,7 +288,8 @@ def install_ui(qmp, process, output, result):
         except ValueError:
             continue
         observer.capture(qmp, output, "installation-complete", result)
-        result["installer"] = "completed-visible-ui-manual-review-required"
+        verify_completion_frame(output)
+        result["installer"] = "explicit-success-visible-ui-manual-review-required"
         return
     raise TimeoutError("Calamares did not expose its actual completion button; inspect progress frames")
 

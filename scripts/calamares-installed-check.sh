@@ -8,6 +8,7 @@ trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
 [[ $EUID == 0 && $(cat /sys/block/vda/serial) == SHOAL_CALAMARES_LAB ]]
 [[ $(blockdev --getsize64 /dev/vda) == 42949672960 ]]
 [[ ! -e /run/archiso/bootmnt && -b /dev/vda2 ]]
+[[ -s /var/lib/shoal-system/installation.json && ! -L /var/lib/shoal-system/installation.json ]]
 [[ $(findmnt -n -o FSTYPE /) == btrfs ]]
 [[ $(findmnt -n -o FSROOT /home) == /@home ]]
 [[ $(findmnt -n -o FSTYPE /boot) == vfat ]]
