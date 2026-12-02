@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.1.0-preview.3",
-  "status": "native-recovery-rebuild-requested",
+  "status": "waiting-for-GitHub-Actions-incident",
   "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
   "buildRun": 0,
   "installerPackage": "0.1.0pre3-5",
@@ -35,5 +35,28 @@
     "publicationQualified": false,
     "reason": "Superseded by native kernel-install checkpoint recovery correction"
   },
-  "systemPackage": "0.1.0pre3-2"
+  "systemPackage": "0.1.0pre3-2",
+  "externalService": {
+    "recordedAtUtc": "2026-12-02T18:10:00Z",
+    "status": "waiting-for-GitHub-Actions-incident",
+    "incidentUrl": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+    "observedStatus": "Actions major outage; webhooks, Issues and Pull Requests degraded",
+    "source": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "documentationHead": "c8f89240c909692f018f2cce32c6f31dea2feb8c",
+    "sourceCheckRun": 46934849030,
+    "sourceCheckConclusion": "success",
+    "pythonTests": 102,
+    "javascriptTests": 37,
+    "buildLabelRequestedAtUtc": "2026-12-02T17:52:11Z",
+    "buildRunObserved": false,
+    "publicationEnabled": false,
+    "nextSteps": [
+      "Identify the single delayed exact-source ISO build; do not repeat label requests while an event is pending",
+      "Verify new package hashes, PKGINFO and exact packaged installer/recovery files",
+      "Bind source retention and preparation to the measured new image inventory",
+      "Run and review live seven-app, controlled recovery, actual Calamares finish/receipt/checkpoint/reboot and online pacman checks",
+      "Publish only after matching-image checks and public stream verification pass"
+    ],
+    "browserFallback": "Native browser runtime returned GetCursorPos Access is denied; no browser actions or dispatch performed"
+  }
 }
