@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -155,11 +156,45 @@ def wait_check(process, serial, marker, seconds=360):
 PASSWORD = "m7zq4v-n9pl2xr8c"  # Public generated fixture; no Shift chords, no real credential.
 
 
-def authenticate_command(qmp, command):
-    observer.type_command(qmp, command)
-    time.sleep(2)
+def console_text(qmp, output, name, result):
+    observer.capture(qmp, output, name, result)
+    from PIL import Image
+    with Image.open(output / (name + '.png')) as image:
+        ocr = output / (name + '-ocr.png')
+        image.resize((image.width * 2, image.height * 2), Image.Resampling.LANCZOS).save(ocr)
+    return subprocess.run(['tesseract', str(ocr), 'stdout', '--psm', '6'],
+                          capture_output=True, text=True, check=True, timeout=30).stdout
+
+
+def wait_console(qmp, process, output, name, pattern, result):
+    for attempt in range(12):
+        text = console_text(qmp, output, name + '-%02d' % attempt, result)
+        if re.search(pattern, text, re.IGNORECASE):
+            return
+        if process.poll() is not None:
+            raise RuntimeError('Guest exited before visible console prompt: ' + name)
+        time.sleep(2)
+    raise TimeoutError('Expected visible console prompt: ' + name)
+
+
+def login_console(qmp, process, output, result):
+    observer.send_key(qmp, 'ctrl', 'alt', 'f3')
+    wait_console(qmp, process, output, 'console-login', r'\bshoal\s+login\s*[:;]', result)
+    type_text(qmp, 'shoal', enter=True)
+    wait_console(qmp, process, output, 'console-password', r'\bpassword\s*[:;]', result)
     type_text(qmp, PASSWORD, enter=True)
-    time.sleep(2)
+    time.sleep(8)
+    type_text(qmp, 'pwd', enter=True)
+    wait_console(qmp, process, output, 'console-authenticated', r'/home/shoal\b', result)
+
+
+def authenticate_command(qmp, command, process, output, result):
+    observer.send_key(qmp, 'ctrl', 'l')
+    observer.type_command(qmp, command)
+    wait_console(qmp, process, output, 'sudo-password-' + str(len(result['frames'])),
+                 r'\bpassword(?:\s+for\s+shoal)?\s*[:;]', result)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(4)
 
 
 def install_ui(qmp, process, output, result):
@@ -223,18 +258,17 @@ def installed_ui(qmp, process, serial, output, result, phase):
     type_text(qmp, PASSWORD, enter=True)
     time.sleep(35)
     observer.capture(qmp, output, "user-desktop", result)
+    # The actual first desktop can show Plasma's keyboard-settings polkit
+    # dialog. Dismiss that optional request before testing app launch.
+    observer.send_key(qmp, 'esc')
+    time.sleep(2)
     # Authenticate normally on a real VT before mounting our acceptance-only
     # scripts. This neither changes packaged apps nor fixes installed profiles.
-    observer.send_key(qmp, "ctrl", "alt", "f3")
-    time.sleep(3)
-    observer.type_command(qmp, "shoal")
-    time.sleep(2)
-    type_text(qmp, PASSWORD, enter=True)
-    time.sleep(3)
+    login_console(qmp, process, output, result)
     if phase == "first":
         observer.type_command(qmp, "mkdir -p /home/shoal/.local/share/shoal-lab")
         time.sleep(2)
-        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture")
+        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture", process, output, result)
         for command in ("sudo mount -t 9p -o ro fixture /mnt/shoal-fixture",
                         "sudo mkdir /var/lib/shoal-calamares-check",
                         "sudo cp /mnt/shoal-fixture/calamares-installed-check.sh /var/lib/shoal-calamares-check/check.sh",
@@ -247,7 +281,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
                         "sudo umount /mnt/shoal-fixture"):
             observer.type_command(qmp, command)
             time.sleep(2)
-    authenticate_command(qmp, "sudo -k python /var/lib/shoal-calamares-check/monitor.py " + phase)
+    authenticate_command(qmp, "sudo -k python /var/lib/shoal-calamares-check/monitor.py " + phase, process, output, result)
     wait_check(process, serial, "SHOAL_CALAMARES_GUI_VT=", seconds=30)
     import re
     matches = re.findall(r"^SHOAL_CALAMARES_GUI_VT=([1-9][0-2]?)\s*$", serial.read_text(errors="replace"), re.MULTILINE)
@@ -288,11 +322,11 @@ def installed_ui(qmp, process, serial, output, result, phase):
     observer.send_key(qmp, "ctrl", "alt", "f3")
     time.sleep(3)
     wait_check(process, serial, "SHOAL_CALAMARES_OWNED_WINDOWS_PASSED=" + phase, seconds=30)
-    authenticate_command(qmp, "sudo -k bash /var/lib/shoal-calamares-check/check.sh " + phase)
+    authenticate_command(qmp, "sudo -k bash /var/lib/shoal-calamares-check/check.sh " + phase, process, output, result)
     wait_check(process, serial, "SHOAL_CALAMARES_INSTALLED_CHECK_PASSED=" + phase)
     observer.capture(qmp, output, "installed-checks", result)
     result["checks"] = "actual-serial-marker-passed"
-    authenticate_command(qmp, "sudo -k " + ("reboot" if phase == "first" else "poweroff"))
+    authenticate_command(qmp, "sudo -k " + ("reboot" if phase == "first" else "poweroff"), process, output, result)
     process.wait(timeout=90)
     if process.returncode != 0:
         raise RuntimeError("Installed guest did not shut down cleanly")
