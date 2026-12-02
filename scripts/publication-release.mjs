@@ -9,7 +9,13 @@ export function validateReleaseIdentity(value,tag){
 
 // A draft creation response is authoritative even while list/tag indexes lag.
 // Retain its ID and use by-ID operations for the rest of the transaction.
-export async function resolveRelease({tag,list,lookup,create}){
+export async function resolveRelease({tag,list,lookup,create,selectedId,lookupId}){
+  if(selectedId!==undefined){
+    if(!Number.isSafeInteger(selectedId)||selectedId<=0)throw Error('Invalid explicitly selected release ID');
+    const selected=validateReleaseIdentity(await lookupId(selectedId),tag);
+    if(selected.id!==selectedId)throw Error('Selected release ID differs from response');
+    return selected;
+  }
   const values=await list();
   if(!Array.isArray(values))throw Error('Invalid release listing');
   const matches=values.filter(value=>value.tag_name===tag);

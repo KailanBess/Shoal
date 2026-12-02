@@ -13,6 +13,9 @@ function onlineRequest() {
 
 test('optional online qualification requires a reviewed positive run identity', () => {
   const request=onlineRequest();
+  assert.equal(validateReleaseRequest({...request,releaseId:123}).releaseId,123);
+  for(const releaseId of [0,-1,1.5,'123',Number.MAX_SAFE_INTEGER+1])
+    assert.throws(()=>validateReleaseRequest({...request,releaseId}),/selected release ID/);
   assert.equal(validateReleaseRequest(request).onlineRun,7);
   request.reviewed.onlineUpgrade=false;
   assert.throws(()=>validateReleaseRequest(request),/Online upgrade/);

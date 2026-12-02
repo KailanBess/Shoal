@@ -7,6 +7,7 @@ export const REQUIRED_REVIEWS = Object.freeze(['desktop', 'aquarium', 'fishbowl'
   'fileOrganizer', 'deviceInventory', 'workspaceLauncher', 'installedSystem', 'calamaresInstaller']);
 
 export function validateReleaseRequest(request) {
+  if(request.releaseId!==undefined&&(!Number.isSafeInteger(request.releaseId)||request.releaseId<=0))throw Error('Invalid selected release ID');
   if (request.schemaVersion !== 1 || typeof request.enabled !== 'boolean' || !/^v\d+\.\d+\.\d+-preview\.\d+$/.test(request.tag ?? '') || !/^[a-f0-9]{40}$/.test(request.buildSource ?? '') || !Number.isSafeInteger(request.buildRun) || request.buildRun <= 0) throw Error('Invalid release request');
   if (request.tagSourcePolicy !== 'main-ancestor-with-identical-runtime-inputs') throw Error('Invalid release tag source policy');
   if (!request.reviewed || ['desktop', 'aquarium', 'fishbowl'].some(key => typeof request.reviewed[key] !== 'boolean')) throw Error('Invalid desktop review record');

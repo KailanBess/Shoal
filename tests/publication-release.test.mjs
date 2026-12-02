@@ -7,6 +7,14 @@ import {createHash} from 'node:crypto';
 import {resolveRelease,uploadAssetById} from '../scripts/publication-release.mjs';
 
 const draft={id:123,tag_name:'v0.1.0-preview.3',draft:true,prerelease:true};
+test('reviewed explicit release ID bypasses ambiguous indexes and refuses a changed identity',async()=>{
+  const forbidden=()=>{throw Error('Must not list, guess or create');};
+  const input={tag:draft.tag_name,selectedId:123,list:forbidden,lookup:forbidden,create:forbidden};
+  assert.equal((await resolveRelease({...input,lookupId:async id=>{assert.equal(id,123);return draft;}})).id,123);
+  await assert.rejects(resolveRelease({...input,selectedId:0}),/Invalid explicitly/);
+  await assert.rejects(resolveRelease({...input,lookupId:()=>({...draft,id:124})}),/ID differs/);
+  await assert.rejects(resolveRelease({...input,lookupId:()=>({...draft,tag_name:'another'})}),/identity/);
+});
 test('new draft ID survives a stale empty release listing without a second lookup',async()=>{
   let lists=0,creates=0;
   const result=await resolveRelease({tag:draft.tag_name,list:()=>{lists++;return[];},lookup:()=>null,
