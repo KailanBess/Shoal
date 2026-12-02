@@ -40,7 +40,7 @@ def inspect(esp, top):
                 with path.open("rb") as stream:
                     result["efi"][relative]["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     root = top / "@"
-    for name in ("etc/fstab", "etc/kernel/cmdline", "etc/kernel/install.conf", "etc/kernel/entry-token",
+    for name in ("etc/fstab", "etc/machine-id", "etc/kernel/cmdline", "etc/kernel/install.conf", "etc/kernel/entry-token",
                  "usr/lib/kernel/install.conf", "var/lib/shoal-system/installation.json"):
         path = root / name
         if path.exists() or path.is_symlink():

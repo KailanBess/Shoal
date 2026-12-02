@@ -449,7 +449,7 @@ def main():
             fixture = output / "fixture"
             fixture.mkdir()
             shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "check.sh")
-            for name, alias in (('lab-app-launch.py', 'open.py'), ('calamares-app-monitor.py', 'monitor.py'), ('check-installed-signatures.py', 'check-installed-signatures.py'), ('calamares-online-check.sh', 'online.sh')):
+            for name, alias in (('lab-app-launch.py', 'open.py'), ('calamares-app-monitor.py', 'monitor.py'), ('check-installed-signatures.py', 'check-installed-signatures.py'), ('calamares-online-check.sh', 'online.sh'), ('check-native-checkpoint.py', 'checkpoint.py')):
                 shutil.copyfile(project / "scripts" / name, fixture / alias)
             for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
                 shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)

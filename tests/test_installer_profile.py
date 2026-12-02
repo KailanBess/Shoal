@@ -138,6 +138,12 @@ class InstalledBootChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             finalize.boot_entry_references(self.entry(options=parameters), parameters)
 
+    def test_conflicting_root_flags_are_rejected_in_source_and_entry(self):
+        parameters = self.command_line + ' rootflags=subvol=@other'
+        for source in (self.command_line, parameters):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                finalize.boot_entry_references(self.entry(options=parameters), source)
+
     def test_encryption_parameters_must_not_be_dropped(self):
         parameters = self.command_line + ' rd.luks.uuid=abcdef'
         with self.assertRaises(ValueError):

@@ -26,6 +26,98 @@ def archive_fixture(items):
 
 
 class OfflineRecoveryChecks(unittest.TestCase):
+    machine_id = '0123456789abcdef0123456789abcdef'
+    kernel_version = '7.3.5-2-cachyos'
+
+    def native_items(self, options=None, identity=None):
+        identity = identity or self.machine_id
+        prefix = self.machine_id + '/' + self.kernel_version
+        arguments = 'root=UUID=aaaa-bbbb rw rootflags=subvol=/@'
+        entry = ('title Native Shoal\nmachine-id ' + identity + '\nlinux /' + prefix + '/linux\ninitrd /' + prefix + '/initrd\noptions ' +
+                 (options or (arguments + ' ' + arguments)) + '\n')
+        return [('loader/entries/native.conf', entry.encode(), tarfile.REGTYPE),
+                (prefix + '/linux', b'checkpoint native kernel', tarfile.REGTYPE),
+                (prefix + '/initrd', b'checkpoint native initrd', tarfile.REGTYPE)]
+
+    def test_native_paths_require_the_exact_checkpoint_machine_id(self):
+        prefix = self.machine_id + '/' + self.kernel_version
+        for name in (self.machine_id, prefix, prefix + '/linux', prefix + '/initrd'):
+            self.assertEqual(recovery.boot_name(name, self.machine_id), name)
+            with self.assertRaises(ValueError):
+                recovery.boot_name(name)
+            with self.assertRaises(ValueError):
+                recovery.boot_name(name, 'f' * 32)
+        for tail in ('/unexpected', '/linux/child', '/../linux'):
+            with self.assertRaises(ValueError):
+                recovery.boot_name(prefix + tail, self.machine_id)
+
+    def test_native_archive_accepts_identical_options_but_rejects_conflicts(self):
+        with archive_fixture(self.native_items()) as archive:
+            files, _, _ = recovery.archive_files(archive, self.machine_id)
+            recovery.validate_boot_entries(archive, files, 'aaaa-bbbb', '@', self.machine_id)
+        for options in ('root=UUID=aaaa-bbbb root=UUID=other rootflags=subvol=/@',
+                        'root=UUID=aaaa-bbbb rootflags=subvol=/@ rootflags=subvol=@other'):
+            with archive_fixture(self.native_items(options=options)) as archive, self.assertRaises(ValueError):
+                files, _, _ = recovery.archive_files(archive, self.machine_id)
+                recovery.validate_boot_entries(archive, files, 'aaaa-bbbb', '@', self.machine_id)
+        with archive_fixture(self.native_items(identity='f' * 32)) as archive, self.assertRaises(ValueError):
+            files, _, _ = recovery.archive_files(archive, self.machine_id)
+            recovery.validate_boot_entries(archive, files, 'aaaa-bbbb', '@', self.machine_id)
+
+    def test_native_namespace_directory_and_payload_types_are_enforced(self):
+        prefix = self.machine_id + '/' + self.kernel_version
+        for name, kind in ((self.machine_id, tarfile.REGTYPE), (prefix, tarfile.REGTYPE), (prefix + '/linux', tarfile.DIRTYPE)):
+            with archive_fixture([(name, b'fixture', kind)]) as archive, self.assertRaises(ValueError):
+                recovery.archive_files(archive, self.machine_id)
+
+    def test_native_efi_restore_writes_verified_nested_payloads(self):
+        if not hasattr(os, 'O_NOFOLLOW'):
+            self.enterContext(patch.object(recovery, 'regular', lambda path, limit: path.open('rb')))
+        with tempfile.TemporaryDirectory() as directory:
+            boot = Path(directory)
+            prefix = boot / self.machine_id / self.kernel_version
+            prefix.mkdir(parents=True)
+            (prefix / 'linux').write_bytes(b'newer damaged kernel')
+            (prefix / 'initrd').write_bytes(b'newer ramdisk')
+            with archive_fixture(self.native_items()) as archive:
+                files, _, _ = recovery.archive_files(archive, self.machine_id)
+                recovery.validate_boot_entries(archive, files, 'aaaa-bbbb', '@', self.machine_id)
+                with patch.object(recovery, 'command'):
+                    recovery.apply_efi(archive, files, boot, self.machine_id)
+            self.assertEqual((prefix / 'linux').read_bytes(), b'checkpoint native kernel')
+            self.assertEqual((prefix / 'initrd').read_bytes(), b'checkpoint native initrd')
+
+    def test_foreign_native_namespace_is_refused_before_any_restore_write(self):
+        with tempfile.TemporaryDirectory() as directory:
+            boot = Path(directory)
+            own = boot / self.machine_id / self.kernel_version
+            foreign = boot / ('f' * 32) / self.kernel_version
+            own.mkdir(parents=True)
+            foreign.mkdir(parents=True)
+            (own / 'linux').write_bytes(b'current own kernel')
+            (foreign / 'linux').write_bytes(b'foreign kernel')
+            with archive_fixture(self.native_items()) as archive:
+                files, _, _ = recovery.archive_files(archive, self.machine_id)
+                with patch.object(recovery, 'command'), self.assertRaises(ValueError):
+                    recovery.apply_efi(archive, files, boot, self.machine_id)
+            self.assertEqual((own / 'linux').read_bytes(), b'current own kernel')
+            self.assertEqual((foreign / 'linux').read_bytes(), b'foreign kernel')
+            self.assertFalse((own / 'initrd').exists())
+
+    def test_checkpoint_machine_id_is_bounded_and_legacy_missing_is_allowed(self):
+        if not hasattr(os, 'O_NOFOLLOW'):
+            self.enterContext(patch.object(recovery, 'regular', lambda path, limit: path.open('rb')))
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory)
+            (snapshot / 'etc').mkdir()
+            self.assertIsNone(recovery.checkpoint_machine_id(snapshot))
+            machine = snapshot / 'etc/machine-id'
+            machine.write_text(self.machine_id + '\n')
+            self.assertEqual(recovery.checkpoint_machine_id(snapshot), self.machine_id)
+            machine.write_text('uninitialized\n')
+            with self.assertRaises(ValueError):
+                recovery.checkpoint_machine_id(snapshot)
+
     def test_review_uses_current_nonreplaying_readonly_mount_and_restore_is_explicit_writable(self):
         self.assertEqual(recovery.root_mount_options(False), 'ro,rescue=nologreplay,subvolid=5,nodev,nosuid,noexec')
         self.assertEqual(recovery.root_mount_options(True), 'rw,subvolid=5,nodev,nosuid,noexec')

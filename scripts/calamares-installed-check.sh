@@ -2,6 +2,7 @@
 # Acceptance fixture for the newly Calamares-installed, disposable VM only.
 # Never packaged into the OS. Does not install/extract/replace application code.
 set -Eeuo pipefail
+umask 077
 exec > >(tee /dev/ttyS0) 2>&1
 trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
 [[ $# == 1 && ( $1 == first || $1 == reboot || $1 == online-reboot ) ]]
@@ -84,7 +85,8 @@ PY
 fi
 if [[ $1 == first ]]; then
     # Exercise the actual packaged helper on the layout produced by Calamares.
-    shoal-system checkpoint
+    shoal-system checkpoint | tee /var/lib/shoal-calamares-check/native-checkpoint.json
+    python /var/lib/shoal-calamares-check/checkpoint.py
     [[ ! -e /var/lib/pacman/db.lck ]]
 fi
 systemctl --failed --no-pager

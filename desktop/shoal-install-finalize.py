@@ -131,10 +131,13 @@ def boot_entry_references(text, command_line):
     # counts. Require one distinct root target, preserving every parameter;
     # conflicting root targets must still fail.
     roots = {value for value in expected if value.startswith('root=')}
+    root_flags = {value for value in expected if value.startswith('rootflags=')}
     if len(roots) != 1 or len(kernels) != 1 or not initrds or len(options) != 1 or any(key == 'efi' for key, _ in directives):
         raise ValueError('Generated plain-kernel boot entry is incomplete')
     if any(value not in options[0] for value in expected) or {value for value in options[0] if value.startswith('root=')} != roots:
         raise ValueError('Boot entry lost the installer-generated kernel parameters')
+    if len(root_flags) > 1 or {value for value in options[0] if value.startswith('rootflags=')} != root_flags:
+        raise ValueError('Boot entry has conflicting installer-generated root flags')
     for value in [*kernels, *initrds]:
         if not re.fullmatch(r'/[A-Za-z0-9_./+-]{1,512}', value) or any(part in ('', '.', '..') for part in value[1:].split('/')):
             raise ValueError('Invalid boot payload reference')
