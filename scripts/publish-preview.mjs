@@ -74,7 +74,8 @@ const createDraft=async()=>{
     encoding:'utf8',maxBuffer:2*1024**2,input:JSON.stringify({tag_name:request.tag,target_commitish:tagCommit,
       name:`Shoal OS ${request.tag.slice(1)} — development live preview`,body:detailedNotes,draft:true,prerelease:true,make_latest:'false'})}));
 };
-let release=await resolveRelease({tag:request.tag,list:()=>api(`repos/${repository}/releases?per_page=100`),lookup:lookupRelease,create:createDraft});
+let release=await resolveRelease({tag:request.tag,selectedId:request.releaseId,lookupId:id=>api(`repos/${repository}/releases/${id}`),
+  list:()=>api(`repos/${repository}/releases?per_page=100`),lookup:lookupRelease,create:createDraft});
 await mkdir('reports/publication',{recursive:true});
 await writeFile('reports/publication/release-state.json',JSON.stringify({id:release.id,tag:request.tag,draft:release.draft,
   tagCommit,publicationCommit:publicationHead},null,2)+'\n');
@@ -115,7 +116,8 @@ if (release.assets.length !== files.length || files.some(name => {
 })) throw Error('Remote asset verification failed; preserving draft');
 if (release.draft){
   const published=JSON.parse(execFileSync('gh',['api','--method','PATCH',releaseEndpoint,'--input','-'],{
-    encoding:'utf8',input:JSON.stringify({draft:false,prerelease:true,make_latest:'false'})}));
+    encoding:'utf8',input:JSON.stringify({draft:false,prerelease:true,make_latest:'false',
+      body:(release.body??'')+`\n\nPublication completed from ${publicationHead}; tag commit remains ${tagCommit}. SOURCE-METADATA.json records the exact publication and build sources.`})}));
   validateReleaseIdentity(published,request.tag);
   if(published.draft)throw Error('Release remains a draft after publication request');
 }
