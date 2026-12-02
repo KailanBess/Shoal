@@ -1,4 +1,5 @@
 import {createReadStream} from 'node:fs';
+import {finished} from 'node:stream/promises';
 
 export function validateReleaseIdentity(value,tag){
   if(!value||!Number.isSafeInteger(value.id)||value.id<=0||value.tag_name!==tag||value.prerelease!==true||typeof value.draft!=='boolean')
@@ -39,5 +40,11 @@ export async function uploadAssetById({repository,releaseId,file,name,bytes,sha2
     if(value.name!==name||value.size!==bytes||value.state!=='uploaded'||value.digest!=='sha256:'+sha256)
       throw Error('Uploaded release asset acknowledgement differs; draft preserved');
     return value;
-  }finally{body.destroy();}
+  }finally{
+    // An early HTTP rejection can arrive before the file descriptor opens.
+    // Wait for close before callers release their input file or temporary folder.
+    const closed=finished(body);
+    body.destroy();
+    await closed.catch(()=>{});
+  }
 }
