@@ -59,7 +59,7 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - [ ] Legal game fixture launch/exit/input/save restoration.
 - [ ] Update/interruption/profile corruption/recovery tests.
 - [ ] All screens/dialogs/scaling/controller focus reviewed.
-- [ ] No personal data/secrets/test accounts in release output.
+- [x] Fixed public asset allowlist and source-tree checks exclude private VM disks, generated installed fixture accounts and source screenshot uploads; all forty public asset bytes/identities were verified.
 - [ ] Physical compatibility matrix has honest tested/untested results.
 - [ ] Signing/Secure Boot status documented and tested if claimed.
 - [ ] License inventory, notices, source obligations and Shoal license resolved.
@@ -74,4 +74,4 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - Supplying personal access tokens or signing keys in chat.
 - Choosing a specific device merely to continue hardware-neutral design.
 
-The development ISO built and booted in the documented fixture; reviewed live app launches/package observations are established. Installed-system, physical-device, full-suite and remaining release gates stay open. Update acceptance using actual per-run evidence.
+Preview.3 is public with reviewed live seven-app, actual Calamares/installed Save/reboot/trust, controlled recovery and native pacman package-replacement evidence. The kernel was unchanged. Remaining unchecked items retain their own hardware, feature-parity, source, backup and interruption scope; no stable/production qualification is implied.

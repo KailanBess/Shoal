@@ -1,6 +1,6 @@
 # Installed-system acceptance
 
-The published preview.2 qualifies a diskless live desktop. Its inherited upstream launcher selects an online Calamares installation, downloads moving packages/configuration and does not guarantee preservation of Shoal packages. Do not treat it as an accepted Shoal installer.
+The earlier published preview.2 qualified a diskless live desktop only. Its inherited upstream launcher selects an online Calamares installation, downloads moving packages/configuration and does not guarantee preservation of Shoal packages. Do not treat it as an accepted Shoal installer.
 
 Preview.3 contains all seven native apps and the separate offline installer described below. The replacement image from build 46936042045 passed actual visible Calamares All done, its protected completion receipt, generated normal-user disk-only boots, seven writable app windows, real Inventory UI Save/hash/reboot and persistent signed-input checks. Installer 0.1.0pre3-5 accepts equivalent repeated root arguments/flags; system helper 0.1.0pre3-2 binds native kernel payloads to the checkpoint machine ID. The actual checkpoint archive/entries were verified read-only; a complete native Calamares offline restore is not claimed. Native pacman replaced zlib with CachyOS zlib-ng-compat, and the final networkless reboot passed seven-app/data/signature checks. The kernel stayed 7.3.5-2-cachyos; kernel-transition acceptance remains open. The [build record](BUILD-EVIDENCE.md) identifies exact sources and accepted scopes.
 

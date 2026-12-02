@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.1.0-preview.3",
-  "status": "reviewed-publication-request-enabled",
+  "status": "published-public-bytes-verified",
   "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
   "buildRun": 46936042045,
   "installerPackage": "0.1.0pre3-5",
@@ -18,13 +18,13 @@
     "newBuildRequestedAtUtc": "2026-12-02T17:52:11Z",
     "newBuildRun": 46936042045,
     "rebuilt": true,
-    "published": false,
+    "published": true,
     "rebuildPullRequest": "https://github.com/KailanBess/Shoal/pull/24",
     "dispatchPolicy": "One label request; wait for delayed delivery without duplicate requests.",
     "sourceChecks": "Linux foundation succeeded: 102 Python and 37 JavaScript checks, shell syntax, native Aquarium build/checks and Xvfb UI"
   },
-  "publicationEnabled": true,
-  "published": false,
+  "publicationEnabled": false,
+  "published": true,
   "supersededEvidence": "preview3-c3-disqualified.json",
   "sourceRetention": {
     "schemaVersion": 1,
@@ -47,7 +47,7 @@
     "scope": "Independent exact prior/current raw inventory and descriptor comparison, compact mapping/manifest hashes and preservation review. Full source asset bytes checked by source CI; preparation and public stream verification remain separate.",
     "publicationQualified": false
   },
-  "acceptance": "All selected source/build/live/preparation/controlled/actual-installer/online evidence passed and was reviewed. Kernel unchanged; physical hardware, interrupted upgrades and native full offline restore remain outside this acceptance.",
+  "acceptance": "Selected live/actual installed/controlled/online scenarios and all forty public asset identities/bytes verified. Kernel unchanged; remaining hardware, interruption, native full offline restore and parity/source gates remain separate.",
   "interimFinalizerBuild": {
     "source": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
     "run": 46930235502,
@@ -523,5 +523,11 @@
     "scope": "Actual native pacman full-upgrade request replaced signed zlib with CachyOS zlib-ng-compat under unchanged production signature policy in a fresh private NAT VM. Final networkless reboot rendered all seven UID/PID-owned writable apps, preserved real UI-saved Inventory bytes and passed signed/tampered/unsigned checks. Kernel was unchanged; no kernel transition, interrupted-upgrade, native full offline restore or physical hardware qualification.",
     "kernelTransitionQualified": false,
     "sourceScreenshotsUploaded": false
-  }
+  },
+  "releaseUrl": "https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.3",
+  "tagCommit": "443456cf177e32f3599a0999c499710edd7d6ce8",
+  "publicationRun": 46962097921,
+  "publicationCommit": "2df81239b38f9972fecd822cf82f87037068a512",
+  "publicVerificationReceipt": "preview3-public-download-review.json",
+  "releaseRequestFulfilled": true
 }

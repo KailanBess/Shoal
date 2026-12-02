@@ -1,6 +1,14 @@
 # Measured development build record
 
-Updated 2026-12-02. The public release remains preview.2 pending replacement publication. The results below qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.
+Updated 2026-12-02. The public release is preview.3, with actual public-byte verification recorded below. The results below qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.
+
+## Published preview.3 and public bytes
+
+[Shoal OS 0.1.0-preview.3 is public](https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.3). [Publication 46962097921](https://github.com/KailanBess/Shoal/actions/runs/46962097921) retained the exact tested image and prepared assets. The tag commit is `443456cf177e32f3599a0999c499710edd7d6ce8`; publication commit is `2df81239b38f9972fecd822cf82f87037068a512`; exact build source remains `6a1971afca2e752f215ff871ecc391683a42eb0e`, with all runtime/package/profile input paths verified unchanged.
+
+All forty public asset identities and digests were accounted for. CI streamed four ISO parts plus twenty-one native-package/system-source files without authentication and verified the reconstructed image. Independent capped public downloads verified the fifteen remaining support/source files, and all 240 owned integration-source blobs exactly match the built Git tree. The published notices match all 1,039 package identities and 1,169 previously checked notice files. [Permanent public verification receipt](evidence/preview3-public-download-review.json).
+
+The one-time publication request is fulfilled and disabled. This is a development prerelease with the scenario limits below; full corresponding-source audit stays false, and no hardware, Secure Boot, kernel-transition, interrupted-upgrade or full Windows-parity claim is added.
 
 ## Replacement preview.3: reviewed installed-system acceptance
 
@@ -16,9 +24,9 @@ The finalizer accepts repeated equivalent root arguments/flags while rejecting c
 
 [Source collection 46939158221](https://github.com/KailanBess/Shoal/actions/runs/46939158221) passed. Independent comparison of both actual inventories and raw authoritative repository databases verified all 90 focused descriptors and 64 unchanged recipe groups. The 1,039-package inventory SHA-256 is `21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2`. Original source archive identities are preserved, with a new manifest `c3b64c2e76d0841798f4be9d7d3d744d34288035f5dce934b3077496562b59ed` and seven assets totaling 2,354,618,665 bytes. Coverage remains 176/178 declared inputs and fourteen explicit review items; `completeCorrespondingSourceAudit` remains false.
 
-[Preparation 46941420113](https://github.com/KailanBess/Shoal/actions/runs/46941420113) passed with that exact source collection and image. Independent checks compared all 1,039 actual package identities and all 1,169 extracted notice file lengths/hashes; the prepared source manifest is byte-identical to the reviewed source record. Four bounded ISO parts were generated with individual and whole-image hashes. Public-byte streaming remains a publication check.
+[Preparation 46941420113](https://github.com/KailanBess/Shoal/actions/runs/46941420113) passed with that exact source collection and image. Independent checks compared all 1,039 actual package identities and all 1,169 extracted notice file lengths/hashes; the prepared source manifest is byte-identical to the reviewed source record. Four bounded ISO parts were generated with individual and whole-image hashes. Public-byte streaming completed in the publication run above.
 
-[Online pacman/reboot 46938753660](https://github.com/KailanBess/Shoal/actions/runs/46938753660) passed. Native pacman replaced zlib with CachyOS zlib-ng-compat, and the final networkless reboot passed seven-app/data/signature checks. The kernel stayed 7.3.5-2-cachyos; kernel-transition acceptance remains open. The signed production policy stayed unchanged. [Detailed receipt](evidence/preview3-online-review.json). The reviewed publication request is enabled for merge to main; public-byte verification follows upload. Earlier c3 and 910 candidates below remain explicitly historical and disqualified for their failed installer/boot scenarios. The [current receipt](evidence/preview3-current.json) identifies the selected image. GitHub's December 2 Actions/Webhooks incident delayed label delivery; no duplicate rebuild request was needed after the single recorded 17:52:11 UTC event.
+[Online pacman/reboot 46938753660](https://github.com/KailanBess/Shoal/actions/runs/46938753660) passed. Native pacman replaced zlib with CachyOS zlib-ng-compat, and the final networkless reboot passed seven-app/data/signature checks. The kernel stayed 7.3.5-2-cachyos; kernel-transition acceptance remains open. The signed production policy stayed unchanged. [Detailed receipt](evidence/preview3-online-review.json). Publication and public-byte verification completed; the one-time request is fulfilled and disabled. Earlier c3 and 910 candidates below remain explicitly historical and disqualified for their failed installer/boot scenarios. The [current receipt](evidence/preview3-current.json) identifies the selected image. GitHub's December 2 Actions/Webhooks incident delayed label delivery; no duplicate rebuild request was needed after the single recorded 17:52:11 UTC event.
 
 ## Superseded c3 candidate: installer finish failed
 
