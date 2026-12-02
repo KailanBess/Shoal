@@ -83,6 +83,7 @@ jobs:
             reports/calamares/*/*.png
             reports/calamares/*/*.log
             reports/calamares/*/*.tsv
+            reports/calamares/*/*.txt
           if-no-files-found: warn
           retention-days: 14
       - name: State current observation scope

@@ -162,8 +162,16 @@ def console_text(qmp, output, name, result):
     with Image.open(output / (name + '.png')) as image:
         ocr = output / (name + '-ocr.png')
         image.resize((image.width * 2, image.height * 2), Image.Resampling.LANCZOS).save(ocr)
-    return subprocess.run(['tesseract', str(ocr), 'stdout', '--psm', '6'],
-                          capture_output=True, text=True, check=True, timeout=30).stdout
+    observations = []
+    # The retained authenticated console proves PSM6 reads /home as /hone,
+    # while sparse-text mode reads the exact path correctly. Keep both actual
+    # outputs for diagnosis; expected prompt/path assertions stay unchanged.
+    for mode in (6, 11):
+        text = subprocess.run(['tesseract', str(ocr), 'stdout', '--psm', str(mode)],
+                              capture_output=True, text=True, check=True, timeout=30).stdout
+        (output / (name + '-psm%d.txt' % mode)).write_text(text)
+        observations.append(text)
+    return '\n'.join(observations)
 
 
 def wait_console(qmp, process, output, name, pattern, result):
