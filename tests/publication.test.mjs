@@ -3,8 +3,49 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkPublicationRuns, validateReleaseRequest, REQUIRED_REVIEWS } from '../scripts/validate-release-request.mjs';
 
+function onlineRequest() {
+  return {schemaVersion:1, enabled:true, tag:'v0.1.0-preview.3',
+    tagSourcePolicy:'main-ancestor-with-identical-runtime-inputs', buildSource:'a'.repeat(40),
+    buildRun:1, observationRun:2, preparedRun:3, installedRun:4, installerRun:5,
+    sourceRun:6, onlineRun:7,
+    reviewed:{...Object.fromEntries(REQUIRED_REVIEWS.map(key => [key,true])), onlineUpgrade:true}};
+}
+
+test('optional online qualification requires a reviewed positive run identity', () => {
+  const request=onlineRequest();
+  assert.equal(validateReleaseRequest(request).onlineRun,7);
+  request.reviewed.onlineUpgrade=false;
+  assert.throws(()=>validateReleaseRequest(request),/Online upgrade/);
+  request.reviewed.onlineUpgrade=true;
+  request.onlineRun=0;
+  assert.throws(()=>validateReleaseRequest(request),/Online upgrade/);
+  request.onlineRun=-1;
+  assert.throws(()=>validateReleaseRequest(request),/Invalid.*online/);
+});
+
+test('online qualification binds successful workflow/job, exact image and merged source', () => {
+  const request=onlineRequest(), onlineHead='b'.repeat(40);
+  const paths=['preview-iso','observe-iso','prepare-download','installed-system','calamares','source-retention','calamares-online'];
+  const api=endpoint=> {
+    if(endpoint.includes('/contents/')) return {encoding:'base64',content:Buffer.from(JSON.stringify({runId:1,kind:'shoal',buildRun:1,buildSource:request.buildSource})).toString('base64')};
+    if(endpoint.includes('/jobs?')) return {jobs:['build','observe','prepare','install','collect'].map(name=>({name,status:'completed',conclusion:'success'}))};
+    const id=Number(endpoint.split('/').at(-1));
+    return {status:'completed',conclusion:'success',path:'.github/workflows/'+paths[id-1]+'.yml',head_sha:id===7?onlineHead:request.buildSource,repository:{full_name:'KailanBess/Shoal'}};
+  };
+  const ancestors=[];
+  checkPublicationRuns(request,api,sha=>ancestors.push(sha));
+  assert.equal(ancestors.length,7);
+  assert.equal(ancestors.at(-1),onlineHead);
+  for(const conclusion of ['failure','cancelled']) assert.throws(()=>checkPublicationRuns(request,endpoint=>endpoint.endsWith('/7')?{...api(endpoint),conclusion}:api(endpoint),()=>{}),/Unqualified/);
+  assert.throws(()=>checkPublicationRuns(request,endpoint=>endpoint.endsWith('/7')?{...api(endpoint),path:'.github/workflows/calamares.yml'}:api(endpoint),()=>{}),/Unqualified/);
+  assert.throws(()=>checkPublicationRuns(request,endpoint=>endpoint.includes('/7/jobs?')?{jobs:[{name:'observe',status:'completed',conclusion:'failure'}]}:api(endpoint),()=>{}),/Evidence job/);
+  assert.throws(()=>checkPublicationRuns(request,endpoint=>endpoint.includes('/contents/')&&endpoint.includes('ref='+onlineHead)?{encoding:'base64',content:Buffer.from(JSON.stringify({runId:99,kind:'shoal'})).toString('base64')}:api(endpoint),()=>{}),/different image/);
+  assert.throws(()=>checkPublicationRuns(request,api,sha=>{if(sha===onlineHead)throw Error('outside main');}),/outside main/);
+});
+
 test('publication refuses unreviewed captures, mismatched image evidence and unsuccessful runs', () => {
   const request = JSON.parse(readFileSync(new URL('../config/release-request.json', import.meta.url)));
+  delete request.onlineRun;
   request.enabled = false;
   request.observationRun = 0;
   request.preparedRun = 0;
