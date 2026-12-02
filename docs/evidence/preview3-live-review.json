@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "observationRun": 46939468954,
+  "observationSource": "d0bf7cd6b5f8b198e9cb0ca60cdfdec56305619d",
+  "workflowConclusion": "success",
+  "artifactId": 15639218379,
+  "artifactZipBytes": 1920760,
+  "artifactSha256": "b9e9988fb5f62af6e066cde1130352586d3cd275465bf4f8d971047acead3554",
+  "artifactHashVerified": true,
+  "manualDisplayReview": "passed",
+  "reviewedFrames": [
+    {
+      "file": "frame-180.png",
+      "sha256": "c870d92dfc5d69c2ad8d27d85eb3314af085dabb19211ee90921785c5868e61b"
+    },
+    {
+      "file": "attempt-aquarium.png",
+      "sha256": "dfb3d5530ff83f4a62d962716462e36dbbf94c52e5e082a5ef2c3aad4ff6dd23"
+    },
+    {
+      "file": "attempt-fishbowl.png",
+      "sha256": "ba3ad8b7b52d5a503fb681cd7d523bc4ef43fd288524983ec1c8cb4c424b5cf5"
+    },
+    {
+      "file": "attempt-fishnet.png",
+      "sha256": "ede05f2716550c890481ebec7946ab2649c146e8c1d55ee999175a4ea8473535"
+    },
+    {
+      "file": "attempt-fishtank.png",
+      "sha256": "768d97d2ecab305e23864cb2713649e971cf552a5b9795660ce1caa3826b143d"
+    },
+    {
+      "file": "attempt-fileorganizer.png",
+      "sha256": "27f252dc59b66182cd5073b1db544d6c1dada4af9d4eb67cead9d20ad3da0f0d"
+    },
+    {
+      "file": "attempt-deviceinventory.png",
+      "sha256": "f9e9bab27b547afd035e321348f0394b4f9926eace2a5ec0779d69c29f6005f2"
+    },
+    {
+      "file": "attempt-workspacelauncher.png",
+      "sha256": "6003579fdf3eed8176c75ecf119787fc68ea7ca314903d714c7cf7ac0e38791c"
+    }
+  ],
+  "applications": {
+    "aquarium": "Home with installed pacman package versions",
+    "fishbowl": "actual Home and normal first-run Setup Assistant; full top menu visible",
+    "fishnet": "media Home, native routes and empty catalog",
+    "fishtank": "security Overview with explicit Refresh; no automatic privileged changes",
+    "fileOrganizer": "native folder/operation interface at generated liveuser home",
+    "deviceInventory": "native empty inventory and editable fields",
+    "workspaceLauncher": "native reviewed-app group interface; Wayland placement limitation displayed"
+  },
+  "scope": "All seven live app windows rendered on the exact ISO in diskless/networkless KVM, 1280x800, 8GiB and two virtual CPUs. Application behavior, installed data/reboot and hardware qualification are separate.",
+  "installedSystemQualified": false,
+  "physicalHardwareQualified": false,
+  "sourceScreenshotsUploaded": false
+}

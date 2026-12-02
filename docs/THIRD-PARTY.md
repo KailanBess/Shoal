@@ -2,7 +2,7 @@
 
 Shoal combines separately licensed system packages and owner-written integration/apps. Publication authorization does not select a new license for the owner's code or replace component licenses. Preserve each component's notices and applicable license options; an OS aggregate does not acquire one blanket license.
 
-The measured source set below applies to replacement build 46936042045 at source 6a1971afca2e752f215ff871ecc391683a42eb0e. Source collection 46939158221 passed and was independently checked against exact prior/current retained inventories and repository databases. Preparation and VM acceptance are pending. Earlier candidate archives and manifests retain their original identities in the build history.
+The measured source set below applies to replacement build 46936042045 at source 6a1971afca2e752f215ff871ecc391683a42eb0e. Source collection 46939158221 passed and was independently checked against exact prior/current retained inventories and repository databases. Matching-image preparation, live/actual installed and controlled-recovery checks passed; online pacman/reboot review also passed; publication and public-byte verification remain separate. Earlier candidate archives and manifests retain their original identities in the build history.
 
 The image retains package-owned `/usr/share/licenses`, the local pacman database and third-party app notices. `inspect-iso.sh` and `collect-notices.py` extract the actual image's package versions, declared licenses, URLs and notice hashes. The release attaches `inventory.json` and `iso-notices.tar.gz`. These inventories do not claim a complete corresponding-source audit.
 

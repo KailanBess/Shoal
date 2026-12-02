@@ -1,6 +1,6 @@
 # Development live ISO
 
-Status: the public preview.2 contains the earlier Aquarium/FishBowl live subset. Seven native Linux editions are implemented and packaged in preview.3 development builds. The superseded c3 image also booted its actual installed desktop, rendered all seven apps and preserved an actual UI-saved record, but manual review found a failed installer finish despite a green workflow. Its corrected replacement is rebuilding and is not yet publication-qualified. See the [measured record](BUILD-EVIDENCE.md); physical-device and full Windows-parity acceptance remain separate.
+Status: public preview.2 contains the earlier Aquarium/FishBowl live subset. The replacement seven-app image passed live display review, actual successful Calamares finish/receipt, normal-user app/profile and UI Save/reboot/signature checks, plus bounded controlled recovery. Matching-image packages, source retention and preparation passed. Native pacman replaced zlib with CachyOS zlib-ng-compat, and the final networkless reboot passed seven-app/data/signature checks. The kernel stayed 7.3.5-2-cachyos; kernel-transition acceptance remains open. The reviewed publication request is enabled for merge to main. See [measured evidence](BUILD-EVIDENCE.md); physical-device, interrupted-upgrade, Secure Boot, native full offline restore and full Windows-parity acceptance remain separate.
 
 ## What this increment implements
 

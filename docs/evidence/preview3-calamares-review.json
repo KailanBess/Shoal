@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "imageSha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+  "run": 46938952364,
+  "workflowConclusion": "success",
+  "observerSource": "d0bf7cd6b5f8b198e9cb0ca60cdfdec56305619d",
+  "artifactId": 15640686286,
+  "artifactBytes": 19273357,
+  "artifactSha256": "acea30759f3385954417e205559315433da80185c78b21cc5217e631284ddd3d",
+  "artifactHashVerified": true,
+  "manualDisplayReview": "passed",
+  "visibleInstallerCompletion": "All done; Shoal OS 0.1.0-preview.3 has been installed",
+  "protectedReceipt": {
+    "mode": "0o600",
+    "uid": 0,
+    "gid": 0,
+    "bytes": 617,
+    "text": "{\n  \"schemaVersion\": 1,\n  \"version\": \"0.1.0-preview.3\",\n  \"installer\": \"shoal-offline-calamares\",\n  \"packages\": [\n    \"aquarium-shoal 0.1.0pre1-3\",\n    \"fishbowl-shoal 1.34.0-2\",\n    \"fishnet-shoal 0.1.0pre1-1\",\n    \"fishtank-shoal 0.1.0pre3-1\",\n    \"fileorganizer-shoal 0.1.0pre1-2\",\n    \"deviceinventory-shoal 0.1.0pre1-2\",\n    \"workspacelauncher-shoal 0.1.0pre1-2\",\n    \"shoal-system 0.1.0pre3-2\",\n    \"shoal-installer 0.1.0pre3-5\"\n  ],\n  \"bootPayloads\": \"verified\",\n  \"persistentKeyring\": \"initialized-from-packaged-public-seeds\",\n  \"physicalHardware\": \"not-qualified\",\n  \"secureBoot\": \"unsigned-not-qualified\"\n}\n"
+  },
+  "boots": [
+    {
+      "phase": "first",
+      "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+      "windows": [
+        {
+          "app": "deviceinventory",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1285,
+          "startTicks": "30370",
+          "title": "Device Inventory",
+          "windowId": "0x100000f",
+          "profile": "AquariumDeviceInventory",
+          "profileWritable": true
+        },
+        {
+          "app": "aquarium",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1325,
+          "startTicks": "34306",
+          "title": "Aquarium \u2014 Home",
+          "windowId": "0x100000f",
+          "profile": "AquariumLinux",
+          "profileWritable": true
+        },
+        {
+          "app": "fileorganizer",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1372,
+          "startTicks": "36269",
+          "title": "File Organizer",
+          "windowId": "0x100000f",
+          "profile": "AquariumFileOrganizer",
+          "profileWritable": true
+        },
+        {
+          "app": "workspacelauncher",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1403,
+          "startTicks": "38288",
+          "title": "Workspace Launcher",
+          "windowId": "0x100000f",
+          "profile": "AquariumWorkspaceLauncher",
+          "profileWritable": true
+        },
+        {
+          "app": "fishnet",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1433,
+          "startTicks": "40288",
+          "title": "FishNet \u2014 Home",
+          "windowId": "0x100000f",
+          "profile": "FishNet",
+          "profileWritable": true
+        },
+        {
+          "app": "fishtank",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1464,
+          "startTicks": "42159",
+          "title": "FishTank",
+          "windowId": "0x100000f",
+          "profile": "FishTankLinux",
+          "profileWritable": true
+        },
+        {
+          "app": "fishbowl",
+          "uid": 1000,
+          "bootId": "2c24b61a-025c-4884-a458-cde3fa76edb4",
+          "state": "window-observed",
+          "pid": 1495,
+          "startTicks": "44022",
+          "title": "FishBowl",
+          "windowId": "0x100000f",
+          "profile": "FishBowl",
+          "profileWritable": true
+        }
+      ],
+      "gpg": {
+        "returnCode": 0,
+        "validFingerprints": [
+          "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+        ],
+        "statuses": [
+          "NEWSIG",
+          "KEY_CONSIDERED",
+          "SIG_ID",
+          "GOODSIG",
+          "VALIDSIG",
+          "TRUST_FULLY"
+        ]
+      },
+      "libalpm": {
+        "SIGNED_POSITIVE": {
+          "result": 0,
+          "errno": 0
+        },
+        "TAMPER_NEGATIVE": {
+          "result": -1,
+          "errno": 37
+        },
+        "UNSIGNED_NEGATIVE": {
+          "result": -1,
+          "errno": 38
+        }
+      },
+      "inventoryHashCheck": "passed",
+      "nativeCheckpointReadOnlyReview": {
+        "machineId": "3618cf1e9ce54be6867a8065b66c226a",
+        "archivedFiles": 15,
+        "currentFiles": 15,
+        "scope": "actual checkpoint structure verified read-only; no restore performed"
+      }
+    },
+    {
+      "phase": "reboot",
+      "bootId": "19d4f3c9-c3eb-4c2e-b1c5-2dbc74e24834",
+      "windows": [
+        {
+          "app": "deviceinventory",
+          "uid": 1000,
+          "bootId": "19d4f3c9-c3eb-4c2e-b1c5-2dbc74e24834",
+          "state": "window-observed",
+          "pid": 1172,
+          "startTicks": "20826",
+          "title": "Device Inventory",
+          "windowId": "0x100000f",
+          "profile": "AquariumDeviceInventory",
+          "profileWritable": true
+        }
+      ],
+      "gpg": {
+        "returnCode": 0,
+        "validFingerprints": [
+          "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+        ],
+        "statuses": [
+          "NEWSIG",
+          "KEY_CONSIDERED",
+          "SIG_ID",
+          "GOODSIG",
+          "VALIDSIG",
+          "TRUST_FULLY"
+        ]
+      },
+      "libalpm": {
+        "SIGNED_POSITIVE": {
+          "result": 0,
+          "errno": 0
+        },
+        "TAMPER_NEGATIVE": {
+          "result": -1,
+          "errno": 37
+        },
+        "UNSIGNED_NEGATIVE": {
+          "result": -1,
+          "errno": 38
+        }
+      },
+      "inventoryHashCheck": "passed"
+    }
+  ],
+  "reviewedFrames": [
+    {
+      "file": "live-installer/installation-complete.png",
+      "sha256": "4f46264858ac29e5d5cdf41d44ddaaf3271af2197ace42bc2ef3b2e33b02e1c5"
+    },
+    {
+      "file": "installed-first/inventory-persisted.png",
+      "sha256": "429a9e55dcb17ff7f3a89163800bd39bb06561fae6a2c5b7132ebb317de4429e"
+    },
+    {
+      "file": "installed-reboot/inventory-persisted.png",
+      "sha256": "90afe3643e96f070b828c4123674cda2ee74568da7cfc973289c55c8208d00eb"
+    },
+    {
+      "file": "installed-first/app-aquarium.png",
+      "sha256": "c8165c333f23dd68760dcb3e3014f66039108eedf1b015a0157a0aa6ed160bc5"
+    },
+    {
+      "file": "installed-first/app-fishbowl.png",
+      "sha256": "07094c419442bb152ea51a8eb7f28e2511280d8fdfdf70efc3527eb136b90932"
+    },
+    {
+      "file": "installed-first/app-fileorganizer.png",
+      "sha256": "48650701e6f530e8a43081d59b17291d72beb0119ae1ff9be805d288c0f96c82"
+    },
+    {
+      "file": "installed-first/app-workspacelauncher.png",
+      "sha256": "78ac213b7d951a47d03b30cc68de4e04492133612f9409e7c07fb7362980d00b"
+    },
+    {
+      "file": "installed-first/app-fishnet.png",
+      "sha256": "ecced3b0d840ffd0c9d2bf3d1c9bb0620723727dc4c29aff96f8a77b5e129f57"
+    },
+    {
+      "file": "installed-first/app-fishtank.png",
+      "sha256": "e1c6ff62dc4331b73e72f7205105c8019d41d9c49ee293cfc6817c82f52bd94c"
+    }
+  ],
+  "scope": "Actual packaged Calamares on a fresh private 40GiB disk, disk-only generated-user boots, seven owned writable app windows, real Inventory UI Save/hash/reboot, persistent signed-input checks and read-only native checkpoint structure. Native full offline restore and physical hardware remain separate.",
+  "installedSystemQualified": true,
+  "physicalHardwareQualified": false,
+  "sourceScreenshotsUploaded": false
+}
