@@ -4,7 +4,7 @@
 set -Eeuo pipefail
 exec > >(tee /dev/ttyS0) 2>&1
 trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
-[[ $# == 1 && ( $1 == first || $1 == reboot ) ]]
+[[ $# == 1 && ( $1 == first || $1 == reboot || $1 == online-reboot ) ]]
 [[ $EUID == 0 && $(cat /sys/block/vda/serial) == SHOAL_CALAMARES_LAB ]]
 [[ $(blockdev --getsize64 /dev/vda) == 42949672960 ]]
 [[ ! -e /run/archiso/bootmnt && -b /dev/vda2 ]]
@@ -44,7 +44,7 @@ metadata=receipt.lstat()
 assert stat.S_ISREG(metadata.st_mode) and metadata.st_uid==0 and metadata.st_size<=65536
 document=json.loads(receipt.read_text())
 assert document['bootId']==pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()
-expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase=='first' else ['deviceinventory']
+expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase in ('first','online-reboot') else ['deviceinventory']
 assert [record['app'] for record in document['applications']]==expected
 account=pwd.getpwnam('shoal')
 assert 1000 <= account.pw_uid < 65534 and account.pw_dir=='/home/shoal'
@@ -70,6 +70,17 @@ else:
     assert json.loads(receipt.read_text())['inventorySha256']==observed
 print('SHOAL_CALAMARES_USER_INVENTORY_PERSISTED')
 PY
+if [[ $1 == online-reboot ]]; then
+    python - <<'PY'
+import json,os,pathlib,stat
+path=pathlib.Path('/var/lib/shoal-calamares-check/online-upgrade.json')
+metadata=path.lstat()
+assert stat.S_ISREG(metadata.st_mode) and metadata.st_uid==0 and metadata.st_size<1024*1024
+record=json.loads(path.read_text())
+assert os.uname().release==record['expectedKernel']
+print('SHOAL_CALAMARES_ONLINE_REBOOT_PASSED='+json.dumps({'kernel':os.uname().release,'kernelTransitionObserved':record['kernelTransitionAvailable'],'changedPackageCount':len(record['changedPackages'])}))
+PY
+fi
 if [[ $1 == first ]]; then
     # Exercise the actual packaged helper on the layout produced by Calamares.
     shoal-system checkpoint

@@ -313,7 +313,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
     observer.capture(qmp, output, "inventory-persisted", result)
     observer.send_key(qmp, "ctrl", "q")
     time.sleep(3)
-    if phase == "first":
+    if phase in ("first", "online-reboot"):
         for app in ("aquarium", "fileorganizer", "workspacelauncher", "fishnet", "fishtank", "fishbowl"):
             observer.send_key(qmp, "alt", "f2")
             time.sleep(2)
@@ -339,13 +339,45 @@ def installed_ui(qmp, process, serial, output, result, phase):
         raise RuntimeError("Installed guest did not shut down cleanly")
 
 
+def online_arguments(arguments):
+    # Opt-in only. User-mode NAT has no host forwarding, host disk or share.
+    if arguments.count('-nic') != 1:
+        raise ValueError('Expected the private networkless VM argument template')
+    result = list(arguments)
+    index = result.index('-nic') + 1
+    if result[index] != 'none':
+        raise ValueError('Online test refuses an already configured network')
+    result[index] = 'user,model=virtio-net-pci'
+    return result
+
+
+def online_ui(qmp, process, serial, output, result):
+    time.sleep(100)
+    observer.capture(qmp, output, 'password-login', result)
+    type_text(qmp, PASSWORD, enter=True)
+    time.sleep(35)
+    observer.send_key(qmp, 'esc')
+    login_console(qmp, process, output, result)
+    authenticate_command(qmp, 'sudo -k bash /var/lib/shoal-calamares-check/online.sh', process, output, result)
+    wait_check(process, serial, 'SHOAL_CALAMARES_ONLINE_UPGRADE_PASSED', seconds=2100)
+    observer.capture(qmp, output, 'online-upgrade-complete', result)
+    result['checks'] = 'actual-native-pacman-full-upgrade-marker-passed'
+    authenticate_command(qmp, 'sudo -k reboot', process, output, result)
+    process.wait(timeout=90)
+    if process.returncode != 0:
+        raise RuntimeError('Online guest did not shut down cleanly')
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image")
     parser.add_argument("output")
     parser.add_argument("--install", action="store_true", help="Use visible Calamares only on the newly created private disk, then check disk-only boots")
+    parser.add_argument('--online-upgrade', action='store_true', help='After networkless acceptance, opt into a private NAT full-upgrade and networkless reboot test')
     args = parser.parse_args()
+    if args.online_upgrade and not args.install:
+        raise ValueError('Online upgrade requires actual disposable Calamares installation')
     project = Path(__file__).resolve().parent.parent
     image, output = installed.guarded_paths(project, args.image, args.output)
     if os.getuid() == 0 or not os.access("/dev/kvm", os.R_OK | os.W_OK):
@@ -389,7 +421,7 @@ def main():
             fixture = output / "fixture"
             fixture.mkdir()
             shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "check.sh")
-            for name, alias in (('lab-app-launch.py', 'open.py'), ('calamares-app-monitor.py', 'monitor.py'), ('check-installed-signatures.py', 'check-installed-signatures.py')):
+            for name, alias in (('lab-app-launch.py', 'open.py'), ('calamares-app-monitor.py', 'monitor.py'), ('check-installed-signatures.py', 'check-installed-signatures.py'), ('calamares-online-check.sh', 'online.sh')):
                 shutil.copyfile(project / "scripts" / name, fixture / alias)
             for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
                 shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)
@@ -404,6 +436,21 @@ def main():
                 with guest(arguments + share, directory, phase) as (qmp, process, serial):
                     installed_ui(qmp, process, serial, directory, phase, name)
             result["qualification"] = "actual-install-and-reboot-checks-passed-display-review-required"
+            if args.online_upgrade:
+                # The fixture share and ISO stay detached. Only this explicit
+                # upgrade boot gets NAT; the final verification is offline again.
+                for name in ('online-upgrade', 'online-reboot'):
+                    phase = {'name': name, 'frames': [], 'opticalMedia': 'detached',
+                             'hostFixture': 'detached', 'network': 'private user-mode NAT' if name == 'online-upgrade' else 'none'}
+                    result['phases'].append(phase)
+                    directory = output / name
+                    selected = online_arguments(arguments) if name == 'online-upgrade' else arguments
+                    with guest(selected, directory, phase) as (qmp, process, serial):
+                        if name == 'online-upgrade':
+                            online_ui(qmp, process, serial, directory, phase)
+                        else:
+                            installed_ui(qmp, process, serial, directory, phase, name)
+                result['qualification'] = 'actual-install-online-upgrade-and-reboot-checks-passed-display-review-required'
         else:
             result["qualification"] = "navigation-observed-manual-review-required-no-install"
     finally:
