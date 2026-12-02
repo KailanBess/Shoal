@@ -13,10 +13,13 @@ import socket
 import subprocess
 import time
 
+LIVE_APPS = ('aquarium', 'fishbowl', 'fishnet', 'fishtank', 'fileorganizer', 'deviceinventory', 'workspacelauncher')
+
 DIAGNOSTIC_COMMANDS = (
+    ("user-identity", "id"),
     ("login-journal", "sudo journalctl -b -u plasmalogin --no-pager -n 20"),
     ("boot-errors", "sudo journalctl -b -p err --no-pager -n 20"),
-    ("package-query", "pacman --color never --query aquarium-shoal fishbowl-shoal"),
+    ("package-query", "pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal fishnet-shoal fishtank-shoal fileorganizer-shoal deviceinventory-shoal workspacelauncher-shoal"),
     ("user-journal", "journalctl --user -b --no-pager -n 20"),
     ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
 )
@@ -151,13 +154,20 @@ def observe(image, output, duration, inspect_session=False):
             if inspect_session:
                 # Attempt normal KDE launch routes, preserving images as evidence rather
                 # than calling a keystroke sequence a successful application launch.
-                result["inputAttempts"] = ["KRunner aquarium", "KRunner fishbowl", "virtual terminal diagnostics"]
-                for app in ("aquarium", "fishbowl"):
+                result["inputAttempts"] = [*("KRunner " + app for app in LIVE_APPS), "virtual terminal diagnostics"]
+                for app in LIVE_APPS:
                     send_key(qmp, "alt", "f2")
                     time.sleep(2)
                     type_command(qmp, app)
                     time.sleep(30)
                     capture(qmp, output, "attempt-" + app, result)
+                    send_key(qmp, "alt", "f4")
+                    time.sleep(2)
+                    if app == "fishbowl":
+                        # A fresh profile can show its normal setup dialog over
+                        # the owner. Close that owner before the next app.
+                        send_key(qmp, "alt", "f4")
+                        time.sleep(2)
                 send_key(qmp, "ctrl", "alt", "f3")
                 time.sleep(3)
                 capture(qmp, output, "virtual-terminal-before-login", result)
