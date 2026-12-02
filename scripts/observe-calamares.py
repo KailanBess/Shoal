@@ -205,6 +205,17 @@ def authenticate_command(qmp, command, process, output, result):
     time.sleep(4)
 
 
+
+def bootstrap_fixture(qmp, process, output, result):
+    # sudo -k with a command does not renew its credential cache. Authenticate
+    # each fixed privileged step instead of typing later commands at a prompt.
+    for command in ('sudo -k mkdir /mnt/shoal-fixture',
+                    'sudo -k mount -t 9p -o ro fixture /mnt/shoal-fixture',
+                    'sudo -k cp -r /mnt/shoal-fixture /var/lib/shoal-calamares-check',
+                    'sudo -k umount /mnt/shoal-fixture'):
+        authenticate_command(qmp, command, process, output, result)
+
+
 def install_ui(qmp, process, output, result):
     click_text(qmp, output, "Erase", "partition-choice", result, lower=False)
     observer.capture(qmp, output, "partition-selected", result)
@@ -276,20 +287,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
     if phase == "first":
         observer.type_command(qmp, "mkdir -p /home/shoal/.local/share/shoal-lab")
         time.sleep(2)
-        authenticate_command(qmp, "sudo -k mkdir /mnt/shoal-fixture", process, output, result)
-        for command in ("sudo mount -t 9p -o ro fixture /mnt/shoal-fixture",
-                        "sudo mkdir /var/lib/shoal-calamares-check",
-                        "sudo cp /mnt/shoal-fixture/calamares-installed-check.sh /var/lib/shoal-calamares-check/check.sh",
-                        "sudo cp /mnt/shoal-fixture/lab-app-launch.py /var/lib/shoal-calamares-check/open.py",
-                        "sudo cp /mnt/shoal-fixture/calamares-app-monitor.py /var/lib/shoal-calamares-check/monitor.py",
-                        "sudo cp /mnt/shoal-fixture/check-installed-signatures.py /var/lib/shoal-calamares-check/check-installed-signatures.py",
-                        "sudo cp /mnt/shoal-fixture/calamares-online-check.sh /var/lib/shoal-calamares-check/online.sh",
-                        "sudo cp /mnt/shoal-fixture/signed-input.json /var/lib/shoal-calamares-check/signed-input.json",
-                        "sudo cp /mnt/shoal-fixture/cachyos-keyring-20240331-1-any.pkg.tar.zst /var/lib/shoal-calamares-check/",
-                        "sudo cp /mnt/shoal-fixture/cachyos-keyring-20240331-1-any.pkg.tar.zst.sig /var/lib/shoal-calamares-check/",
-                        "sudo umount /mnt/shoal-fixture"):
-            observer.type_command(qmp, command)
-            time.sleep(2)
+        bootstrap_fixture(qmp, process, output, result)
     authenticate_command(qmp, "sudo -k python /var/lib/shoal-calamares-check/monitor.py " + phase, process, output, result)
     wait_check(process, serial, "SHOAL_CALAMARES_GUI_VT=", seconds=30)
     import re
@@ -422,9 +420,9 @@ def main():
         if args.install:
             fixture = output / "fixture"
             fixture.mkdir()
-            shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "calamares-installed-check.sh")
-            for name in ('lab-app-launch.py', 'calamares-app-monitor.py', 'check-installed-signatures.py', 'calamares-online-check.sh'):
-                shutil.copyfile(project / 'scripts' / name, fixture / name)
+            shutil.copyfile(project / "scripts/calamares-installed-check.sh", fixture / "check.sh")
+            for name, alias in (('lab-app-launch.py', 'open.py'), ('calamares-app-monitor.py', 'monitor.py'), ('check-installed-signatures.py', 'check-installed-signatures.py'), ('calamares-online-check.sh', 'online.sh')):
+                shutil.copyfile(project / "scripts" / name, fixture / alias)
             for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
                 shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)
             for name in ("first", "reboot"):

@@ -10,6 +10,22 @@ spec.loader.exec_module(module)
 
 
 class ConsoleLoginChecks(unittest.TestCase):
+    def test_each_privileged_bootstrap_step_uses_explicit_authentication(self):
+        with patch.object(module, 'authenticate_command') as authenticated, \
+                patch.object(module.observer, 'type_command') as unguarded:
+            module.bootstrap_fixture(None, None, None, {'frames': []})
+            commands = [call.args[1] for call in authenticated.call_args_list]
+            self.assertEqual(len(commands), 4)
+            self.assertTrue(all(command.startswith('sudo -k ') for command in commands))
+            self.assertTrue(any(' cp -r ' in command for command in commands))
+            unguarded.assert_not_called()
+
+    def test_bootstrap_does_not_continue_after_authentication_failure(self):
+        with patch.object(module, 'authenticate_command', side_effect=[None, TimeoutError]) as authenticated:
+            with self.assertRaises(TimeoutError):
+                module.bootstrap_fixture(None, None, None, {'frames': []})
+            self.assertEqual(authenticated.call_count, 2)
+
     def test_no_username_is_sent_before_actual_login_prompt(self):
         with patch.object(module, 'wait_console', side_effect=TimeoutError), \
                 patch.object(module.observer, 'send_key'), patch.object(module, 'type_text') as typed:
