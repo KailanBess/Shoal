@@ -11,7 +11,8 @@ export function validateReleaseRequest(request) {
   if (request.tagSourcePolicy !== 'main-ancestor-with-identical-runtime-inputs') throw Error('Invalid release tag source policy');
   if (!request.reviewed || ['desktop', 'aquarium', 'fishbowl'].some(key => typeof request.reviewed[key] !== 'boolean')) throw Error('Invalid desktop review record');
   for (const key of ['observationRun', 'preparedRun']) if (!Number.isSafeInteger(request[key]) || request[key] < 0) throw Error('Invalid evidence run');
-  for (const key of ['installedRun', 'installerRun', 'sourceRun']) if (request[key] !== undefined && (!Number.isSafeInteger(request[key]) || request[key] < 0)) throw Error('Invalid installed/source evidence run');
+  for (const key of ['installedRun', 'installerRun', 'sourceRun', 'onlineRun']) if (request[key] !== undefined && (!Number.isSafeInteger(request[key]) || request[key] < 0)) throw Error('Invalid installed/source/online evidence run');
+  if (request.enabled && request.onlineRun !== undefined && (request.onlineRun <= 0 || request.reviewed.onlineUpgrade !== true)) throw Error('Online upgrade publication requires reviewed successful evidence');
   if (request.enabled && (request.observationRun === 0 || request.preparedRun === 0 ||
       !Number.isSafeInteger(request.installedRun) || request.installedRun <= 0 || !Number.isSafeInteger(request.installerRun) || request.installerRun <= 0 ||
       !Number.isSafeInteger(request.sourceRun) || request.sourceRun <= 0 ||
@@ -32,6 +33,7 @@ export function checkPublicationRuns(request, api, ancestor) {
     ['installerRun', '.github/workflows/calamares.yml', 'observe', 'calamares-request.json'],
     ['sourceRun', '.github/workflows/source-retention.yml', 'collect', 'source-retention-plan.json']
   ];
+  if (request.onlineRun !== undefined) workflows.push(['onlineRun', '.github/workflows/calamares-online.yml', 'observe', 'calamares-request.json']);
   for (const [key, workflow, jobName, retainedRequest] of workflows) {
     const run = api(`repos/KailanBess/Shoal/actions/runs/${request[key]}`);
     // A separately corrected observer can qualify an unchanged retained ISO even

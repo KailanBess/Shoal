@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "selectedIsoSha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+  "run": 46938466653,
+  "workflowConclusion": "success",
+  "observerSource": "d0bf7cd6b5f8b198e9cb0ca60cdfdec56305619d",
+  "artifactId": 15638193472,
+  "artifactBytes": 3444704,
+  "artifactSha256": "7c0fb80390e73cb4f970e6984f61cfa876a3201d225470851b64a895fb864180",
+  "artifactHashVerified": true,
+  "manualDisplayReview": "passed",
+  "phases": [
+    {
+      "name": "install",
+      "frames": [
+        "live-before-install.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "first",
+      "frames": [
+        "desktop.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "recovery",
+      "frames": [
+        "desktop.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "restored",
+      "frames": [
+        "desktop.png",
+        "attempt-aquarium.png",
+        "attempt-fishbowl.png",
+        "attempt-fileorganizer.png",
+        "attempt-deviceinventory.png",
+        "attempt-workspacelauncher.png",
+        "attempt-fishnet.png",
+        "attempt-fishtank.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "appLaunchAttempts": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "appOwnedWindows": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "processExitCode": 0
+    },
+    {
+      "name": "paired-recovery",
+      "frames": [
+        "live-before-install.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "processExitCode": 0
+    },
+    {
+      "name": "paired-restored",
+      "frames": [
+        "desktop.png",
+        "attempt-aquarium.png",
+        "attempt-fishbowl.png",
+        "attempt-fileorganizer.png",
+        "attempt-deviceinventory.png",
+        "attempt-workspacelauncher.png",
+        "attempt-fishnet.png",
+        "attempt-fishtank.png"
+      ],
+      "result": "guest-checks-passed-display-review-required",
+      "appLaunchAttempts": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "appOwnedWindows": [
+        "aquarium",
+        "fishbowl",
+        "fileorganizer",
+        "deviceinventory",
+        "workspacelauncher",
+        "fishnet",
+        "fishtank"
+      ],
+      "processExitCode": 0
+    }
+  ],
+  "restored": [
+    {
+      "phase": "restored",
+      "windows": [
+        {
+          "app": "aquarium",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1003,
+          "startTicks": "5505",
+          "title": "Aquarium \u2014 Home",
+          "windowId": "0x100000f",
+          "profile": "AquariumLinux",
+          "profileWritable": true
+        },
+        {
+          "app": "fishbowl",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1048,
+          "startTicks": "6691",
+          "title": "FishBowl",
+          "windowId": "0x140000f",
+          "profile": "FishBowl",
+          "profileWritable": true
+        },
+        {
+          "app": "fileorganizer",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1091,
+          "startTicks": "7970",
+          "title": "File Organizer",
+          "windowId": "0x180000f",
+          "profile": "AquariumFileOrganizer",
+          "profileWritable": true
+        },
+        {
+          "app": "deviceinventory",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1134,
+          "startTicks": "9267",
+          "title": "Device Inventory",
+          "windowId": "0x1c0000f",
+          "profile": "AquariumDeviceInventory",
+          "profileWritable": true
+        },
+        {
+          "app": "workspacelauncher",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1182,
+          "startTicks": "10592",
+          "title": "Workspace Launcher",
+          "windowId": "0x200000f",
+          "profile": "AquariumWorkspaceLauncher",
+          "profileWritable": true
+        },
+        {
+          "app": "fishnet",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1235,
+          "startTicks": "11707",
+          "title": "FishNet \u2014 Home",
+          "windowId": "0x240000f",
+          "profile": "FishNet",
+          "profileWritable": true
+        },
+        {
+          "app": "fishtank",
+          "uid": 1000,
+          "bootId": "721fc7d2-973b-4fad-951a-e092630d1b7b",
+          "state": "window-observed",
+          "pid": 1292,
+          "startTicks": "12895",
+          "title": "FishTank",
+          "windowId": "0x280000f",
+          "profile": "FishTankLinux",
+          "profileWritable": true
+        }
+      ],
+      "reviewedFrames": [
+        {
+          "file": "restored/attempt-aquarium.png",
+          "sha256": "fe14bbdb473257c88b609a20fd8a7ccd164ed46ca64e761b524127a612ea4f25"
+        },
+        {
+          "file": "restored/attempt-fishbowl.png",
+          "sha256": "8f490790d78fca95b524c1b2444eb3fa16a4a9134ae6d9f507eb52379b2665b9"
+        },
+        {
+          "file": "restored/attempt-fileorganizer.png",
+          "sha256": "c10ae116e45fa3f991606061fa3169397d2bbbe98724904c90e21344a99e3de7"
+        },
+        {
+          "file": "restored/attempt-deviceinventory.png",
+          "sha256": "cc20fead1a7e4c893be6f0e700addc031b7f7ec126f6bd5818b2a264552d7354"
+        },
+        {
+          "file": "restored/attempt-workspacelauncher.png",
+          "sha256": "6ae38f8bc7ed77b27d7b208e90ebcad60a5554b3ea5b4bab97cf4b40304b059b"
+        },
+        {
+          "file": "restored/attempt-fishnet.png",
+          "sha256": "dc219431c08f2db6e8841c05b1d65c017d9b797f55f2affb95eb31174c848f5f"
+        },
+        {
+          "file": "restored/attempt-fishtank.png",
+          "sha256": "e5d6187d9a9f32351418b6a4f988bf6ddcbee2aba293f599be119ec3baa6fd81"
+        }
+      ]
+    },
+    {
+      "phase": "paired-restored",
+      "windows": [
+        {
+          "app": "aquarium",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1001,
+          "startTicks": "5504",
+          "title": "Aquarium \u2014 Home",
+          "windowId": "0x100000f",
+          "profile": "AquariumLinux",
+          "profileWritable": true
+        },
+        {
+          "app": "fishbowl",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1046,
+          "startTicks": "6687",
+          "title": "FishBowl",
+          "windowId": "0x140000f",
+          "profile": "FishBowl",
+          "profileWritable": true
+        },
+        {
+          "app": "fileorganizer",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1089,
+          "startTicks": "7969",
+          "title": "File Organizer",
+          "windowId": "0x180000f",
+          "profile": "AquariumFileOrganizer",
+          "profileWritable": true
+        },
+        {
+          "app": "deviceinventory",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1131,
+          "startTicks": "9264",
+          "title": "Device Inventory",
+          "windowId": "0x1c0000f",
+          "profile": "AquariumDeviceInventory",
+          "profileWritable": true
+        },
+        {
+          "app": "workspacelauncher",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1179,
+          "startTicks": "10588",
+          "title": "Workspace Launcher",
+          "windowId": "0x200000f",
+          "profile": "AquariumWorkspaceLauncher",
+          "profileWritable": true
+        },
+        {
+          "app": "fishnet",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1231,
+          "startTicks": "11708",
+          "title": "FishNet \u2014 Home",
+          "windowId": "0x240000f",
+          "profile": "FishNet",
+          "profileWritable": true
+        },
+        {
+          "app": "fishtank",
+          "uid": 1000,
+          "bootId": "2fba56a0-9651-4157-b56b-d703380afb34",
+          "state": "window-observed",
+          "pid": 1289,
+          "startTicks": "12889",
+          "title": "FishTank",
+          "windowId": "0x280000f",
+          "profile": "FishTankLinux",
+          "profileWritable": true
+        }
+      ],
+      "reviewedFrames": [
+        {
+          "file": "paired-restored/attempt-aquarium.png",
+          "sha256": "c67e0f8dbd8ac263804fc7d5cbb020f700877e0f1047af2795f76aa4236a774d"
+        },
+        {
+          "file": "paired-restored/attempt-fishbowl.png",
+          "sha256": "700be33eee3f3a55e965684b4565c51d3ca8281bad413dd5d7d32e1a310aa125"
+        },
+        {
+          "file": "paired-restored/attempt-fileorganizer.png",
+          "sha256": "682f7972947f874c25015339edee110af64339f7cc2ce343d9940026278e9089"
+        },
+        {
+          "file": "paired-restored/attempt-deviceinventory.png",
+          "sha256": "e5a270541fa29a581bb666203b6a472924dc3b1c7b655b02e86c725fd7556d5b"
+        },
+        {
+          "file": "paired-restored/attempt-workspacelauncher.png",
+          "sha256": "c53ac1d65a52937f5dff0f2a1de73781d39b4e92da1c2bc6a59b3a0b11b088d1"
+        },
+        {
+          "file": "paired-restored/attempt-fishnet.png",
+          "sha256": "9401295cf19bc5b8bfd14925065a5e482cd695b5c16e2a15a244019a99ff7eed"
+        },
+        {
+          "file": "paired-restored/attempt-fishtank.png",
+          "sha256": "80059813abc7bfa977c3ba619de3ea0cb7758c35472260e79520ba10146e010f"
+        }
+      ]
+    }
+  ],
+  "scope": "Six controlled extraction/recovery phases on a fresh private 32GiB networkless disk. Fourteen actual app frames reviewed; generated Inventory record, current-boot ownership, writable profiles, post-recovery package transaction and paired root/EFI payload checks passed. Distinct from actual Calamares native offline restore, online kernel transition and power-loss atomicity.",
+  "sourceScreenshotsUploaded": false
+}

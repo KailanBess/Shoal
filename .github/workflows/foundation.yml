@@ -29,7 +29,7 @@ jobs:
           python -m py_compile desktop/shoal-welcome.py desktop/shoal-system.py desktop/shoal-recovery.py desktop/shoal-session.py
           python -m py_compile desktop/shoal-installer.py desktop/shoal-install-finalize.py scripts/check-installer-profile.py scripts/preflight-installer-package.py scripts/write-package-assets.py
           python -m unittest discover -s tests -p 'test_*.py'
-          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/check-aquarium-workflows.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh scripts/recover-lab.sh scripts/check-family-corners.sh scripts/check-session-ui.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD packages/fishnet/PKGBUILD; do bash -n "$file"; done
+          for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/check-aquarium-workflows.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh scripts/recover-lab.sh scripts/calamares-installed-check.sh scripts/calamares-online-check.sh scripts/check-family-corners.sh scripts/check-session-ui.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD packages/fishnet/PKGBUILD; do bash -n "$file"; done
           node scripts/validate-release-request.mjs
           node --check scripts/publish-preview.mjs
           node --check scripts/verify-public-download.mjs

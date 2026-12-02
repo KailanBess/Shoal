@@ -1,15 +1,27 @@
 {
   "schemaVersion": 1,
-  "enabled": false,
+  "enabled": true,
   "tagSourcePolicy": "main-ancestor-with-identical-runtime-inputs",
-  "tag": "v0.1.0-preview.2",
-  "buildSource": "002a9c68b542e9e5d229f10e7a2b473c7d15919b",
-  "buildRun": 46483327300,
-  "observationRun": 46484906014,
-  "preparedRun": 46484925072,
+  "tag": "v0.1.0-preview.3",
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "observationRun": 46939468954,
+  "preparedRun": 46941420113,
+  "installedRun": 46938466653,
+  "installerRun": 46938952364,
+  "sourceRun": 46939158221,
   "reviewed": {
     "desktop": true,
     "aquarium": true,
-    "fishbowl": true
-  }
+    "fishbowl": true,
+    "fishnet": true,
+    "fishtank": true,
+    "fileOrganizer": true,
+    "deviceInventory": true,
+    "workspaceLauncher": true,
+    "installedSystem": true,
+    "calamaresInstaller": true,
+    "onlineUpgrade": true
+  },
+  "onlineRun": 46938753660
 }

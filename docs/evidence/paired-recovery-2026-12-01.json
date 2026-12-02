@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "run": 46670729933,
+  "sourceCommit": "debb8dd9c594876258fad7b3f94625f3b6556eed",
+  "artifact": 15503013393,
+  "artifactZipSha256": "0f4e72d2ac3440d2b58d900b75335c453f234333d4e05ed35d0443487d2ab209",
+  "fixtureImage": {
+    "release": "v0.1.0-preview.2",
+    "sha256": "3b250dfc96d337f2c85abdf419f2bf7e7251c5ad777f5991f93ab221c2114be8",
+    "helperSourceInjectedExplicitlyByLab": true
+  },
+  "scope": "Private 32GiB QCOW2, UEFI/KVM, no network or physical disk; offline extraction fixture, not Calamares or final seven-app image acceptance",
+  "review": {
+    "serialAndSixPhaseMetadata": "independently-reviewed-by-two-agents",
+    "restoredDesktopAquariumFishBowlFrames": "independently-reviewed-by-two-agents",
+    "qemuExitCodes": [0, 0, 0, 0, 0, 0]
+  },
+  "observed": [
+    "actual checkpointed interactive pacman fixture install/remove and completed journals",
+    "actual pacman transaction after restoring the package database",
+    "wrong paired-recovery confirmation refused",
+    "separate live boot and actual paired Btrfs root/FAT boot restoration",
+    "fixed kernel/initramfs/EFI payload hashes match saved checkpoint after reboot",
+    "current loader/random-seed preserved and legitimately rotated at boot",
+    "previous damaged root and previous boot archive retained",
+    "separate home data persisted",
+    "disk-only restored KDE desktop and older preview.2 Aquarium/FishBowl rendered"
+  ],
+  "notEstablished": [
+    "Calamares UI installation",
+    "final seven-app image acceptance",
+    "real online rolling kernel upgrade",
+    "power-loss recovery or automatic interrupted-restore resumption",
+    "physical hardware, controllers or Secure Boot"
+  ]
+}

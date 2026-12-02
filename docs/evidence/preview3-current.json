@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-preview.3",
+  "status": "reviewed-publication-request-enabled",
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "installerPackage": "0.1.0pre3-5",
+  "correction": {
+    "source": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "tree": "594ff43ce261797c928944868e91cee7c64d340f",
+    "installerPackage": "0.1.0pre3-5",
+    "systemPackage": "0.1.0pre3-2",
+    "unitRun": 46934849030,
+    "localChecks": "102 Python checks passed with 28 expected Windows platform skips; Linux regression step passed",
+    "behavior": "Equivalent repeated root/rootflags accepted; conflicting targets/flags rejected. Native kernel-install linux/initrd paths are bound to the protected checkpoint snapshot machine ID; foreign namespaces and file/directory mismatches are rejected before writes.",
+    "nativeCheckpointAcceptance": "Installed product validates the actual Calamares checkpoint archive and entries through a read-only private-guest mount. This does not claim a completed native offline restore.",
+    "newBuildRequested": true,
+    "newBuildRequestedAtUtc": "2026-12-02T17:52:11Z",
+    "newBuildRun": 46936042045,
+    "rebuilt": true,
+    "published": false,
+    "rebuildPullRequest": "https://github.com/KailanBess/Shoal/pull/24",
+    "dispatchPolicy": "One label request; wait for delayed delivery without duplicate requests.",
+    "sourceChecks": "Linux foundation succeeded: 102 Python and 37 JavaScript checks, shell syntax, native Aquarium build/checks and Xvfb UI"
+  },
+  "publicationEnabled": true,
+  "published": false,
+  "supersededEvidence": "preview3-c3-disqualified.json",
+  "sourceRetention": {
+    "schemaVersion": 1,
+    "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "buildRun": 46936042045,
+    "sourceRun": 46939158221,
+    "inventorySha256": "21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2",
+    "manifestSha256": "c3b64c2e76d0841798f4be9d7d3d744d34288035f5dce934b3077496562b59ed",
+    "inventoryPackages": 1039,
+    "comparedAuthoritativeDescriptors": 90,
+    "recipeGroups": 64,
+    "retainedInputs": 176,
+    "declaredInputs": 178,
+    "unresolvedReviewItems": 14,
+    "completeCorrespondingSourceAudit": false,
+    "assets": 7,
+    "assetBytes": 2354618665,
+    "originalArchiveIdentitiesPreserved": true,
+    "compactProofHashVerified": true,
+    "scope": "Independent exact prior/current raw inventory and descriptor comparison, compact mapping/manifest hashes and preservation review. Full source asset bytes checked by source CI; preparation and public stream verification remain separate.",
+    "publicationQualified": false
+  },
+  "acceptance": "All selected source/build/live/preparation/controlled/actual-installer/online evidence passed and was reviewed. Kernel unchanged; physical hardware, interrupted upgrades and native full offline restore remain outside this acceptance.",
+  "interimFinalizerBuild": {
+    "source": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
+    "run": 46930235502,
+    "conclusion": "success",
+    "publicationQualified": false,
+    "reason": "Superseded by native kernel-install checkpoint recovery correction"
+  },
+  "systemPackage": "0.1.0pre3-2",
+  "externalService": {
+    "recordedAtUtc": "2026-12-02T18:10:00Z",
+    "status": "delayed-event-delivered; subsequent required runs completed",
+    "incidentUrl": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+    "observedStatus": "Actions major outage; webhooks, Issues and Pull Requests degraded",
+    "source": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "documentationHead": "c8f89240c909692f018f2cce32c6f31dea2feb8c",
+    "sourceCheckRun": 46934849030,
+    "sourceCheckConclusion": "success",
+    "pythonTests": 102,
+    "javascriptTests": 37,
+    "buildLabelRequestedAtUtc": "2026-12-02T17:52:11Z",
+    "buildRunObserved": true,
+    "publicationEnabled": false,
+    "nextSteps": [
+      "Identify the single delayed exact-source ISO build; do not repeat label requests while an event is pending",
+      "Verify new package hashes, PKGINFO and exact packaged installer/recovery files",
+      "Bind source retention and preparation to the measured new image inventory",
+      "Run and review live seven-app, controlled recovery, actual Calamares finish/receipt/checkpoint/reboot and online pacman checks",
+      "Publish only after matching-image checks and public stream verification pass"
+    ],
+    "browserFallback": "Native browser runtime returned GetCursorPos Access is denied; no browser actions or dispatch performed",
+    "buildRun": 46936042045
+  },
+  "inventorySha256": "21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2",
+  "packageVerification": {
+    "archiveCount": 10,
+    "exactPackagedSourceFiles": 6,
+    "installerVersion": "0.1.0pre3-5",
+    "systemVersion": "0.1.0pre3-2",
+    "artifactId": 15638035171,
+    "artifactSha256": "c04a7271e353189acf2f1c3706eec5fb34641672a396c65631a976db53b21404"
+  },
+  "inventoryVerification": {
+    "packages": 1039,
+    "unchangedFocusedDescriptors": 90,
+    "recipeGroups": 64,
+    "sourceCollectionStillRequired": false
+  },
+  "acceptanceRuns": {
+    "live": 46939468954,
+    "controlledRecovery": 46938466653,
+    "actualCalamares": 46938952364,
+    "onlinePacman": 46938753660
+  },
+  "liveReview": {
+    "run": 46939468954,
+    "status": "passed; seven actual app windows manually reviewed",
+    "receipt": "preview3-live-review.json"
+  },
+  "preparation": {
+    "schemaVersion": 1,
+    "preparedRun": 46941420113,
+    "verification": "passed",
+    "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "buildRun": 46936042045,
+    "sourceRun": 46939158221,
+    "inventorySha256": "21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2",
+    "verifiedAssets": 7,
+    "verifiedBytes": 2354618665,
+    "completeCorrespondingSourceAudit": false,
+    "unresolvedEntries": 14,
+    "sourceManifestSha256": "c3b64c2e76d0841798f4be9d7d3d744d34288035f5dce934b3077496562b59ed",
+    "actualPackageIdentitiesCompared": 1039,
+    "actualNoticeFilesHashVerified": 1169,
+    "downloadManifest": {
+      "schemaVersion": 1,
+      "image": "shoal-2026.12.02-x86_64.iso",
+      "bytes": 3960143872,
+      "sha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+      "parts": [
+        {
+          "name": "shoal-2026.12.02-x86_64.iso.part01",
+          "bytes": 1073741824,
+          "sha256": "19697d53508ee12d4f32aff55d9e2d63e7d84a65e0cbf10717fa4d7ed280ba63"
+        },
+        {
+          "name": "shoal-2026.12.02-x86_64.iso.part02",
+          "bytes": 1073741824,
+          "sha256": "cc8cc9acb81c3b0e21668a8512cb3598b9b3d60226fae612173f01c9dd7a3d46"
+        },
+        {
+          "name": "shoal-2026.12.02-x86_64.iso.part03",
+          "bytes": 1073741824,
+          "sha256": "631becb6f2c6824cfc74ec37b8a85b55ea4a2851c1fa41e6c4fb463ddfaf0788"
+        },
+        {
+          "name": "shoal-2026.12.02-x86_64.iso.part04",
+          "bytes": 738918400,
+          "sha256": "d84f4867c46a514c77e718e248e2567cff00eba49d6b5f1ea12cb8cf9818ff1c"
+        }
+      ]
+    },
+    "scope": "Compact source proof and all extracted notice bytes independently checked; ISO/part hashes read from successful exact-image preparation logs. Full prepared assets checked in CI; public byte streaming is still pending.",
+    "publicationQualified": false
+  },
+  "actualInstaller": {
+    "run": 46938952364,
+    "manualDisplayReview": "passed",
+    "receipt": "preview3-calamares-review.json"
+  },
+  "controlledRecovery": {
+    "run": 46938466653,
+    "manualDisplayReview": "passed",
+    "reviewedAppFrames": 14,
+    "receipt": "preview3-controlled-review.json"
+  },
+  "onlineReview": {
+    "schemaVersion": 1,
+    "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "buildRun": 46936042045,
+    "imageSha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+    "run": 46938753660,
+    "observerSource": "d0bf7cd6b5f8b198e9cb0ca60cdfdec56305619d",
+    "workflowConclusion": "success",
+    "artifactId": 15642000178,
+    "artifactBytes": 26350652,
+    "artifactSha256": "a8b61c7b4f1634cdbab9e58e3ec9736c0b623a250061a81593ac138df582b59b",
+    "artifactHashVerified": true,
+    "manualDisplayReview": "passed",
+    "transaction": {
+      "schemaVersion": 1,
+      "transaction": "native pacman full upgrade",
+      "beforeRunningKernel": "7.3.5-2-cachyos",
+      "expectedKernel": "7.3.5-2-cachyos",
+      "changedPackages": [
+        "zlib-ng-compat 2.3.3-2"
+      ],
+      "removedOrReplacedPackages": [
+        "zlib 1:1.4-1"
+      ],
+      "kernelTransitionAvailable": false,
+      "scope": "private NAT-connected VM; unchanged production signature policy"
+    },
+    "boots": [
+      {
+        "phase": "installed-first",
+        "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+        "windows": [
+          {
+            "app": "deviceinventory",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1283,
+            "startTicks": "30509",
+            "title": "Device Inventory",
+            "windowId": "0x100000f",
+            "profile": "AquariumDeviceInventory",
+            "profileWritable": true
+          },
+          {
+            "app": "aquarium",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1323,
+            "startTicks": "34451",
+            "title": "Aquarium \u2014 Home",
+            "windowId": "0x100000f",
+            "profile": "AquariumLinux",
+            "profileWritable": true
+          },
+          {
+            "app": "fileorganizer",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1374,
+            "startTicks": "36617",
+            "title": "File Organizer",
+            "windowId": "0x100000f",
+            "profile": "AquariumFileOrganizer",
+            "profileWritable": true
+          },
+          {
+            "app": "workspacelauncher",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1407,
+            "startTicks": "38840",
+            "title": "Workspace Launcher",
+            "windowId": "0x100000f",
+            "profile": "AquariumWorkspaceLauncher",
+            "profileWritable": true
+          },
+          {
+            "app": "fishnet",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1439,
+            "startTicks": "40842",
+            "title": "FishNet \u2014 Home",
+            "windowId": "0x100000f",
+            "profile": "FishNet",
+            "profileWritable": true
+          },
+          {
+            "app": "fishtank",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1474,
+            "startTicks": "42910",
+            "title": "FishTank",
+            "windowId": "0x100000f",
+            "profile": "FishTankLinux",
+            "profileWritable": true
+          },
+          {
+            "app": "fishbowl",
+            "uid": 1000,
+            "bootId": "c7b3b2f6-ffee-4c90-8db5-eb31f67bc822",
+            "state": "window-observed",
+            "pid": 1509,
+            "startTicks": "44978",
+            "title": "FishBowl",
+            "windowId": "0x100000f",
+            "profile": "FishBowl",
+            "profileWritable": true
+          }
+        ],
+        "gpg": {
+          "returnCode": 0,
+          "validFingerprints": [
+            "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+          ],
+          "statuses": [
+            "NEWSIG",
+            "KEY_CONSIDERED",
+            "SIG_ID",
+            "GOODSIG",
+            "VALIDSIG",
+            "TRUST_FULLY"
+          ]
+        },
+        "libalpm": {
+          "SIGNED_POSITIVE": {
+            "result": 0,
+            "errno": 0
+          },
+          "TAMPER_NEGATIVE": {
+            "result": -1,
+            "errno": 37
+          },
+          "UNSIGNED_NEGATIVE": {
+            "result": -1,
+            "errno": 38
+          }
+        },
+        "inventoryHashCheck": "passed"
+      },
+      {
+        "phase": "installed-reboot",
+        "bootId": "136aff54-a064-47af-8feb-79adf3284f94",
+        "windows": [
+          {
+            "app": "deviceinventory",
+            "uid": 1000,
+            "bootId": "136aff54-a064-47af-8feb-79adf3284f94",
+            "state": "window-observed",
+            "pid": 1173,
+            "startTicks": "21041",
+            "title": "Device Inventory",
+            "windowId": "0x100000f",
+            "profile": "AquariumDeviceInventory",
+            "profileWritable": true
+          }
+        ],
+        "gpg": {
+          "returnCode": 0,
+          "validFingerprints": [
+            "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+          ],
+          "statuses": [
+            "NEWSIG",
+            "KEY_CONSIDERED",
+            "SIG_ID",
+            "GOODSIG",
+            "VALIDSIG",
+            "TRUST_FULLY"
+          ]
+        },
+        "libalpm": {
+          "SIGNED_POSITIVE": {
+            "result": 0,
+            "errno": 0
+          },
+          "TAMPER_NEGATIVE": {
+            "result": -1,
+            "errno": 37
+          },
+          "UNSIGNED_NEGATIVE": {
+            "result": -1,
+            "errno": 38
+          }
+        },
+        "inventoryHashCheck": "passed"
+      },
+      {
+        "phase": "online-reboot",
+        "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+        "windows": [
+          {
+            "app": "deviceinventory",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1186,
+            "startTicks": "21144",
+            "title": "Device Inventory",
+            "windowId": "0x100000f",
+            "profile": "AquariumDeviceInventory",
+            "profileWritable": true
+          },
+          {
+            "app": "aquarium",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1223,
+            "startTicks": "23275",
+            "title": "Aquarium \u2014 Home",
+            "windowId": "0x100000f",
+            "profile": "AquariumLinux",
+            "profileWritable": true
+          },
+          {
+            "app": "fileorganizer",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1266,
+            "startTicks": "25240",
+            "title": "File Organizer",
+            "windowId": "0x100000f",
+            "profile": "AquariumFileOrganizer",
+            "profileWritable": true
+          },
+          {
+            "app": "workspacelauncher",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1303,
+            "startTicks": "27462",
+            "title": "Workspace Launcher",
+            "windowId": "0x100000f",
+            "profile": "AquariumWorkspaceLauncher",
+            "profileWritable": true
+          },
+          {
+            "app": "fishnet",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1336,
+            "startTicks": "29463",
+            "title": "FishNet \u2014 Home",
+            "windowId": "0x100000f",
+            "profile": "FishNet",
+            "profileWritable": true
+          },
+          {
+            "app": "fishtank",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1371,
+            "startTicks": "31336",
+            "title": "FishTank",
+            "windowId": "0x100000f",
+            "profile": "FishTankLinux",
+            "profileWritable": true
+          },
+          {
+            "app": "fishbowl",
+            "uid": 1000,
+            "bootId": "14eb7030-9616-40af-ab1a-907786deed8c",
+            "state": "window-observed",
+            "pid": 1404,
+            "startTicks": "33202",
+            "title": "FishBowl",
+            "windowId": "0x100000f",
+            "profile": "FishBowl",
+            "profileWritable": true
+          }
+        ],
+        "gpg": {
+          "returnCode": 0,
+          "validFingerprints": [
+            "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+          ],
+          "statuses": [
+            "NEWSIG",
+            "KEY_CONSIDERED",
+            "SIG_ID",
+            "GOODSIG",
+            "VALIDSIG",
+            "TRUST_FULLY"
+          ]
+        },
+        "libalpm": {
+          "SIGNED_POSITIVE": {
+            "result": 0,
+            "errno": 0
+          },
+          "TAMPER_NEGATIVE": {
+            "result": -1,
+            "errno": 37
+          },
+          "UNSIGNED_NEGATIVE": {
+            "result": -1,
+            "errno": 38
+          }
+        },
+        "inventoryHashCheck": "passed",
+        "rebootCheck": {
+          "kernel": "7.3.5-2-cachyos",
+          "kernelTransitionObserved": false,
+          "changedPackageCount": 1
+        }
+      }
+    ],
+    "reviewedFrames": [
+      {
+        "file": "live-installer/installation-complete.png",
+        "sha256": "6d9af9eac856b8ec5ea77bafa1d47782ffb1d5ecbc395feaf880c4e4023faaf6"
+      },
+      {
+        "file": "online-upgrade/online-upgrade-complete.png",
+        "sha256": "cd38b569c3dab63a152f3f35dc9b9211375d52242d331460c7b059ebd7fd5702"
+      },
+      {
+        "file": "online-reboot/inventory-persisted.png",
+        "sha256": "1cf73e88321c1c1c5eea0a07bb063f66855254f609b7a1e1189cd82c1554dd4a"
+      },
+      {
+        "file": "online-reboot/app-aquarium.png",
+        "sha256": "eb9c9a9c8c2e709c0fb6a56695a1ca04ce1294e76ee75d426971c077dbf32d2f"
+      },
+      {
+        "file": "online-reboot/app-fileorganizer.png",
+        "sha256": "dc37c2da135896843b5ece727a6398bdcc9377f24229f175182b25cfa5fd9d0e"
+      },
+      {
+        "file": "online-reboot/app-workspacelauncher.png",
+        "sha256": "fbfca79dc91db81660de70dd60ba2522262fd16349bd67b83ea2c70066de7f08"
+      },
+      {
+        "file": "online-reboot/app-fishnet.png",
+        "sha256": "1a2d051a9b8d9cf71ec5bc916148268edba5cb9afcd0c203bcef82e910a692c2"
+      },
+      {
+        "file": "online-reboot/app-fishtank.png",
+        "sha256": "03c9840981bbf1ddb94fcd76aeed2cc6f5cb23cf234e7c1715f3f500ccb334c9"
+      },
+      {
+        "file": "online-reboot/app-fishbowl.png",
+        "sha256": "796cdcc023119830e7536aa9625fdd53f46a08b9f0bfa64deeb2690133aa6fef"
+      }
+    ],
+    "scope": "Actual native pacman full-upgrade request replaced signed zlib with CachyOS zlib-ng-compat under unchanged production signature policy in a fresh private NAT VM. Final networkless reboot rendered all seven UID/PID-owned writable apps, preserved real UI-saved Inventory bytes and passed signed/tampered/unsigned checks. Kernel was unchanged; no kernel transition, interrupted-upgrade, native full offline restore or physical hardware qualification.",
+    "kernelTransitionQualified": false,
+    "sourceScreenshotsUploaded": false
+  }
+}

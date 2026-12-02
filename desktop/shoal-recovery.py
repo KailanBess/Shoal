@@ -104,7 +104,7 @@ def mounted(source, options):
         target.rmdir()
 
 
-def boot_name(name):
+def boot_name(name, machine_id=None):
     while name.startswith("./"):
         name = name[2:]
     if name in ("", "."):
@@ -121,23 +121,46 @@ def boot_name(name):
             raise ValueError("Shared or unsupported EFI vendor directory; automatic recovery refused")
         if len(parts) > 2 and parts[1].lower() == "linux":
             raise ValueError("Unified kernel image recovery is not qualified by this edition")
+    elif re.fullmatch(r"[a-f0-9]{32}", first):
+        if first != machine_id:
+            raise ValueError("Kernel-install payload namespace does not match the checkpoint machine ID")
+        if len(parts) > 3 or (len(parts) >= 2 and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,239}", parts[1])) or (len(parts) == 3 and parts[2] not in ("linux", "initrd")):
+            raise ValueError("Unsupported kernel-install payload path")
     elif first != "loader" and not re.fullmatch(r"(?:vmlinuz|initramfs|amd-ucode|intel-ucode)[A-Za-z0-9_.+-]*", first):
         raise ValueError("This EFI volume is not a dedicated supported Shoal boot volume")
     return name
 
 
-def tree_files(root):
+def require_kernel_path_type(name, directory):
+    parts = PurePosixPath(name).parts
+    if parts and re.fullmatch(r"[a-f0-9]{32}", parts[0]) and directory != (len(parts) < 3):
+        raise ValueError("Kernel-install payload directory/file type mismatch")
+
+
+def checkpoint_machine_id(snapshot):
+    path = snapshot / "etc/machine-id"
+    if not path.exists() and not path.is_symlink():
+        return None  # Legacy flat-kernel checkpoints need no token namespace.
+    with regular(path, 128) as stream:
+        value = stream.read().decode("ascii").strip()
+    if not re.fullmatch(r"[a-f0-9]{32}", value):
+        raise ValueError("Invalid checkpoint machine ID")
+    return value
+
+
+def tree_files(root, machine_id=None):
     files, directories, total, folded = {}, [], 0, set()
     def fail(error):
         raise error
     for parent, children, leaves in os.walk(root, followlinks=False, onerror=fail):
         for name in children + leaves:
             path = Path(parent) / name
-            relative = boot_name(path.relative_to(root).as_posix())
+            relative = boot_name(path.relative_to(root).as_posix(), machine_id)
             identity = path.lstat()
             key = relative.casefold()
             if key in folded or stat.S_ISLNK(identity.st_mode):
                 raise ValueError("Linked or case-colliding EFI files are refused")
+            require_kernel_path_type(relative, stat.S_ISDIR(identity.st_mode))
             folded.add(key)
             if stat.S_ISDIR(identity.st_mode):
                 directories.append(relative)
@@ -151,10 +174,10 @@ def tree_files(root):
     return files, directories
 
 
-def archive_files(archive):
+def archive_files(archive, machine_id=None):
     files, directories, folded, spellings, total = {}, [], set(), {}, 0
     for item in archive:
-        name = boot_name(item.name)
+        name = boot_name(item.name, machine_id)
         if not name:
             if not item.isdir():
                 raise ValueError("Invalid archive root")
@@ -162,6 +185,7 @@ def archive_files(archive):
         key = name.casefold()
         if key in folded or not (item.isfile() or item.isdir()) or item.size < 0:
             raise ValueError("Duplicate, linked or special EFI archive member")
+        require_kernel_path_type(name, item.isdir())
         folded.add(key)
         for component in [PurePosixPath(name), *PurePosixPath(name).parents]:
             if str(component) == ".":
@@ -183,7 +207,7 @@ def archive_files(archive):
     return files, directories, total
 
 
-def validate_boot_entries(archive, files, root_uuid, subvolume):
+def validate_boot_entries(archive, files, root_uuid, subvolume, machine_id=None):
     entries = [name for name in files if name.startswith("loader/entries/") and name.endswith(".conf")]
     if not entries:
         raise ValueError("A systemd-boot entry is required")
@@ -204,11 +228,11 @@ def validate_boot_entries(archive, files, root_uuid, subvolume):
             raise ValueError("Unsupported boot entry options")
         tokens = options[0].split()
         expected = "root=UUID=" + root_uuid
-        roots = [t for t in tokens if t.startswith("root=")]
-        flags = [t.split("=", 1)[1] for t in tokens if t.startswith("rootflags=")]
-        if roots != [expected] or len(flags) != 1:
+        roots = {t for t in tokens if t.startswith("root=")}
+        flags = {t.split("=", 1)[1] for t in tokens if t.startswith("rootflags=")}
+        if roots != {expected} or len(flags) != 1:
             raise ValueError("Boot entry does not target the checkpoint root UUID")
-        flags = flags[0].split(",")
+        flags = next(iter(flags)).split(",")
         subvols = [p for p in flags if p.startswith("subvol=")]
         if subvols not in (["subvol=" + subvolume], ["subvol=/" + subvolume]) or any(p.startswith("subvolid=") for p in flags):
             raise ValueError("Boot entry does not use the supported root subvolume name")
@@ -216,6 +240,9 @@ def validate_boot_entries(archive, files, root_uuid, subvolume):
         initial_ramdisks = [value for key, value in directives if key == "initrd"]
         if len(kernels) != 1 or not initial_ramdisks or any(key in ("efi", "devicetree", "devicetree-overlay") for key, _ in directives):
             raise ValueError("Require one supported plain kernel plus initramfs; EFI/UKI and device-tree entries are unqualified")
+        identities = [value for key, value in directives if key == "machine-id"]
+        if identities and identities != [machine_id]:
+            raise ValueError("Boot entry machine ID differs from its checkpoint root")
         for key, value in directives:
             if key in ("linux", "initrd"):
                 referenced = value.lstrip("/")
@@ -289,8 +316,8 @@ def copy_member(source, destination, size):
     os.replace(temporary, destination)
 
 
-def apply_efi(archive, files, boot):
-    existing, directories = tree_files(boot)
+def apply_efi(archive, files, boot, machine_id=None):
+    existing, directories = tree_files(boot, machine_id)
     # systemd-boot rotates this state at each boot. Never rewind current entropy
     # state to a checkpoint, or restore an old seed when no current seed exists.
     preserved = {}
@@ -313,7 +340,7 @@ def apply_efi(archive, files, boot):
         if name.casefold() not in needed:
             (boot / name).rmdir()
     command(["/usr/bin/sync", "-f", str(boot)])
-    observed, _ = tree_files(boot)
+    observed, _ = tree_files(boot, machine_id)
     if {name.casefold() for name in observed} != restored:
         raise ValueError("Restored EFI file set differs from the checkpoint")
     for name, item in payload.items():
@@ -363,6 +390,7 @@ def recover(arguments):
         if snapshot.is_symlink() or command(["/usr/bin/btrfs", "property", "get", "-t", "s", str(snapshot), "ro"]).strip() != "ro=true":
             raise ValueError("Checkpoint root must remain a read-only Btrfs snapshot")
         validate_fstab(snapshot, root["uuid"], efi["uuid"], subvolume, value["mounts"]["home"]["uuid"])
+        machine_id = checkpoint_machine_id(snapshot)
         home = top / "@home"
         if home.is_symlink() or not home.is_dir():
             raise ValueError("Expected a separate top-level home subvolume")
@@ -376,10 +404,10 @@ def recover(arguments):
                 raise ValueError("Archived EFI integrity check failed")
             stream.seek(0)
             with tarfile.open(fileobj=stream, mode="r:") as archive:
-                files, _, total = archive_files(archive)
-                validate_boot_entries(archive, files, root["uuid"], subvolume)
+                files, _, total = archive_files(archive, machine_id)
+                validate_boot_entries(archive, files, root["uuid"], subvolume, machine_id)
                 with mounted(efi["path"], ("rw" if writable else "ro") + ",nodev,nosuid,noexec") as boot:
-                    existing, existing_directories = tree_files(boot)
+                    existing, existing_directories = tree_files(boot, machine_id)
                     compatible_layout(existing, existing_directories, files)
                     free = os.statvfs(boot)
                     if free.f_bavail * free.f_frsize < total + 32 * 1024**2:
@@ -416,7 +444,7 @@ def recover(arguments):
                         os.rename(top / candidate, current)
                         plan.update(state="checkpoint-root-activated")
                         write_record(journal, plan)
-                        apply_efi(archive, files, boot)
+                        apply_efi(archive, files, boot, machine_id)
                         plan.update(state="complete")
                         write_record(journal, plan)
                         command(["/usr/bin/sync", "-f", str(top)])

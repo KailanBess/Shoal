@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "package": "cachyos-keyring",
+  "version": "20240331-1",
+  "file": "cachyos-keyring-20240331-1-any.pkg.tar.zst",
+  "bytes": 4967,
+  "sha256": "a0df7a06ddd0f315b46ca9353886f786922083d0a4a4502e440473005a20d6a4",
+  "signatureFile": "cachyos-keyring-20240331-1-any.pkg.tar.zst.sig",
+  "signatureBytes": 438,
+  "signatureSha256": "12f13e216f2a428204f107dca9dc5e259036f6b3c83868dfbd71722ece706743",
+  "expectedSignerFingerprint": "882DCFE48E2051D48E2562ABF3B607488DB35A47",
+  "publicSeed": {
+    "path": "usr/share/pacman/keyrings/cachyos.gpg",
+    "bytes": 2440,
+    "sha256": "7f17cd0469e2b986d6c11ad8481a67705a20c5f968b198321a603567c4005576",
+    "format": "ASCII armored OpenPGP PUBLIC KEY BLOCK"
+  },
+  "provenance": {
+    "buildRun": 46681500905,
+    "buildSource": "910d96f5e6e4e56a559f05cc442fa299b62a5a97",
+    "repository": "cachyos.db",
+    "record": "cachyos-keyring-20240331-1/desc",
+    "recordSha256": "787f6d4a8de374a80245aed1177b3d22d61e5e94c8fc859fd760d1e4176dcf4e",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos-keyring-20240331-1-any.pkg.tar.zst"
+  },
+  "containsPrivateMaterial": false,
+  "acceptance": "After target-only fresh init/populate, require verification exit0 +VALIDSIG expectedfingerprint +TRUST_FULLY/TRUST_ULTIMATE, then actual libalpm Required-signature fixture; reject tampered detached signature/payload and unsigned local sample under a fixture-local LocalFileSigLevel=Required without changing productionpolicy."
+}
