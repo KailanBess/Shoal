@@ -3,7 +3,7 @@ name: Publish reviewed development preview
 on:
   push:
     branches: [main]
-    paths: [config/release-request.json, scripts/publish-preview.mjs, scripts/verify-public-download.mjs, scripts/publication-packages.mjs, scripts/publication-system-sources.mjs, scripts/publication-source.mjs, .github/workflows/publish-preview.yml]
+    paths: [config/release-request.json, scripts/publish-preview.mjs, scripts/verify-public-download.mjs, scripts/publication-packages.mjs, scripts/publication-system-sources.mjs, scripts/publication-source.mjs, scripts/publication-release.mjs, .github/workflows/publish-preview.yml]
   workflow_dispatch:
 
 permissions:
@@ -101,7 +101,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: shoal-public-download-verification-${{ github.run_id }}
+          name: shoal-public-download-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/publication/
           if-no-files-found: warn
           retention-days: 14
