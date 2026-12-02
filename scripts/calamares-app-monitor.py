@@ -12,7 +12,7 @@ APPS = ('deviceinventory', 'aquarium', 'fileorganizer', 'workspacelauncher', 'fi
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ('first', 'reboot') or os.geteuid() != 0:
+    if len(sys.argv) != 2 or sys.argv[1] not in ('first', 'reboot', 'online-reboot') or os.geteuid() != 0:
         raise ValueError('Expected disposable installed root observer phase')
     if Path('/sys/block/vda/serial').read_text().strip() != 'SHOAL_CALAMARES_LAB' or Path('/run/archiso/bootmnt').exists():
         raise ValueError('Only the new Calamares fixture disk is supported')
@@ -30,7 +30,7 @@ def main():
             graphical.append(int(values['VTNr']))
     if len(graphical) != 1 or not 1 <= graphical[0] <= 12:
         raise ValueError('Expected one actual generated-user graphical session')
-    applications = APPS if sys.argv[1] == 'first' else APPS[:1]
+    applications = APPS if sys.argv[1] in ('first', 'online-reboot') else APPS[:1]
     with open('/dev/ttyS0', 'w', buffering=1) as console:
         console.write('SHOAL_CALAMARES_GUI_VT=' + str(graphical[0]) + '\n')
         records = []
