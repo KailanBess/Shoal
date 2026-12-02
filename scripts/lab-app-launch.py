@@ -41,8 +41,16 @@ def owned_window(pid, expected):
     return None
 
 
+def fixture_uid():
+    import pwd
+    account = pwd.getpwnam('shoal')
+    if not 1000 <= account.pw_uid < 65534 or account.pw_dir != '/home/shoal':
+        raise ValueError('Expected the generated normal-user account and home')
+    return account.pw_uid
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in TITLES or os.getuid() != 1000 or not os.environ.get('DISPLAY'):
+    if len(sys.argv) != 2 or sys.argv[1] not in TITLES or os.getuid() != fixture_uid() or not os.environ.get('DISPLAY'):
         raise ValueError('Only the generated installed-lab user/session may launch this fixture')
     if Path('/sys/block/vda/serial').read_text().strip() not in ('SHOAL_LAB_ONLY', 'SHOAL_CALAMARES_LAB') or Path('/run/archiso/bootmnt').exists():
         raise ValueError('Only the private installed QCOW2 lab is supported')

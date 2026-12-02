@@ -37,7 +37,7 @@ done
 [[ $(stat -c '%U' /home/shoal) == shoal ]]
 export SHOAL_ACCEPTANCE_PHASE=$1
 python - <<'PY'
-import json,pathlib,stat,os
+import json,pathlib,stat,os,pwd
 phase=os.environ['SHOAL_ACCEPTANCE_PHASE']
 receipt=pathlib.Path('/var/lib/shoal-calamares-check/owned-windows-'+phase+'.json')
 metadata=receipt.lstat()
@@ -46,7 +46,9 @@ document=json.loads(receipt.read_text())
 assert document['bootId']==pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()
 expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase in ('first','online-reboot') else ['deviceinventory']
 assert [record['app'] for record in document['applications']]==expected
-assert all(record['uid']==1000 and record['state']=='window-observed' and record['profileWritable'] is True for record in document['applications'])
+account=pwd.getpwnam('shoal')
+assert 1000 <= account.pw_uid < 65534 and account.pw_dir=='/home/shoal'
+assert all(record['uid']==account.pw_uid and record['state']=='window-observed' and record['profileWritable'] is True for record in document['applications'])
 print('SHOAL_CALAMARES_REQUIRED_APP_WINDOWS_PASSED')
 PY
 runuser -u shoal --preserve-environment -- python - <<'PY'
