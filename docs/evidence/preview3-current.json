@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-preview.3",
+  "status": "replacement-build-running",
+  "buildSource": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
+  "buildRun": 46930235502,
+  "installerPackage": "0.1.0pre3-4",
+  "correction": {
+    "source": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
+    "tree": "cadbfc6ac1e7874779623a33c8d37be4ef58d3ba",
+    "installerPackage": "0.1.0pre3-4",
+    "unitRun": 46926640115,
+    "sourceChecks": "Linux foundation passed94Python and37JavaScript checks",
+    "actualMetadataReplay": "Both exact captured native boot entries now validate without modifying them; distinct conflicting root targets still rejected.",
+    "acceptanceGuards": "Explicit successful finish text, visible failure rejection and protected successful installation receipt now required.",
+    "newBuildRequested": true,
+    "newBuildRun": 46930235502,
+    "rebuilt": false,
+    "published": false,
+    "rebuildPullRequest": "https://github.com/KailanBess/Shoal/pull/24",
+    "rebuildBranch": "test/finalization-rebuild",
+    "dispatchResult": "GitHub delivered earlier label events with8-15minute delay. Repeated requests superseded builds46928500444,46929668971 and46929699427. Latest run46930235502 is active at exact corrected source1e9240d998ce136e8a9e04f0bb570c9adec28108. No further duplicate request is needed.",
+    "cancelledBuilds": [
+      46928500444,
+      46929668971,
+      46929699427
+    ]
+  },
+  "publicationEnabled": false,
+  "published": false,
+  "supersededEvidence": "preview3-c3-disqualified.json",
+  "sourceRetention": "Requires exact replacement-image inventory binding",
+  "acceptance": "Live seven-app, explicit successful Calamares finish/receipt and online upgrade/reboot remain pending"
+}

@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0-preview.3",
+  "buildSource": "c3ce2d643c7161ad2ccc8d8f98026091a4aa4122",
+  "buildRun": 46722790392,
+  "imageSha256": "1672739483391532ef8d9e5588c42162bc717a554bb3023f8b56ac8fafe47b95",
+  "publicationQualified": false,
+  "status": "superseded-installer-finalization-failed",
+  "evidence": {
+    "version": "0.1.0-preview.3",
+    "published": false,
+    "currentBuildSource": "c3ce2d643c7161ad2ccc8d8f98026091a4aa4122",
+    "buildRun": 46722790392,
+    "imageSha256": "1672739483391532ef8d9e5588c42162bc717a554bb3023f8b56ac8fafe47b95",
+    "build": {
+      "result": "build and same-run UEFI observation passed",
+      "isoArtifactId": 15527761197,
+      "isoArtifactSha256": "649b4b8b0723caf855bf101437d2e7fb7b37187c2b449b14c8463c52992f013f",
+      "evidenceArtifactId": 15528855778,
+      "evidenceArtifactSha256": "653c1c53141ea6f611c0bdf7eae0ee6ad5df1ad5f7e30920a93a2349b8dfc1a3"
+    },
+    "packages": {
+      "artifactId": 15527726388,
+      "artifactSha256": "ca1ccc2144c7d66fd84cd62e82e40c9c5b63f95ddf0ebf42576d788a010c0228",
+      "archivesVerified": 10,
+      "actualPackageIdentitiesVerified": true,
+      "installerSourceMatches": true,
+      "installerVersion": "0.1.0pre3-3"
+    },
+    "live": {
+      "run": 46724951786,
+      "artifactId": 15530067228,
+      "artifactSha256": "7c8f842a82c30627dbf3280ce4f41a847d042acbfba1851de0ced04a294abbf4",
+      "review": "Desktop and real Aquarium/FishBowl frames reviewed without profile errors"
+    },
+    "controlledRecovery": {
+      "run": 46724480550,
+      "artifactId": 15531023410,
+      "artifactSha256": "bb01a450762a8afd7b5f31dc3ec90455352cc4ed991fc857a834e5de7fbc84b7",
+      "review": "Six phases passed; all14 restored/paired-restored frames reviewed with current-boot UID/PID-owned windows and writable profiles; injected inventory persisted",
+      "scope": "Controlled extraction and root/EFI recovery; separate from real Calamares and online upgrades"
+    },
+    "actualInstaller": {
+      "run": 46724387253,
+      "artifactId": 15530556846,
+      "artifactSha256": "036707a3043b3df1a26bb8fcae9296531cde47882c61b56697866e63d9f973bd",
+      "result": "Installed boot and normal login were observed, but installer completion is not qualified; later exact-image manual review found finalizer failure. The earlier Done-button interpretation is withdrawn.",
+      "rerun": 46921146264,
+      "harnessSource": "a32cd945ec91f2f5df10abf332bd5da941e406bb",
+      "installedSystemQualified": false,
+      "consoleLoginEvidence": {
+        "run": 46900311684,
+        "artifactId": 15616006469,
+        "artifactSha256": "01b7225a2b2409582529b96190c1da5a781b25a02a58d9d67bee35efe30a6234",
+        "result": "Normal graphical and console login visibly succeeded. Test OCR read /home as /hone; exact captured-frame diagnostic46904573745 confirmed sparse-text mode reads the true path. Assertions were preserved and both OCR outputs are now retained."
+      },
+      "fixtureAuthenticationEvidence": {
+        "run": 46905021769,
+        "artifactId": 15618299082,
+        "artifactSha256": "5818c32044dcbb232c8a33d5dbdc46bf8b6c45eb478450e2e86bfd52bc02bef4",
+        "result": "Graphical and console authentication succeeded. Fixture incorrectly assumed sudo -k refreshed its timestamp; subsequent commands encountered new password prompts. All four privileged setup commands now authenticate explicitly; strict checks unchanged."
+      },
+      "sessionObserverEvidence": {
+        "run": 46910757764,
+        "artifactId": 15623966110,
+        "artifactSha256": "070e23a02f222cd12e28b992a1816859f096b5cc6067fc59eb44bf8ade06311b",
+        "result": "All privileged bootstrap authentication completed. Observer rejected graphical-session selection; hard-coded UID1000 replaced with exact generated normal-account ownership binding. Public generated session diagnostics added; exactly one graphical session remains required. Cause and full acceptance still await actual rerun."
+      },
+      "sessionPropertyDiagnosis": {
+        "run": 46914216662,
+        "artifactId": 15625676784,
+        "artifactSha256": "858a83b5b1e90ff143b28bcde0ec55f07b3764c7f16ba3a96b96f315868b87d7",
+        "result": "Exact diagnostics confirm generated UID1000 and three actual sessions, but the single comma-separated loginctl property request returned no properties. Fixed to request User, Type and VTNr individually with --all; missing properties now fail immediately. Exactly one generated-user graphical session still required."
+      },
+      "inventoryUiEvidence": {
+        "run": 46918134502,
+        "artifactId": 15626722385,
+        "artifactSha256": "0e92baf7c325fc9c83e5dd0f4d38ac0f316eebbd01d89cd1420db5efe98a1450",
+        "result": "Actual logind query now identifies UID1000 Wayland VT2 and excludes background/TTY sessions. Actual PID1284 Device Inventory window rendered with owned writable profile; reviewed frame shows correctly entered calamares saved device and optional app-corner checkbox. Whole-window OCR missed the visible Save button. Harness now clicks its reviewed x475/y699 position; real UI Save, persisted record/hash and reboot gates remain unchanged."
+      },
+      "workflowGreenDisqualified": {
+        "run": 46921146264,
+        "artifactId": 15629927626,
+        "artifactSha256": "711d456122ed13666b852a2e3e551c820835bd41e33b87057807de49d8d1cf3b",
+        "workflowConclusion": "success",
+        "publicationQualified": false,
+        "manualReview": "Actual installation-complete frame shows Installation Failed and finalize finish exit1, despite a Done button. Native /etc/kernel/cmdline has two identical root=UUID arguments. Replaying actual boot entries against old product validator reproduces Generated plain-kernel boot entry is incomplete; protected installation receipt is absent.",
+        "boundedResults": "Seven actual normal-user app frames, UI-saved Inventory record and reboot display reviewed. GPG TRUST_FULLY+VALIDSIG and actual libalpm signed-positive/tampered-negative37/unsigned-negative38 passed on both boots. These do not override installer failure."
+      }
+    },
+    "sourceRetention": {
+      "run": 46725475388,
+      "result": "passed and compact proof hash verified",
+      "artifactId": 15528242684,
+      "artifactSha256": "fa5eddd8da267b476b27adc7478ca4b977bc3242d7d247b8cc3e0c0b726e783b",
+      "proofArtifactId": 15530155575,
+      "proofArtifactSha256": "14451bae9f621b7b68fe1d29fbc1aaab2b87718b7756b5e7b02e80a0a9c6e65a",
+      "inventorySha256": "f903a88c9fb03f10b0dfe2e831526dad234f4eb1393b1546ca0f7fcc203419db",
+      "actualPackages": 1039,
+      "comparedRepositoryBinaryDescriptors": 90,
+      "focusedRecipeGroups": 64,
+      "assets": 7,
+      "bytes": 2354612394,
+      "retainedInputs": 176,
+      "declaredInputs": 178,
+      "unresolvedReviewItems": 14,
+      "completeCorrespondingSourceAudit": false
+    },
+    "preparation": {
+      "run": 46900312615,
+      "result": "passed; compact proof and original source manifest independently downloaded/hash-verified",
+      "preparedArtifactId": 15614394682,
+      "preparedArtifactSha256": "3eb9514feae42049ba7ec35cf3eb46624e2e909d840c30a9935e56a9d8242454",
+      "preparedArtifactBytes": 6623244364,
+      "proofArtifactId": 15616062008,
+      "proofArtifactSha256": "b3ca16bde3d5644cdb0a919fdea155d359bcee5c3d7df1c7e10dd556dee7b5ad",
+      "noticeArtifactId": 15616037102,
+      "noticeArtifactSha256": "eb44e040e94218511ec05aa3451f69a69b4dec58bb4edb86b35f792a0ffdfe7c",
+      "sourceRun": 46725475388,
+      "sourceAssets": 7,
+      "sourceBytes": 2354612394,
+      "sourceManifestSha256": "b035cfc6bf035bf33d423d9541e3930ac6b23323334f471e61996c5b89301954",
+      "actualIsoPackages": 1039,
+      "noticeFiles": 1169,
+      "unresolved": 14,
+      "completeCorrespondingSourceAudit": false
+    },
+    "onlinePacman": {
+      "run": 46921155180,
+      "source": "a32cd945ec91f2f5df10abf332bd5da941e406bb",
+      "status": "failed-prerequisite-before-pacman",
+      "qualified": false,
+      "scope": "Separate opt-in private NAT VM upgrade after networkless installation acceptance, then networkless reboot; production trust policy unchanged.",
+      "sourceChecks": {
+        "runs": [
+          46918041082,
+          46918028222
+        ],
+        "result": "Both combined Linux foundation runs passed",
+        "pythonTests": 86,
+        "javascriptTests": 37,
+        "imageRuntimeInputsUnchanged": true
+      },
+      "integrationMerge": "b31c7a04dbe269c5f77c96ab6cb69739076dc8f0",
+      "publicationGuardSource": "580072628f69bb33068da56f3c758f1295e50218",
+      "publicationGuard": "Qualified optional online evidence is bound to a positive run ID, explicit review, successful correct workflow/job, exact retained image and main ancestry. Both Linux source runs passed all86Python and37JavaScript checks, including failed/cancelled/wrong-image/unmerged-source publication regressions.",
+      "actualFailure": {
+        "run": 46921155180,
+        "artifactId": 15628714281,
+        "artifactSha256": "8beea97ca3c6ac3dca89a3dda880d569e2c1fa92c2b5e5c02b4a21f47666a522",
+        "result": "Guard line9 refused absent /var/lib/shoal-system/installation.json; no native full-upgrade transaction qualification."
+      }
+    }
+  },
+  "physicalHardware": "not-qualified",
+  "secureBoot": "unsigned-not-qualified",
+  "screenshots": "Original workflow artifacts and local review only; not repository source"
+}

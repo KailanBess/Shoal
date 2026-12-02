@@ -6,7 +6,7 @@ Your games. One current.
 
 Shoal OS is a fish-themed Linux gaming distribution in development for PCs and handhelds, centered on emulation and the Aquarium app family.
 
-**Current development source: all seven Linux applications are implemented and packaged in the [retained preview.3 candidate](https://github.com/KailanBess/Shoal/actions/runs/46681500905). Its native applications have Linux source/UI checks, and the actual packaged Calamares wizard opens. Full installation, normal-user profile writes, reboot and matching-image recovery acceptance remain separate release gates.** The public preview.2 download above contains the earlier two-app live subset. See the [measured build record](docs/BUILD-EVIDENCE.md). Physical hardware, controllers and Secure Boot are unqualified; hardware-neutral planning does not mean compatibility with every device or CPU architecture.
+**Current development source includes all seven native Linux applications. [Replacement build 46930235502](https://github.com/KailanBess/Shoal/actions/runs/46930235502) corrects an installer-finalization error found during manual review.** The superseded image booted, rendered seven normal-user app windows and preserved an actual UI-saved record after reboot, but its installer reported failure and is not accepted for publication. The replacement requires its own exact-image source/preparation and live/installed/online checks. The public preview.2 download above remains the earlier two-app live subset. See the [measured build record](docs/BUILD-EVIDENCE.md). Physical hardware, controllers and Secure Boot are unqualified; hardware-neutral planning does not mean compatibility with every device or CPU architecture.
 
 ## Experience
 

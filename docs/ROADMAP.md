@@ -1,6 +1,6 @@
 # Shoal development roadmap
 
-Milestones remain subject to acceptance. Source locking, ISO builds, live UEFI desktop boot, native packages for all seven applications, startup profiles and bounded root/EFI recovery are implemented and have recorded checks. The public download remains preview.2; seven-app preview.3 installation acceptance is still open. The real Calamares wizard completed on the retained candidate, but its first disk boot failed because the bootloader was skipped. The correction and persistent pacman-keyring setup require a rebuilt-image installation test. See [measured evidence](BUILD-EVIDENCE.md), [the development preview](PREVIEW.md) and [the project checklist](CHECKLIST.md).
+Milestones remain subject to acceptance. Source locking, ISO builds, live UEFI desktop boot, seven native app packages, startup profiles and bounded root/EFI recovery have recorded checks. The public download remains preview.2. Bootloader and persistent-keyring corrections enabled real installed boot, seven normal-user app windows, trusted signed-package checks and UI Save/reboot persistence. Manual review then found an installer-finalization error despite the green test. Installer0.1.0pre3-4 corrects equivalent repeated native root arguments, and the replacement image is rebuilding with explicit successful-finish/receipt gates. See [measured evidence](BUILD-EVIDENCE.md), [the development preview](PREVIEW.md) and [the project checklist](CHECKLIST.md).
 
 ## 1. Build foundation
 
