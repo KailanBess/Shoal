@@ -11,6 +11,14 @@ import time
 APPS = ('deviceinventory', 'aquarium', 'fileorganizer', 'workspacelauncher', 'fishnet', 'fishtank', 'fishbowl')
 
 
+def fixture_uid():
+    import pwd
+    account = pwd.getpwnam('shoal')
+    if not 1000 <= account.pw_uid < 65534 or account.pw_dir != '/home/shoal':
+        raise ValueError('Expected the generated normal-user account and home')
+    return account.pw_uid
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ('first', 'reboot') or os.geteuid() != 0:
         raise ValueError('Expected disposable installed root observer phase')
@@ -19,15 +27,20 @@ def main():
     boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
     root = Path('/home/shoal/.local/share/shoal-lab')
     sessions = subprocess.run(['/usr/bin/loginctl', 'list-sessions', '--no-legend', '--no-pager'], capture_output=True, text=True, check=True, timeout=10).stdout
+    expected_uid = fixture_uid()
     graphical = []
+    observations = []
     for line in sessions.splitlines():
         session = line.split()[0]
         if not session.isalnum():
             continue
         properties = subprocess.run(['/usr/bin/loginctl', 'show-session', session, '--property=User,Type,VTNr'], capture_output=True, text=True, check=True, timeout=10).stdout
         values = dict(line.split('=',1) for line in properties.splitlines() if '=' in line)
-        if values.get('User') == '1000' and values.get('Type') in ('wayland','x11'):
+        observations.append({'session': session, **values})
+        if values.get('User') == str(expected_uid) and values.get('Type') in ('wayland','x11'):
             graphical.append(int(values['VTNr']))
+    with open('/dev/ttyS0', 'w') as console:
+        console.write('SHOAL_CALAMARES_SESSION_OBSERVATIONS=' + json.dumps({'expectedUid': expected_uid, 'sessions': observations}) + '\n')
     if len(graphical) != 1 or not 1 <= graphical[0] <= 12:
         raise ValueError('Expected one actual generated-user graphical session')
     applications = APPS if sys.argv[1] == 'first' else APPS[:1]
@@ -40,7 +53,7 @@ def main():
             while time.monotonic() < deadline:
                 if path.exists():
                     value = path.lstat()
-                    if not stat.S_ISREG(value.st_mode) or value.st_uid != 1000 or value.st_size > 8192:
+                    if not stat.S_ISREG(value.st_mode) or value.st_uid != expected_uid or value.st_size > 8192:
                         raise ValueError('Unowned application observation')
                     record = json.loads(path.read_text())
                     if record.get('bootId') == boot:
@@ -51,13 +64,13 @@ def main():
                 time.sleep(.2)
             else:
                 raise TimeoutError('Expected actual application window: ' + app)
-            if record['app'] != app or record['uid'] != 1000 or type(record['pid']) is not int or record['pid'] <= 1 or record['profileWritable'] is not True:
+            if record['app'] != app or record['uid'] != expected_uid or type(record['pid']) is not int or record['pid'] <= 1 or record['profileWritable'] is not True:
                 raise ValueError('Invalid application observation')
             process = Path('/proc', str(record['pid']))
-            if process.stat().st_uid != 1000 or process.joinpath('stat').read_text().rsplit(') ',1)[1].split()[19] != record['startTicks']:
+            if process.stat().st_uid != expected_uid or process.joinpath('stat').read_text().rsplit(') ',1)[1].split()[19] != record['startTicks']:
                 raise ValueError('Application process identity changed')
             profile = root.parent / record['profile']
-            if '/' in record['profile'] or record['profile'] in ('.','..') or profile.is_symlink() or not profile.is_dir() or profile.stat().st_uid != 1000:
+            if '/' in record['profile'] or record['profile'] in ('.','..') or profile.is_symlink() or not profile.is_dir() or profile.stat().st_uid != expected_uid:
                 raise ValueError('Application profile ownership mismatch')
             records.append(record)
             console.write('SHOAL_CALAMARES_APP_WINDOW=' + json.dumps(record, ensure_ascii=True) + '\n')
