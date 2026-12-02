@@ -6,7 +6,7 @@ Seven-app previews also attach the ten exact native package archives used by the
 
 `SYSTEM-SOURCES.json` identifies the source-collection run for this exact image and the hashes/sizes of attached `source-system-*` assets. It records measured coverage and unresolved inputs separately. Exact recipe/source retention is additional to the integration source archives; its recorded partial status is preserved.
 
-`SOURCE-METADATA.json` identifies the exact ISO build commit and the reviewed release-tag/orchestration commit separately. Runtime/package/profile inputs are checked unchanged; later documentation and publishing helpers may differ. Exact build source archives and the measured build record accompany the image.
+`SOURCE-METADATA.json` identifies the exact ISO build commit, reviewed release-tag commit and publication commit separately. Runtime/package/profile inputs are checked unchanged; later documentation and publishing helpers may differ. Exact build source archives and the measured build record accompany the image.
 
 Download every part and the manifest/checksum files from the same release into one new folder. Allow approximately twice the ISO size so parts and the joined image fit together. A checksum checks integrity, not publisher identity or Secure Boot trust; this preview has no detached signing key.
 
@@ -33,4 +33,4 @@ The script checks each part's name, size and SHA-256 before creating the ISO, re
 )
 ```
 
-Continue only after both checksum commands pass. Follow the release's measured known issues; live-session success does not establish that installing Shoal will preserve its apps/customizations. Use a disposable VM first. No physical installer acceptance is claimed.
+Continue only after both checksum commands pass. Preview.3 passed the documented disposable-VM installation, seven-app and pacman/reboot scenarios in [BUILD-EVIDENCE.md](BUILD-EVIDENCE.md). Follow that release's measured limits and use a disposable VM first. Physical hardware, Secure Boot and full Windows feature parity remain unqualified.
