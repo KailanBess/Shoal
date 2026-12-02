@@ -1,0 +1,46 @@
+name: Diagnose retained generated-console text
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  diagnose:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-console-ocr'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the retained generated-VM capture
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: KailanBess/Shoal
+          run-id: 46900311684
+          name: shoal-calamares-46900311684
+          path: retained
+      - name: Install ordinary text-recognition tools
+        run: |
+          sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-pil tesseract-ocr
+      - name: Compare recognition of the exact public fixture frame
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, subprocess
+          from PIL import Image, ImageOps
+          path=pathlib.Path('retained/calamares/installed-first/console-authenticated-00.png')
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='d19688abddc27281d79b807ea1d5e4623b6239b889c0297d6f0ec4544ea151ac'
+          with Image.open(path) as image:
+              variants={'original-lanczos':image.resize((2560,1600),Image.Resampling.LANCZOS),
+                        'console-nearest':ImageOps.invert(image.crop((0,0,1280,210)).convert('L')).resize((3840,630),Image.Resampling.NEAREST),
+                        'home-line':ImageOps.invert(image.crop((0,143,320,161)).convert('L')).resize((1280,72),Image.Resampling.NEAREST)}
+              for name,frame in variants.items():
+                  target=pathlib.Path(name+'.png');frame.save(target)
+                  for mode in (6,7,11):
+                      text=subprocess.run(['tesseract',str(target),'stdout','--psm',str(mode)],capture_output=True,text=True,check=True).stdout
+                      print(name,mode,repr(text),flush=True)
+          PY
