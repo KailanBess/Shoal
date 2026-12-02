@@ -19,6 +19,16 @@ def fixture_uid():
     return account.pw_uid
 
 
+def session_properties(session):
+    properties = subprocess.run(['/usr/bin/loginctl', 'show-session', session,
+                                 '--all', '--property=User', '--property=Type', '--property=VTNr'],
+                                capture_output=True, text=True, check=True, timeout=10).stdout
+    values = dict(line.split('=', 1) for line in properties.splitlines() if '=' in line)
+    if not {'User', 'Type', 'VTNr'} <= values.keys():
+        raise ValueError('loginctl omitted required session properties')
+    return values
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ('first', 'reboot', 'online-reboot') or os.geteuid() != 0:
         raise ValueError('Expected disposable installed root observer phase')
@@ -34,8 +44,7 @@ def main():
         session = line.split()[0]
         if not session.isalnum():
             continue
-        properties = subprocess.run(['/usr/bin/loginctl', 'show-session', session, '--property=User,Type,VTNr'], capture_output=True, text=True, check=True, timeout=10).stdout
-        values = dict(line.split('=',1) for line in properties.splitlines() if '=' in line)
+        values = session_properties(session)
         observations.append({'session': session, **values})
         if values.get('User') == str(expected_uid) and values.get('Type') in ('wayland','x11'):
             graphical.append(int(values['VTNr']))
