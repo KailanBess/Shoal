@@ -309,7 +309,12 @@ def installed_ui(qmp, process, serial, output, result, phase):
         locate_text(qmp, output, "Inventory", "inventory-empty", result, lower=False, bounds=(320,0,960,40))
         click_at(qmp, 1280,800,640,403)
         type_text(qmp, "calamares saved device")
-        click_text(qmp, output, "Save", "inventory-entered", result)
+        observer.capture(qmp, output, "inventory-entered", result)
+        # Exact installed-image frame from run46918134502 shows the real Save
+        # button at x446..504/y680..718. Whole-window sparse OCR missed its
+        # visible label. Click that reviewed control; the actual saved record
+        # and unchanged hash on the next disk-only boot remain mandatory.
+        click_at(qmp, 1280,800,475,699)
     observer.capture(qmp, output, "inventory-persisted", result)
     observer.send_key(qmp, "ctrl", "q")
     time.sleep(3)
