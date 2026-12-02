@@ -1,34 +1,39 @@
 {
   "schemaVersion": 1,
   "version": "0.1.0-preview.3",
-  "status": "replacement-build-running",
-  "buildSource": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
-  "buildRun": 46930235502,
-  "installerPackage": "0.1.0pre3-4",
+  "status": "native-recovery-rebuild-requested",
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 0,
+  "installerPackage": "0.1.0pre3-5",
   "correction": {
-    "source": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
-    "tree": "cadbfc6ac1e7874779623a33c8d37be4ef58d3ba",
-    "installerPackage": "0.1.0pre3-4",
-    "unitRun": 46926640115,
-    "sourceChecks": "Linux foundation passed94Python and37JavaScript checks",
-    "actualMetadataReplay": "Both exact captured native boot entries now validate without modifying them; distinct conflicting root targets still rejected.",
-    "acceptanceGuards": "Explicit successful finish text, visible failure rejection and protected successful installation receipt now required.",
+    "source": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+    "tree": "594ff43ce261797c928944868e91cee7c64d340f",
+    "installerPackage": "0.1.0pre3-5",
+    "systemPackage": "0.1.0pre3-2",
+    "unitRun": 46934849030,
+    "localChecks": "102 Python checks passed with 28 expected Windows platform skips; Linux regression step passed",
+    "behavior": "Equivalent repeated root/rootflags accepted; conflicting targets/flags rejected. Native kernel-install linux/initrd paths are bound to the protected checkpoint snapshot machine ID; foreign namespaces and file/directory mismatches are rejected before writes.",
+    "nativeCheckpointAcceptance": "Installed product validates the actual Calamares checkpoint archive and entries through a read-only private-guest mount. This does not claim a completed native offline restore.",
     "newBuildRequested": true,
-    "newBuildRun": 46930235502,
+    "newBuildRequestedAtUtc": "2026-12-02T17:52:06Z",
+    "newBuildRun": 0,
     "rebuilt": false,
     "published": false,
     "rebuildPullRequest": "https://github.com/KailanBess/Shoal/pull/24",
-    "rebuildBranch": "test/finalization-rebuild",
-    "dispatchResult": "GitHub delivered earlier label events with8-15minute delay. Repeated requests superseded builds46928500444,46929668971 and46929699427. Latest run46930235502 is active at exact corrected source1e9240d998ce136e8a9e04f0bb570c9adec28108. No further duplicate request is needed.",
-    "cancelledBuilds": [
-      46928500444,
-      46929668971,
-      46929699427
-    ]
+    "dispatchPolicy": "One label request; wait for delayed delivery without duplicate requests.",
+    "sourceChecks": "Linux foundation succeeded: 102 Python and 37 JavaScript checks, shell syntax, native Aquarium build/checks and Xvfb UI"
   },
   "publicationEnabled": false,
   "published": false,
   "supersededEvidence": "preview3-c3-disqualified.json",
   "sourceRetention": "Requires exact replacement-image inventory binding",
-  "acceptance": "Live seven-app, explicit successful Calamares finish/receipt and online upgrade/reboot remain pending"
+  "acceptance": "Fresh exact-image live seven-app, explicit Calamares success/receipt, actual checkpoint read-only review, controlled recovery and online upgrade/reboot remain pending",
+  "interimFinalizerBuild": {
+    "source": "1e9240d998ce136e8a9e04f0bb570c9adec28108",
+    "run": 46930235502,
+    "conclusion": "success",
+    "publicationQualified": false,
+    "reason": "Superseded by native kernel-install checkpoint recovery correction"
+  },
+  "systemPackage": "0.1.0pre3-2"
 }
