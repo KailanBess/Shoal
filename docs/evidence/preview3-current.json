@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.1.0-preview.3",
-  "status": "native-recovery-build-running",
+  "status": "new-image-built-independent-acceptance-requested",
   "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
   "buildRun": 46936042045,
   "installerPackage": "0.1.0pre3-5",
@@ -17,7 +17,7 @@
     "newBuildRequested": true,
     "newBuildRequestedAtUtc": "2026-12-02T17:52:06Z",
     "newBuildRun": 46936042045,
-    "rebuilt": false,
+    "rebuilt": true,
     "published": false,
     "rebuildPullRequest": "https://github.com/KailanBess/Shoal/pull/24",
     "dispatchPolicy": "One label request; wait for delayed delivery without duplicate requests.",
@@ -59,5 +59,20 @@
     ],
     "browserFallback": "Native browser runtime returned GetCursorPos Access is denied; no browser actions or dispatch performed",
     "buildRun": 46936042045
+  },
+  "inventorySha256": "21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2",
+  "packageVerification": {
+    "archiveCount": 10,
+    "exactPackagedSourceFiles": 6,
+    "installerVersion": "0.1.0pre3-5",
+    "systemVersion": "0.1.0pre3-2",
+    "artifactId": 15638035171,
+    "artifactSha256": "c04a7271e353189acf2f1c3706eec5fb34641672a396c65631a976db53b21404"
+  },
+  "inventoryVerification": {
+    "packages": 1039,
+    "unchangedFocusedDescriptors": 90,
+    "recipeGroups": 64,
+    "sourceCollectionStillRequired": true
   }
 }
