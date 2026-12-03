@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "buildSource": "6a1971afca2e752f215ff871ecc391683a42eb0e",
+  "buildRun": 46936042045,
+  "collectionRun": 46939158221,
+  "sourceManifestSha256": "c3b64c2e76d0841798f4be9d7d3d744d34288035f5dce934b3077496562b59ed",
+  "inventorySha256": "21278ba35d8a6eb5d15dfe73bc1fdb4aa076fc3189cff7ce7a7696d1f5447be2",
+  "completeCorrespondingSourceAudit": false,
+  "scope": "Locally verified supplementary archives and exact parent gitlink proofs. Original collection bytes and historical unresolved entries are unchanged. No published-asset or binary-rebuild equivalence claim.",
+  "originalFocusedReviewItems": 14,
+  "gitlinkReviewItemsAddressedBySupplement": 3,
+  "remainingFocusedReviewItemsAfterSupplement": 11,
+  "wholeInventoryCoverage": {
+    "inventoryPackages": 1039,
+    "focusedRecipeGroups": 64,
+    "focusedPackages": 90,
+    "focusedInputs": 178,
+    "retainedFocusedInputs": 176,
+    "unresolvedFocusedReviewItems": 14,
+    "outsideFocusedPackages": 939,
+    "outsideFocusedPackagesWithReciprocalLicenseMarker": 554,
+    "customOrUnmatchedPackages": 10
+  },
+  "gitlinks": [
+    {
+      "base": "git",
+      "version": "2.56.1-1",
+      "parentSource": "git+https://github.com/git/git?signed#tag=v2.56.1",
+      "parentCommit": "03b41523c576f26ad34085378717a0c1b287470f",
+      "path": "sha1collisiondetection",
+      "repository": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+      "commit": "855827c583bc30645ba427885caa40c5b81764d2",
+      "parentRepository": "https://github.com/git/git",
+      "verifiedParentTreeLine": "160000 commit 855827c583bc30645ba427885caa40c5b81764d2\tsha1collisiondetection",
+      "parentGitmodulesSha256": "b618e78e69cede7466205f1e9a306bc681772bf418136a15c172057006f562ff",
+      "archive": {
+        "repository": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+        "commit": "855827c583bc30645ba427885caa40c5b81764d2",
+        "gitlinks": [],
+        "name": "source-gitlink-855827c583bc30645ba427885caa40c5b81764d2.tar.gz",
+        "bytes": 786350,
+        "sha256": "b278e0e4ad3c522ddd5bb4309957aa593573063bdb6f87d3b02d5058b9522bcb"
+      }
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "parentSource": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "parentCommit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "path": "scripts/zfs-images",
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+      "parentRepository": "https://github.com/cachyos/zfs.git",
+      "verifiedParentTreeLine": "160000 commit 3331601f6dc50ef2c9779c1656218701b48b276c\tscripts/zfs-images",
+      "parentGitmodulesSha256": "34350f2db9ddd499e81a736f360bc6017f1a96435eb11d1ca8ad8f5fd622f0d3",
+      "archive": {
+        "repository": "https://github.com/openzfs/zfs-images",
+        "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+        "gitlinks": [],
+        "name": "source-gitlink-3331601f6dc50ef2c9779c1656218701b48b276c.tar.gz",
+        "bytes": 2325944,
+        "sha256": "a5022be1655589cb7e404df43b826a4c85fe663fc3753f15f4f45fa0dbd5f546"
+      }
+    },
+    {
+      "base": "linux-cachyos-lts",
+      "version": "6.18.64-1",
+      "parentSource": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "parentCommit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "path": "scripts/zfs-images",
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+      "parentRepository": "https://github.com/cachyos/zfs.git",
+      "verifiedParentTreeLine": "160000 commit 3331601f6dc50ef2c9779c1656218701b48b276c\tscripts/zfs-images",
+      "parentGitmodulesSha256": "34350f2db9ddd499e81a736f360bc6017f1a96435eb11d1ca8ad8f5fd622f0d3",
+      "archive": {
+        "repository": "https://github.com/openzfs/zfs-images",
+        "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+        "gitlinks": [],
+        "name": "source-gitlink-3331601f6dc50ef2c9779c1656218701b48b276c.tar.gz",
+        "bytes": 2325944,
+        "sha256": "a5022be1655589cb7e404df43b826a4c85fe663fc3753f15f4f45fa0dbd5f546"
+      }
+    }
+  ],
+  "alternateVcsInputs": [
+    {
+      "base": "libnewt",
+      "version": "0.52.25-2",
+      "declaration": "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz",
+      "repository": "https://gitlab.com/newt-ui/newt.git",
+      "tag": "r0-52-25",
+      "commit": "9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+      "reviewBoundary": "Alternate preferred-form source at the exact upstream release-tag commit. Original Pagure archive is unavailable and the generated archive does not match the historical recipe BLAKE2 checksum. This does not establish original tarball byte equivalence or independently reproduced binary inputs.",
+      "originalDeclaredChecksums": {
+        "b2sums": "d6bdc09589e409687cc56a0a7e4e3d943e8026c769d9f95ef1e9af693b51c818af32700270d117c5796b52ed3f14417753e6db1e7377118054960721c3b9bb15"
+      },
+      "originalDeclaredChecksumMatched": false,
+      "originalInputFailureResolved": false,
+      "archive": {
+        "repository": "https://gitlab.com/newt-ui/newt.git",
+        "commit": "9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+        "gitlinks": [],
+        "name": "source-gitlink-9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a.tar.gz",
+        "bytes": 129276,
+        "sha256": "3cbdf0dd714d498324436164a4ef99f0d60901c550157c1baeab75541a7a3ccf"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "repository": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+      "commit": "855827c583bc30645ba427885caa40c5b81764d2",
+      "gitlinks": [],
+      "name": "source-gitlink-855827c583bc30645ba427885caa40c5b81764d2.tar.gz",
+      "bytes": 786350,
+      "sha256": "b278e0e4ad3c522ddd5bb4309957aa593573063bdb6f87d3b02d5058b9522bcb"
+    },
+    {
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+      "gitlinks": [],
+      "name": "source-gitlink-3331601f6dc50ef2c9779c1656218701b48b276c.tar.gz",
+      "bytes": 2325944,
+      "sha256": "a5022be1655589cb7e404df43b826a4c85fe663fc3753f15f4f45fa0dbd5f546"
+    },
+    {
+      "repository": "https://gitlab.com/newt-ui/newt.git",
+      "commit": "9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+      "gitlinks": [],
+      "name": "source-gitlink-9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a.tar.gz",
+      "bytes": 129276,
+      "sha256": "3cbdf0dd714d498324436164a4ef99f0d60901c550157c1baeab75541a7a3ccf"
+    }
+  ],
+  "unresolved": [
+    {
+      "base": "libcap",
+      "version": "2.78-1",
+      "reason": "Static language/dependency closure needs component review; recipe was not executed and no completeness claim is made."
+    },
+    {
+      "base": "libnewt",
+      "version": "0.52.25-2",
+      "source": "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz",
+      "reason": "Source HTTP 404"
+    },
+    {
+      "base": "linux-cachyos-lts",
+      "version": "6.18.64-1",
+      "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+      "reason": "Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified."
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "source": "https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.73.04.tar.xz",
+      "reason": "Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified."
+    },
+    {
+      "base": "linux-cachyos-lts",
+      "version": "6.18.64-1",
+      "reason": "Default and literal conditional NVIDIA-open/ZFS source inputs retained where downloads succeeded. Official script.sh changes build options; generated conditional checksums, PGO inputs and floating r8125 VCS revision were not recorded by default .SRCINFO, so exact split-module closure is not certified."
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch",
+      "reason": "Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified."
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch",
+      "reason": "Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified."
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "source": "https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0004-Open-sysfs-config-from-the-userspace-root-on-7.3.patch",
+      "reason": "Observed HTTPS source bytes retained, but no precommitted expected source checksum was available for this conditional input; matching binary input remains unverified."
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "reason": "Default and literal conditional NVIDIA-open/ZFS source inputs retained where downloads succeeded. Official script.sh changes build options; generated conditional checksums, PGO inputs and floating r8125 VCS revision were not recorded by default .SRCINFO, so exact split-module closure is not certified."
+    },
+    {
+      "base": "vpnc",
+      "version": "1:0.5.3.r557.r241-2",
+      "source": "git+https://github.com/streambinder/vpnc.wiki.git",
+      "reason": "Floating VCS source has no exact tag/commit"
+    },
+    {
+      "base": "linux-firmware",
+      "version": "1:20261019-1",
+      "reason": "Firmware source/preferred-form obligations vary per WHENCE component; an aggregate license array does not establish corresponding source for each firmware binary."
+    }
+  ]
+}
