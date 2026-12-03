@@ -22,8 +22,8 @@ DIAGNOSTIC_COMMANDS = (
     ("package-query", "pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal fishnet-shoal fishtank-shoal fileorganizer-shoal deviceinventory-shoal workspacelauncher-shoal"),
     ("user-journal", "journalctl --user -b --no-pager -n 20"),
     ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
-    ("memory-state", "free -m"),
-    ("boot-timing", "systemd-analyze time"),
+    ("memory-state", "/usr/bin/free -m"),
+    ("boot-timing", "/usr/bin/systemd-analyze --no-pager time"),
 )
 
 
