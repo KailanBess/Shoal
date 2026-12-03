@@ -23,6 +23,11 @@ class Connection:
 
 
 class QmpChecks(unittest.TestCase):
+    def test_resource_requests_are_bounded_before_output_or_vm_creation(self):
+        for memory, cpu in ((0, 2), (1024, 2), (4096, 0), (8192, 100), (True, 2), (4096, True)):
+            with self.subTest(memory=memory, cpu=cpu), self.assertRaisesRegex(ValueError, 'bounded'):
+                observer.observe('not-an-image.iso', 'not-an-output', 30, memory_mib=memory, processors=cpu)
+
     def test_events_do_not_replace_matching_command_responses(self):
         connection = Connection([{"QMP": {}}, {"event": "RESUME"}, {"id": 1, "return": {}}, {"id": 2, "return": {"status": "running"}}])
         qmp = observer.Qmp(connection)

@@ -1,0 +1,82 @@
+name: Custom PC resource observation
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-pc-resource-lab')) && 'shoal-pc-resource-observation' || format('ignored-pc-resource-{0}', github.run_id) }}
+  cancel-in-progress: true
+
+jobs:
+  observe:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-pc-resource-lab')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: baseline
+            memory: 4096
+            processors: 2
+          - profile: expanded
+            memory: 8192
+            processors: 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out reviewed observer source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate the retained build request
+        id: request
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const r=JSON.parse(fs.readFileSync('config/observation-request.json','utf8'));
+          if(!Number.isSafeInteger(r.runId)||r.runId<=0||!['shoal','baseline'].includes(r.kind)) throw Error('Invalid retained build');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${r.runId}\nartifact=shoal-${r.kind}-development-live-${r.runId}\n`);
+          JS
+      - name: Preflight unprivileged observer identity
+        run: bash scripts/run-observer.sh --check
+      - name: Download the retained ISO without rebuilding it
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.request.outputs.run }}
+          repository: KailanBess/Shoal
+          name: ${{ steps.request.outputs.artifact }}
+          path: out/
+      - name: Verify the original build checksums
+        run: cd out && sha256sum -c SHA256SUMS
+      - name: Prepare the disposable observer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil
+          free -h
+          ls -l /dev/kvm || true
+      - name: Observe diskless networkless UEFI boot
+        run: |
+          images=(out/*.iso)
+          test "${#images[@]}" = 1 && test -f "${images[0]}"
+          bash scripts/run-observer.sh "${images[0]}" reports/vm --seconds 300 --inspect-session --memory-mib ${{ matrix.memory }} --processors ${{ matrix.processors }}
+      - name: Retain frames and logs for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-pc-resources-${{ matrix.profile }}-${{ github.run_id }}
+          path: reports/vm/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Record qualification limits
+        if: always()
+        run: echo 'Original ISO reused; frames require review. Separate bounded CPU/RAM configurations only. No installation disk, network or physical hardware attached; no minimum-hardware or gaming-performance claim.' >> "$GITHUB_STEP_SUMMARY"
