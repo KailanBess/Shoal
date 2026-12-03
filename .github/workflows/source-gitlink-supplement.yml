@@ -1,0 +1,65 @@
+name: Retain exact source gitlink supplement
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: source-gitlink-supplement-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  retain:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-retain-source-gitlinks')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out reviewed supplement collector
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate collector and source collection provenance
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test tests/source-coverage.test.mjs tests/source-gitlink-supplement.test.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import cp from 'node:child_process';
+          const plan=JSON.parse(fs.readFileSync('config/source-gitlink-supplement.json','utf8'));
+          if(!Number.isSafeInteger(plan.sourceCollectionRun)||plan.sourceCollectionRun<=0)throw Error('Fixed source collection required');
+          const run=JSON.parse(cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/runs/${plan.sourceCollectionRun}`],{encoding:'utf8'}));
+          if(run.path!=='.github/workflows/source-retention.yml'||run.status!=='completed'||run.conclusion!=='success'||run.repository?.full_name!=='KailanBess/Shoal')throw Error('Requires exact successful source collection');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`run=${plan.sourceCollectionRun}\n`);
+          JS
+      - name: Read immutable collection manifest and mapping
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run }}
+          repository: KailanBess/Shoal
+          name: shoal-system-source-proof-${{ steps.source.outputs.run }}
+          path: reports/source-proof/
+      - name: Retain verified exact gitlinks and separately labeled alternate source
+        run: |
+          mkdir -p out
+          node scripts/retain-source-gitlinks.mjs reports/source-proof config/source-gitlink-supplement.json out/source-gitlinks
+          node scripts/audit-source-coverage.mjs reports/source-proof out/source-coverage.json
+      - name: Retain archives, independent receipt and whole-image review queue
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-source-gitlink-supplement-${{ github.run_id }}
+          path: |
+            out/source-gitlinks/
+            out/source-coverage.json
+          if-no-files-found: error
+          retention-days: 14

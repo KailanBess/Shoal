@@ -1,0 +1,59 @@
+{
+  "verification": "passed",
+  "workflowRun": 47126890094,
+  "sourceCommit": "6b65a5ab2643d7b3d7482d7613c16ec04711679b",
+  "artifact": {
+    "id": 15732388915,
+    "bytes": 3268150,
+    "sha256": "24ec03ed7c2e5dbda3bf8cb276c08c95dc81e5c492f419c0dd8a68ef22705ea3"
+  },
+  "archives": [
+    {
+      "repository": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+      "commit": "855827c583bc30645ba427885caa40c5b81764d2",
+      "gitlinks": [],
+      "name": "source-gitlink-855827c583bc30645ba427885caa40c5b81764d2.tar.gz",
+      "bytes": 786350,
+      "sha256": "b278e0e4ad3c522ddd5bb4309957aa593573063bdb6f87d3b02d5058b9522bcb",
+      "archiveMembers": 25,
+      "exactLocalArchiveMatch": true
+    },
+    {
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c",
+      "gitlinks": [],
+      "name": "source-gitlink-3331601f6dc50ef2c9779c1656218701b48b276c.tar.gz",
+      "bytes": 2325944,
+      "sha256": "a5022be1655589cb7e404df43b826a4c85fe663fc3753f15f4f45fa0dbd5f546",
+      "archiveMembers": 7,
+      "exactLocalArchiveMatch": true
+    },
+    {
+      "repository": "https://gitlab.com/newt-ui/newt.git",
+      "commit": "9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+      "gitlinks": [],
+      "name": "source-gitlink-9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a.tar.gz",
+      "bytes": 129276,
+      "sha256": "3cbdf0dd714d498324436164a4ef99f0d60901c550157c1baeab75541a7a3ccf",
+      "archiveMembers": 122,
+      "exactLocalArchiveMatch": true
+    }
+  ],
+  "focusedReviewsAddressed": 3,
+  "remainingFocusedReviews": 11,
+  "coverage": {
+    "inventoryPackages": 1039,
+    "focusedRecipeGroups": 64,
+    "focusedPackages": 90,
+    "focusedInputs": 178,
+    "retainedFocusedInputs": 176,
+    "unresolvedFocusedReviewItems": 14,
+    "outsideFocusedPackages": 939,
+    "outsideFocusedPackagesWithReciprocalLicenseMarker": 554,
+    "customOrUnmatchedPackages": 10
+  },
+  "libnewtOriginalInputResolved": false,
+  "completeCorrespondingSourceAudit": false,
+  "publishedAssetsChanged": false,
+  "scope": "Hash-verified hosted receipt and all three archive payloads exactly match the independent local collection; Git archive commit comments checked. Original source manifest and public image unchanged. Supplement distribution and whole-image closure remain separate."
+}

@@ -22,6 +22,8 @@ DIAGNOSTIC_COMMANDS = (
     ("package-query", "pacman --config /etc/aquarium/pacman-query.conf --color never --query aquarium-shoal fishbowl-shoal fishnet-shoal fishtank-shoal fileorganizer-shoal deviceinventory-shoal workspacelauncher-shoal"),
     ("user-journal", "journalctl --user -b --no-pager -n 20"),
     ("session-log", "tail -n 20 /home/liveuser/.local/share/plasmalogin/wayland-session.log"),
+    ("memory-state", "/usr/bin/free -m"),
+    ("boot-timing", "/usr/bin/systemd-analyze --no-pager time"),
 )
 
 
@@ -90,7 +92,9 @@ def capture(qmp, output, name, result):
     result["frames"].append(filename.with_suffix(".png").name)
 
 
-def observe(image, output, duration, inspect_session=False):
+def observe(image, output, duration, inspect_session=False, memory_mib=8192, processors=2):
+    if type(memory_mib) is not int or memory_mib not in (4096, 8192) or type(processors) is not int or processors not in (2, 4):
+        raise ValueError('Choose a bounded 4096/8192 MiB and 2/4 CPU disposable resource fixture')
     project = Path(__file__).resolve().parent.parent
     image = Path(image)
     if image.is_symlink() or not image.is_file() or image.suffix != ".iso":
@@ -118,7 +122,7 @@ def observe(image, output, duration, inspect_session=False):
     accelerated = os.access("/dev/kvm", os.R_OK | os.W_OK)
     accelerator = "kvm" if accelerated else "tcg,thread=multi"
     arguments = [qemu, "-machine", "q35", "-accel", accelerator, "-cpu", "host" if accelerated else "max",
-                 "-smp", "2", "-m", "8192", "-display", "none", "-device", "virtio-vga",
+                 "-smp", str(processors), "-m", str(memory_mib), "-display", "none", "-device", "virtio-vga",
                  "-monitor", "none", "-serial", "file:" + str(output / "serial.log"),
                  "-qmp", "unix:" + str(socket_path) + ",server=on,wait=off", "-nic", "none",
                  "-no-reboot", "-boot", "order=d", "-cdrom", str(image),
@@ -127,8 +131,8 @@ def observe(image, output, duration, inspect_session=False):
     result = {"observation": "incomplete", "bootQualification": "manual-review-required",
               "installedSystem": "not-tested", "physicalHardware": "not-tested",
               "network": "disabled", "writableSystemDisk": "none", "frames": []}
-    result["fixture"] = {"accelerator": accelerator, "memoryMiB": 8192,
-                         "graphics": "virtio-vga", "processors": 2}
+    result["fixture"] = {"accelerator": accelerator, "memoryMiB": memory_mib,
+                         "graphics": "virtio-vga", "processors": processors}
     (output / "observation.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     process = None
     connection = None
@@ -221,5 +225,8 @@ if __name__ == "__main__":
     parser.add_argument("output")
     parser.add_argument("--seconds", type=int, default=360, choices=range(30, 601))
     parser.add_argument("--inspect-session", action="store_true")
+    parser.add_argument('--memory-mib', type=int, default=8192, choices=(4096, 8192))
+    parser.add_argument('--processors', type=int, default=2, choices=(2, 4))
     options = parser.parse_args()
-    print(json.dumps(observe(options.image, options.output, options.seconds, options.inspect_session), indent=2))
+    print(json.dumps(observe(options.image, options.output, options.seconds, options.inspect_session,
+                             options.memory_mib, options.processors), indent=2))

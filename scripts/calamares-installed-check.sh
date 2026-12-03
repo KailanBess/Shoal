@@ -5,7 +5,7 @@ set -Eeuo pipefail
 umask 077
 exec > >(tee /dev/ttyS0) 2>&1
 trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
-[[ $# == 1 && ( $1 == first || $1 == reboot || $1 == online-reboot ) ]]
+[[ $# == 1 && ( $1 == first || $1 == reboot || $1 == online-reboot || $1 == native-restored ) ]]
 [[ $EUID == 0 && $(cat /sys/block/vda/serial) == SHOAL_CALAMARES_LAB ]]
 [[ $(blockdev --getsize64 /dev/vda) == 42949672960 ]]
 [[ ! -e /run/archiso/bootmnt && -b /dev/vda2 ]]
@@ -46,7 +46,7 @@ metadata=receipt.lstat()
 assert stat.S_ISREG(metadata.st_mode) and metadata.st_uid==0 and metadata.st_size<=65536
 document=json.loads(receipt.read_text())
 assert document['bootId']==pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip()
-expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase in ('first','online-reboot') else ['deviceinventory']
+expected=['deviceinventory','aquarium','fileorganizer','workspacelauncher','fishnet','fishtank','fishbowl'] if phase in ('first','online-reboot','native-restored') else ['deviceinventory']
 assert [record['app'] for record in document['applications']]==expected
 account=pwd.getpwnam('shoal')
 assert 1000 <= account.pw_uid < 65534 and account.pw_dir=='/home/shoal'
@@ -85,9 +85,18 @@ PY
 fi
 if [[ $1 == first ]]; then
     # Exercise the actual packaged helper on the layout produced by Calamares.
+    if [[ -f /var/lib/shoal-calamares-check/native-recovery-enabled ]]; then
+        python /var/lib/shoal-calamares-check/native-recovery.py prepare
+    fi
     shoal-system checkpoint | tee /var/lib/shoal-calamares-check/native-checkpoint.json
     python /var/lib/shoal-calamares-check/checkpoint.py
+    if [[ -f /var/lib/shoal-calamares-check/native-recovery-enabled ]]; then
+        python /var/lib/shoal-calamares-check/native-recovery.py record
+    fi
     [[ ! -e /var/lib/pacman/db.lck ]]
+fi
+if [[ $1 == native-restored ]]; then
+    python /var/lib/shoal-calamares-check/native-recovery.py verify
 fi
 systemctl --failed --no-pager
 echo "SHOAL_CALAMARES_INSTALLED_CHECK_PASSED=$1"

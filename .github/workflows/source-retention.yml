@@ -36,6 +36,7 @@ jobs:
           node --check scripts/retain-system-sources.mjs
           node --test tests/source-retention.test.mjs
           node --test tests/source-rebind.test.mjs
+          node --test tests/source-coverage.test.mjs
           node scripts/retain-system-sources.mjs --check-plan
           node --input-type=module <<'JS'
           import fs from 'node:fs';import cp from 'node:child_process';
@@ -77,6 +78,16 @@ jobs:
           path: reports/source-prior-build-evidence/
       - name: Collect fixed recipes and source bytes without evaluating upstream scripts
         run: node scripts/retain-system-sources.mjs
+      - name: Report whole-image coverage beyond the bounded collection
+        run: |
+          node scripts/audit-source-coverage.mjs out/system-sources out/source-coverage.json
+      - name: Retain whole-image source review queue
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-system-source-coverage-${{ github.run_id }}
+          path: out/source-coverage.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain bounded source bundles and explicit unresolved record
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
