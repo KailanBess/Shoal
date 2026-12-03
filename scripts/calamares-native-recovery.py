@@ -228,7 +228,7 @@ def main():
                           int(run('/usr/bin/blockdev', '--getsize64', '/dev/vda')),
                           Path('/run/archiso/bootmnt').exists(), action)
     # Fixed private guest console only; no fixture output is a host command.
-    if action == 'restore':
+    if action in ('mutate', 'restore'):
         console = os.open('/dev/ttyS0', os.O_WRONLY)
         os.dup2(console, 1)
         os.dup2(console, 2)
