@@ -407,6 +407,15 @@ def native_recovery_ui(qmp, process, serial, output, result):
         raise RuntimeError('Native recovery guest did not shut down cleanly')
 
 
+def native_recovery_firmware(arguments, normal_variables, recovery_variables):
+    normal = 'if=pflash,format=raw,file=' + str(normal_variables)
+    replacement = 'if=pflash,format=raw,file=' + str(recovery_variables)
+    if (normal == replacement or arguments.count(normal) != 1
+            or arguments.count('-nic') != 1 or arguments[arguments.index('-nic') + 1] != 'none'):
+        raise ValueError('Expected distinct private recovery firmware and the networkless VM template')
+    return [replacement if part == normal else part for part in arguments]
+
+
 def online_ui(qmp, process, serial, output, result):
     time.sleep(100)
     observer.capture(qmp, output, 'password-login', result)
@@ -505,7 +514,17 @@ def main():
                              'hostFixture': 'read-only acceptance script only' if name == 'native-live-recovery' else 'detached'}
                     result['phases'].append(phase)
                     directory = output / name
-                    selected = arguments + optical + ['-virtfs', 'local,path=' + str(fixture) + ',mount_tag=fixture,security_model=none,readonly=on'] if name == 'native-live-recovery' else arguments
+                    selected = arguments
+                    if name == 'native-live-recovery':
+                        # Model explicit selection of the recovery medium. The
+                        # installed private firmware can otherwise prioritize a
+                        # discovered disk entry over QEMU's optical boot index.
+                        recovery_variables = output / 'native-recovery-uefi-vars.fd'
+                        if recovery_variables.exists() or recovery_variables.is_symlink():
+                            raise ValueError('Private recovery firmware store already exists')
+                        shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd', recovery_variables)
+                        selected = native_recovery_firmware(arguments, variables, recovery_variables)
+                        selected += ['-boot', 'strict=on'] + optical + ['-virtfs', 'local,path=' + str(fixture) + ',mount_tag=fixture,security_model=none,readonly=on']
                     with guest(selected, directory, phase) as (qmp, process, serial):
                         if name == 'native-live-recovery':
                             native_recovery_ui(qmp, process, serial, directory, phase)
