@@ -1,6 +1,6 @@
 pkgname=shoal-system
 pkgver=0.1.0pre3
-pkgrel=3
+pkgrel=4
 pkgdesc='Shoal installed-system observations and reviewed upgrades with Btrfs checkpoints'
 arch=('any')
 url='https://github.com/KailanBess/Shoal'
