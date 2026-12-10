@@ -1,0 +1,51 @@
+{
+  "reviewedUtc": "2026-12-10T19:59:57.259Z",
+  "release": {
+    "id": 477241892,
+    "url": "https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.3-sources.1"
+  },
+  "publicBytesVerified": true,
+  "assets": [
+    {
+      "name": "source-coverage.json",
+      "bytes": 279713,
+      "sha256": "81155713d9ac2c86b09f1dd89b3df6ee978da39b379dd7fe7dbaa6a9108d96af"
+    },
+    {
+      "name": "source-gitlink-3331601f6dc50ef2c9779c1656218701b48b276c.tar.gz",
+      "bytes": 2325944,
+      "sha256": "a5022be1655589cb7e404df43b826a4c85fe663fc3753f15f4f45fa0dbd5f546"
+    },
+    {
+      "name": "source-gitlink-855827c583bc30645ba427885caa40c5b81764d2.tar.gz",
+      "bytes": 786350,
+      "sha256": "b278e0e4ad3c522ddd5bb4309957aa593573063bdb6f87d3b02d5058b9522bcb"
+    },
+    {
+      "name": "source-gitlink-9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a.tar.gz",
+      "bytes": 129276,
+      "sha256": "3cbdf0dd714d498324436164a4ef99f0d60901c550157c1baeab75541a7a3ccf"
+    },
+    {
+      "name": "SOURCE-GITLINK-SUPPLEMENT.json",
+      "bytes": 10320,
+      "sha256": "1c26749386fe3b5376f46284f976535686efbd852bfdc04377f0720a027d0065"
+    },
+    {
+      "name": "SOURCE-SUPPLEMENT-PROVENANCE.json",
+      "bytes": 2222,
+      "sha256": "5e2ab50aefa81d425f64d66979a2ec14265f37123158b17ce35a9bb83f656a2c"
+    },
+    {
+      "name": "SOURCE-SUPPLEMENT-README.txt",
+      "bytes": 1074,
+      "sha256": "a4b08469bc9f29764818929e9cc25fadb2ca1cd738793d2798c4e4ce7363ca76"
+    }
+  ],
+  "originalImageChanged": false,
+  "completeCorrespondingSourceAudit": false,
+  "scope": "Independent unauthenticated retrieval of all seven source-only release assets; five payloads also match the prior reviewed request. Full corresponding-source closure remains open.",
+  "originalReleaseMetadataReverified": true,
+  "publicationRun": 48633891774,
+  "publicationSource": "c4273322f77d2eea13595620f335b2e678df8bf0"
+}
