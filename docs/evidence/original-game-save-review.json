@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": 48626338130,
+  "source": "04991f8b0ffb27bbe41686d1e334a3c85b27bbce",
+  "artifactId": 16446475166,
+  "artifactBytes": 28348,
+  "artifactSha256": "0a8b52958df2accab9c1407bda954893ba8a66d37a7d2c6620a685b8ab7b49be",
+  "result": "passed-within-recorded-scope",
+  "review": "Artifact digest, structured result and three emulator frames independently reviewed",
+  "observations": [
+    "Real emulated A input persisted 0x42 after clean exit",
+    "Product restore refused while the real emulator was open without changing its save",
+    "Real emulated B input persisted 0x24 after clean exit",
+    "Product snapshot restoration matched the full save hash and retained a pre-restore backup",
+    "Reopening the emulator after restoration preserved 0x42"
+  ],
+  "scope": "Original generated 32KiB ROM, real distro mGBA, synthetic X11 keyboard, FishBowl GamePlay.Prepare and SaveHistory APIs",
+  "notQualified": [
+    "Product UI launch, focus restoration or save dialog",
+    "Installed Shoal game integration",
+    "Physical controller or audio",
+    "Commercial gameplay/rendering or arbitrary game compatibility"
+  ]
+}

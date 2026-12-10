@@ -1,6 +1,6 @@
 # Shoal project checklist
 
-Implementation status: 2026-12-02. Checked items qualify only their stated scope. Native implementation, source/UI tests, live boot, controlled extraction/recovery and actual Calamares installation are separate gates. Follow [measured evidence](BUILD-EVIDENCE.md) and [current preview scope](PREVIEW.md).
+Implementation status: 2026-12-10. Checked items qualify only their stated scope. Native implementation, source/UI tests, live boot, controlled extraction/recovery and actual Calamares installation are separate gates. Follow [measured evidence](BUILD-EVIDENCE.md) and [current preview scope](PREVIEW.md).
 
 ## Confirmed
 
@@ -38,6 +38,8 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - [ ] Validate first-run controls, keyboard/touch, audio, display and networking.
 - [x] Delegate system updates to native pacman with normal authentication and a guarded installed-layout checkpoint helper; no custom signed-app repository is claimed.
 - [x] Test bounded root/EFI snapshot recovery and local fixture package transactions on disposable VM disks.
+- [x] Qualify packaged native root/EFI restore after actual Calamares installation, incorrect-confirmation refusal, preserved previous root/home, and a disk-only seven-app/data/signature reboot on the fresh security candidate.
+- [x] Audit native managed/transitive NuGet dependencies and record conservative exact-image Arch advisory coverage; complete native-package applicability/patch review remains open.
 - [x] Qualify a native online full-upgrade request and subsequent networkless app/data/signature reboot checks; exact changed-package/kernel scope is in the measured receipt.
 - [ ] Qualify interrupted upgrades, actual kernel transitions and separate user-backup restoration.
 - [ ] Complete feature-parity acceptance for all seven editions; current Aquarium, FishNet, FishTank and utility ledgers document their implementations and limits.
@@ -58,7 +60,7 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - [x] Extract to a disposable virtual disk and boot/recover that controlled lab; [bounded evidence](BUILD-EVIDENCE.md).
 - [x] Complete actual Calamares finish, protected receipt, disk-only normal-user boot, UI Save/hash/reboot and persistent signed-package trust on replacement build 46936042045. The older failed c3 candidate remains disqualified.
 - [ ] Legal game fixture launch/exit/input/save restoration.
-  The [original game emulation harness](GAME-EMULATION-ACCEPTANCE.md) checks launch planning and save APIs with a real emulator; UI, installed-system and physical-controller acceptance remain separate.
+  The [original game emulation harness](GAME-EMULATION-ACCEPTANCE.md) passed real mGBA launch/input/exit, product save snapshot, busy-restore rejection, full hash restoration and reopened SRAM checks in run 48626338130. UI, installed-system and physical-controller acceptance remain separate.
 - [ ] Update/interruption/profile corruption/recovery tests.
 - [ ] All screens/dialogs/scaling/controller focus reviewed.
 - [x] Fixed public asset allowlist and source-tree checks exclude private VM disks, generated installed fixture accounts and source screenshot uploads; all forty public asset bytes/identities were verified.
