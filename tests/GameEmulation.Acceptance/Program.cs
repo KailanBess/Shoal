@@ -45,7 +45,7 @@ async Task Launch(string key, bool testRestoreGuard=false) {
             if(!openSaveHash.SequenceEqual(SHA256.HashData(File.ReadAllBytes(save)))) throw new Exception("Refused restore changed the active save");
             observations.Add("product restore refused while real emulator was open");
         }
-        if(key.Length>0) { await Tool("keydown",key); await Task.Delay(500); await Tool("keyup",key); }
+        if(key.Length>0) { await Tool("keydown",key); await Task.Delay(1500); await Tool("keyup",key); }
         await Task.Delay(1000);
         string window = (await Tool("getactivewindow")).Trim();
         if(!ulong.TryParse(window,out _)) throw new Exception("Invalid active emulator window");
@@ -64,7 +64,11 @@ async Task Launch(string key, bool testRestoreGuard=false) {
         Platform.ProcessesChanged();
     }
 }
-void Check(byte expected) { if(!File.Exists(save)||File.ReadAllBytes(save)[0]!=expected) throw new Exception("SRAM byte mismatch, wanted "+expected); }
+void Check(byte expected) {
+    var bytes = File.Exists(save) ? File.ReadAllBytes(save) : Array.Empty<byte>();
+    Console.WriteLine("SRAM length="+bytes.Length+", first="+(bytes.Length>0?bytes[0].ToString():"missing"));
+    if(bytes.Length==0||bytes[0]!=expected) throw new Exception("SRAM byte mismatch, wanted "+expected);
+}
 await Launch("x"); Check(0x42);
 observations.Add("real emulated A input persisted 0x42 after clean exit");
 var snapshot = SaveHistory.Capture(library,game,save,"In-game saves",false,CancellationToken.None);

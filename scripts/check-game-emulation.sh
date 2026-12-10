@@ -5,7 +5,7 @@ mkdir -p reports/game-emulation
 report=$(realpath reports/game-emulation)
 fixture=$(mktemp -d -t shoal-game-emulation-XXXXXXXX)
 trap '[[ $fixture == /tmp/shoal-game-emulation-* && -d $fixture && ! -L $fixture ]] && rm -rf -- "$fixture"' EXIT
-export XDG_CONFIG_HOME="$fixture/config" XDG_DATA_HOME="$fixture/data" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1 QT_X11_NO_MITSHM=1
+export XDG_CONFIG_HOME="$fixture/config" XDG_DATA_HOME="$fixture/data" XDG_CACHE_HOME="$fixture/cache" LIBGL_ALWAYS_SOFTWARE=1 QT_X11_NO_MITSHM=1 SDL_AUDIODRIVER=dummy
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
 emulator=$(command -v mgba-qt || { test -x /usr/games/mgba-qt && echo /usr/games/mgba-qt; })
 [[ -x $emulator ]]

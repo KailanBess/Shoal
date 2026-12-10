@@ -22,7 +22,7 @@ def generate():
         '3e 10 e0 00 '                # select buttons
         'f0 00 cb 47 20 05 3e 42 ea 00 a0 '  # A -> 42
         'f0 00 cb 4f 20 05 3e 24 ea 00 a0 '  # B -> 24
-        '18 e4')                      # repeat polling from 015a
+        '18 e4')                      # repeat polling from 0159
     rom[0x150:0x150+len(code)] = code
     checksum = 0
     for value in rom[0x134:0x14d]:
