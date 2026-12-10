@@ -20,6 +20,8 @@ FishNet starts mpv without user configuration, scripts or downloader plugins, an
 
 The read-only `Native dependency security audit` workflow restores Linux dependencies for every native project and the exact pinned FishBowl source. All restore warnings, including advisory-service failures, fail the check. Known NuGet advisories at every severity and in transitive dependencies fail the audit. Its report records the check time; it does not audit distribution packages, firmware, drivers, the live service state, or every line of dependency source. New advisories can appear after a successful run.
 
+`Retained image native advisory inventory` separately records a bounded Arch tracker snapshot and native libalpm version comparisons against an exact, hash-checked image inventory. The reviewed security candidate has 1,038 packages: 171 package names produce 607 package/advisory comparisons across 606 tracker groups, of which 557 have installed versions at or after the recorded fixed bound. Fifty records have no fixed bound and require upstream review. The other 867 package names have no exact tracker match; CachyOS variants and bundled/custom dependencies need additional mapping and patch review. These counts describe coverage, not confirmed vulnerability counts or an all-clear. The report always keeps complete-audit and release-approval claims false; its receipt is in `docs/evidence/security-candidate-native-advisory-review.json`.
+
 GitHub Actions use fixed action commits and read-only permissions by default. Publication uses separate reviewed requests and scoped write jobs. Existing public ISO bytes do not acquire later source fixes; a new built and verified image is required to deliver them.
 
 ## Open release qualifications

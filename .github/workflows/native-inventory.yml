@@ -1,0 +1,53 @@
+name: Retained image native advisory inventory
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  collect:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.label.name == 'shoal-native-advisory-inventory')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Validate audit regression cases and exact retained selection
+        run: |
+          python3 -m unittest discover -s tests -p test_native_inventory.py
+          test "$(node -p 'JSON.parse(require("fs").readFileSync("config/native-inventory-request.json")).runId')" = 48633983349
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48633983349
+          repository: KailanBess/Shoal
+          name: shoal-build-evidence-48633983349
+          path: retained/
+      - name: Compare the retained image packages with a bounded tracker snapshot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends makepkg
+          command -v vercmp
+          inventory=retained/build/reports/iso-packages.txt
+          test -f "$inventory"
+          echo 'c30cb0eac8b6bd36d8851ab297d57fe13b495a1c0b83f2202142e0c1210d69c4  retained/build/reports/iso-packages.txt' | sha256sum -c -
+          python3 scripts/audit-native-inventory.py "$inventory" reports/native-inventory
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-advisory-inventory-${{ github.run_id }}
+          path: reports/native-inventory/
+          retention-days: 30
+      - name: State report collection scope
+        if: always()
+        run: echo 'Report collection only; unresolved fixed bounds, missing package mappings and third-party source provenance are not cleared by a green workflow.' >> "$GITHUB_STEP_SUMMARY"
