@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent digest and report review for the retained security candidate's native package inventory",
+  "buildRunId": 48633983349,
+  "buildSource": "bb7371c2c348032b7e7fa845fb2c98081f6e12d3",
+  "inventorySha256": "c30cb0eac8b6bd36d8851ab297d57fe13b495a1c0b83f2202142e0c1210d69c4",
+  "auditRunId": 48641287117,
+  "auditSource": "d65df0822c04cec4bcd76c3365b88b77f9250923",
+  "artifactId": 16451204716,
+  "artifactBytes": 120650,
+  "artifactSha256": "e3f3f9324db4a61922ca8ac6e2cded970c2a9a2507e8be27c65e7924f79a478e",
+  "trackerUrl": "https://security.archlinux.org/all.json",
+  "trackerSha256": "87042b84d203ed7f3ba32ffd93fe13dbd35a06c24bb9099865bf1b157b043554",
+  "packageCount": 1038,
+  "exactNameMatchedPackages": 171,
+  "matchedGroups": 606,
+  "packageAdvisoryComparisons": 607,
+  "atOrAfterRecordedFixedVersion": 557,
+  "recordsWithoutFixedBounds": 50,
+  "packagesWithoutExactTrackerMatches": 867,
+  "installedBeforeRecordedFixedVersion": 0,
+  "completeVulnerabilityAudit": false,
+  "releaseApproved": false,
+  "limitations": [
+    "A missing fixed bound, newer version or global tracker status does not independently resolve upstream applicability.",
+    "No exact tracker match does not establish absence of vulnerabilities.",
+    "CachyOS variants, custom packages, bundled dependencies, firmware and actual patch provenance need independent review.",
+    "The retained report is a dated inventory and tracker comparison, not a production-security certification."
+  ]
+}

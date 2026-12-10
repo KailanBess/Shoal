@@ -18,6 +18,9 @@ trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
 ! getent passwd liveuser
 id -nG shoal | grep -w wheel
 [[ ! -e /etc/sudoers.d/g_wheel && ! -e /var/lib/pacman/db.lck ]]
+if [[ -x /usr/lib/shoal-installer/refresh-kernels ]]; then
+    /usr/lib/shoal-installer/refresh-kernels --check
+fi
 if runuser -u shoal -- sudo -k -n true; then
     echo 'Unexpected passwordless administration'; exit 1
 fi
