@@ -1,5 +1,7 @@
 # FishNet on Shoal
 
+Playback disables mpv configuration/scripts, implicit file references and automatic neighboring-file loading. Select subtitles explicitly. Direct HTTPS radio streams remain explicit requests; nested reference playlists, ordered chapters and reference movies are not followed automatically. This is parser hardening, not a filesystem or network sandbox; native codecs remain part of the system update and security boundary. The decoder test includes a disguised local playlist and a loopback listener that must receive no connection.
+
 Reference: FishNet Windows 0.7.0, commit `6cd033953fb39d9c42847c1e68e893c3244a05f8`. This native Avalonia edition lives in Shoal, retains FishNet's identity and original icon, and runs independently of Aquarium. It has fourteen routes: Home, Music, Videos, Photos, PDF documents, Services & apps, Podcasts, Internet radio, Playlists, Play queue, Converter, Playback tools, Now playing and Customize.
 
 ## Implemented capabilities

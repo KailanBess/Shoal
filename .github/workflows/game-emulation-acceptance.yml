@@ -1,0 +1,60 @@
+name: Original game emulation acceptance
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/game-emulation-acceptance.yml'
+      - 'scripts/check-game-emulation.sh'
+      - 'scripts/generate-game-counter.py'
+      - 'tests/GameEmulation.Acceptance/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shoal-game-emulation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  original-game:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: KailanBess/FishBowl
+          ref: bbb634c9f781db5999b8a2d1e31ad5c22dde45f4
+          path: .cache/fishbowl
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install authenticated distribution emulator and virtual display
+        run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mgba-qt xvfb xauth xdotool openbox imagemagick libfontconfig1 libgl1 libegl1
+      - name: Verify pin, apply shipped overlay and build actual product
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          pin=json.load(open('config/preview.json'))['fishbowl']['commit']
+          assert subprocess.check_output(['git','-C','.cache/fishbowl','rev-parse','HEAD'],text=True).strip()==pin
+          PY
+          python scripts/apply-fishbowl-corner.py .cache/fishbowl .
+          dotnet build tests/GameEmulation.Acceptance -c Release --nologo
+      - name: Exercise original game with isolated product records
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: bash scripts/check-game-emulation.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-game-emulation-${{ github.run_id }}
+          path: reports/game-emulation/
+          retention-days: 14

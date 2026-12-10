@@ -92,6 +92,20 @@ try
             await Refuses(() => player.Volume(double.NaN), "invalid volume refused");
             await Refuses(() => player.PlayRadio("http://example.invalid"), "radio refuses insecure address without connection");
             await player.Stop();
+            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+                string disguised = Path.Combine(root, "hidden-playlist.mp3");
+                await File.WriteAllTextAsync(disguised, $"#EXTM3U\nhttp://127.0.0.1:{port}/must-not-be-requested.wav\n");
+                await player.PlayLocal(disguised, 0);
+                snapshot = await player.Snapshot();
+                for (int i = 0; i < 50 && snapshot.Error == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
+                Check(snapshot.Error != null && !listener.Pending(), "a disguised local playlist is refused without connecting to its hidden network target");
+                await player.Stop();
+            }
+            finally { listener.Stop(); }
             string damaged = Path.Combine(root, "damaged.wav"); File.WriteAllText(damaged, "not a wave"); await player.PlayLocal(damaged, 0);
             snapshot = await player.Snapshot(); for (int i = 0; i < 50 && snapshot.Error == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
             Check(!string.IsNullOrEmpty(snapshot.Error), "decoder failure retained as actual error");

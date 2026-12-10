@@ -62,6 +62,11 @@ try
     Check(LinuxHealth.Service("Firewall", new(4, "", "permission denied")).State == "Unknown", "Denied service stays unknown");
     Check(FileScanner.Parse(new(2, "", "missing definitions")).State == "Unknown", "Scanner error does not become clean");
     Check(FileScanner.Parse(new(1, "fixture FOUND", "")).State == "Detection reported", "Engine detection exit recognized");
+    foreach (int code in new[] { 0, 1, 2 })
+    {
+        Check(FileScanner.Parse(new(code, "Heuristics.Limits.Exceeded.MaxFileSize FOUND", "")).State == "Unknown", "A scan limit never becomes a clean scan or a signature detection");
+        Check(FileScanner.Parse(new(code, "", "Heuristics.Limits.Exceeded.MaxScanTime")).State == "Unknown", "Scan limits on stderr remain incomplete");
+    }
     if (OperatingSystem.IsLinux())
     {
         var local = LocalFiles.Read(source);
@@ -83,6 +88,16 @@ try
             File.WriteAllText(sample, signatureText); File.WriteAllText(database, "FishTank.Generated.Fixture:0:*:" + Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(signatureText)) + "\n");
             var scan = await FileScanner.Scan(sample, CancellationToken.None, database);
             Check(scan.State == "Detection reported", "Actual installed ClamAV engine recognizes generated fixture signature");
+            string archive = Path.Combine(directory, "generated-expansion.zip");
+            using (var zip = System.IO.Compression.ZipFile.Open(archive, System.IO.Compression.ZipArchiveMode.Create))
+            using (var entry = zip.CreateEntry("generated-zeros", System.IO.Compression.CompressionLevel.Optimal).Open())
+            {
+                var block = new byte[1024 * 1024];
+                for (int i = 0; i < 33; i++) entry.Write(block);
+            }
+            Check(new FileInfo(archive).Length < 1024 * 1024, "Bounded compressed archive fixture");
+            var limited = await FileScanner.Scan(archive, CancellationToken.None, database);
+            Check(limited.State == "Unknown" && limited.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Actual oversized archive member is reported as incomplete");
         }
     }
     Console.WriteLine($"FishTank Linux: {passed} generated-data checks passed; no personal files used.");

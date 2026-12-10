@@ -57,6 +57,7 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - [x] Extract to a disposable virtual disk and boot/recover that controlled lab; [bounded evidence](BUILD-EVIDENCE.md).
 - [x] Complete actual Calamares finish, protected receipt, disk-only normal-user boot, UI Save/hash/reboot and persistent signed-package trust on replacement build 46936042045. The older failed c3 candidate remains disqualified.
 - [ ] Legal game fixture launch/exit/input/save restoration.
+  The [original game emulation harness](GAME-EMULATION-ACCEPTANCE.md) checks launch planning and save APIs with a real emulator; UI, installed-system and physical-controller acceptance remain separate.
 - [ ] Update/interruption/profile corruption/recovery tests.
 - [ ] All screens/dialogs/scaling/controller focus reviewed.
 - [x] Fixed public asset allowlist and source-tree checks exclude private VM disks, generated installed fixture accounts and source screenshot uploads; all forty public asset bytes/identities were verified.

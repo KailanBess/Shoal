@@ -101,7 +101,10 @@ public static partial class LinuxHealth
 public sealed record ScanObservation(string State, string Detail);
 public static class FileScanner
 {
-    public static ScanObservation Parse(CommandResult result) => result.Code switch
+    public static ScanObservation Parse(CommandResult result) =>
+        result.Output.Contains("Heuristics.Limits.Exceeded", StringComparison.Ordinal) || result.Error.Contains("Heuristics.Limits.Exceeded", StringComparison.Ordinal)
+        ? new("Unknown", "The scanner reached an archive, file, recursion or time limit. The selected content was not fully scanned. No file was removed or quarantined.")
+        : result.Code switch
     {
         0 when string.IsNullOrWhiteSpace(result.Error) => new("No detections reported", "The selected bytes produced no signature detection. This is not a guarantee of safety or current definitions."),
         1 => new("Detection reported", "The signature engine reported a detection. No file was removed or quarantined."),
@@ -112,13 +115,14 @@ public static class FileScanner
         if (!OperatingSystem.IsLinux() || !File.Exists("/usr/bin/clamscan")) return new("Unknown", "Install the ClamAV engine through the system package manager and maintain its readable signature database before scanning.");
         byte[] bytes = LocalFiles.Read(source, 32 * 1024 * 1024).Bytes;
         string directory = Path.Combine(Path.GetTempPath(), "fishtank-scan-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        if (OperatingSystem.IsLinux()) File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         string copy = Path.Combine(directory, "selected-bytes");
         try
         {
             LocalFiles.PublishNew(copy, bytes);
-            var arguments = new List<string> { "--stdout", "--no-summary", "--infected" };
+            var arguments = new List<string> { "--stdout", "--no-summary", "--infected",
+                "--max-filesize=32M", "--max-scansize=64M", "--max-files=1000", "--max-recursion=16",
+                "--max-scantime=60000", "--alert-exceeds-max=yes" };
             if (fixtureDatabase != null) { Shoal.Utilities.Core.Paths.Regular(fixtureDatabase); arguments.Add("--database=" + fixtureDatabase); }
             arguments.Add("--"); arguments.Add(copy);
             return Parse(await BoundedCommand.Run("/usr/bin/clamscan", arguments.ToArray(), TimeSpan.FromMinutes(5), cancellation));

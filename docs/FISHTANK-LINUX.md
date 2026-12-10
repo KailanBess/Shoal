@@ -26,6 +26,8 @@ On Linux, final file opens use `O_NOFOLLOW`, `O_NONBLOCK` and descriptor `statx`
 
 [ClamAV scanning behavior](https://docs.clamav.net/manual/Usage/Scanning.html) depends on the installed engine and signature database. Shoal's generated-signature test verifies the integration, not threat coverage or official database freshness. Administrators maintain definitions separately; “no detections reported” is deliberately limited to that engine check.
 
+Archive expansion is bounded to 32 MiB per member, 64 MiB total, 1,000 files, 16 recursive levels and 60 seconds of engine scan time. Exceeding these limits produces an incomplete/unknown result, including when the engine uses its heuristic detection exit code. The integration test uses an original ZIP with a 33 MiB generated member to verify this behavior with the installed engine. These bounds do not certify other parsers or guarantee complete threat coverage.
+
 ## Verification
 
 Generated-data checks cover exact Unicode/unknown-field recovery, wrong passphrase, salt/nonce/header/tag/cipher tampering, unknown/truncated data, malformed JSON, cancellation before publication, random independent envelopes and overwrite refusal. Linux adds private file modes, linked/special-file refusal and a real installed ClamAV engine with a harmless generated signature. The native UI job renders all six routes and attempts actual wrong/correct recovery authentication, retaining screenshots for review. No personal files or credentials are used.
