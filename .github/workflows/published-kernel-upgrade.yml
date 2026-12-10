@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: published-kernel-upgrade-${{ github.ref }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-published-kernel-upgrade-lab')) && format('published-kernel-upgrade-{0}', github.ref) || format('ignored-kernel-upgrade-{0}', github.run_id) }}
   cancel-in-progress: true
 jobs:
   verify-upgrade:
