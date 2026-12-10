@@ -23,6 +23,12 @@ class Connection:
 
 
 class QmpChecks(unittest.TestCase):
+    def test_only_a_rendered_marker_line_completes_a_diagnostic(self):
+        marker = 'readyaend'
+        self.assertFalse(observer.diagnostic_done('[liveuser] echo ' + marker, marker))
+        self.assertFalse(observer.diagnostic_done(marker + 'partial', marker))
+        self.assertTrue(observer.diagnostic_done('[liveuser] echo ' + marker + '\n' + marker + '\n[liveuser]', marker))
+
     def test_resource_requests_are_bounded_before_output_or_vm_creation(self):
         for memory, cpu in ((0, 2), (1024, 2), (4096, 0), (8192, 100), (True, 2), (4096, True)):
             with self.subTest(memory=memory, cpu=cpu), self.assertRaisesRegex(ValueError, 'bounded'):
