@@ -1,0 +1,93 @@
+name: Publish reviewed source-only supplement
+
+on:
+  push:
+    branches: [main]
+    paths: [config/source-supplement-publication.json, scripts/publish-source-supplement.mjs, .github/workflows/publish-source-supplement.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shoal-source-supplement-publication
+  cancel-in-progress: false
+
+jobs:
+  request:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.request.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check disabled-by-default reviewed request
+        id: request
+        run: |
+          node --test tests/source-supplement-publication.test.mjs
+          node scripts/publish-source-supplement.mjs --check-config
+
+  publish:
+    needs: request
+    if: github.ref == 'refs/heads/main' && needs.request.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Download only the exact reviewed hosted archive
+        run: |
+          mkdir -p build out
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import cp from 'node:child_process';
+          import {createHash} from 'node:crypto';
+          import {validateSupplementPublication} from './scripts/publish-source-supplement.mjs';
+          const request=validateSupplementPublication(JSON.parse(fs.readFileSync('config/source-supplement-publication.json','utf8')));
+          if(!request.enabled)throw Error('Publication disabled');
+          const descriptor=fs.openSync('build/source-supplement.zip','wx');
+          try{cp.execFileSync('gh',['api',`repos/KailanBess/Shoal/actions/artifacts/${request.artifact.id}/zip`],{stdio:['ignore',descriptor,'pipe'],timeout:120000});}finally{fs.closeSync(descriptor);}
+          const bytes=fs.readFileSync('build/source-supplement.zip');
+          if(bytes.length!==request.artifact.bytes||createHash('sha256').update(bytes).digest('hex')!==request.artifact.sha256)throw Error('Reviewed artifact ZIP size/SHA256 differs');
+          JS
+      - name: Extract only the five reviewed bounded files
+        run: |
+          python - <<'PY'
+          import json, pathlib, stat, zipfile
+          request=json.loads(pathlib.Path('config/source-supplement-publication.json').read_text())
+          expected={item['path']:item for item in request['files']}
+          output=pathlib.Path('build/source-supplement-input'); output.mkdir()
+          with zipfile.ZipFile('build/source-supplement.zip') as archive:
+              entries=archive.infolist()
+              files=[item for item in entries if not item.is_dir()]
+              if len(files)!=len(expected) or {item.filename for item in files}!=set(expected):
+                  raise ValueError('Unexpected or duplicate hosted archive paths')
+              if any(item.filename not in expected and item.filename!='source-gitlinks/' for item in entries):
+                  raise ValueError('Unexpected archive directory')
+              for item in files:
+                  if stat.S_ISLNK(item.external_attr >> 16) or item.file_size!=expected[item.filename]['bytes']:
+                      raise ValueError('Unsafe hosted archive type/size')
+                  target=output/item.filename
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  with target.open('xb') as handle: handle.write(archive.read(item))
+          PY
+      - name: Verify source bytes and publish independent supplement by release ID
+        run: |
+          node scripts/publish-source-supplement.mjs --verify-files build/source-supplement-input
+          node scripts/publish-source-supplement.mjs --publish build/source-supplement-input
+      - name: Retain public-download and original-release preservation verification
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shoal-source-supplement-publication-${{ github.run_id }}
+          path: reports/source-supplement-publication/
+          if-no-files-found: warn
+          retention-days: 14

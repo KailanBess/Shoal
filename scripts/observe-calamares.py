@@ -294,7 +294,7 @@ def install_ui(qmp, process, output, result):
     raise TimeoutError("Calamares did not expose its actual completion button; inspect progress frames")
 
 
-def installed_ui(qmp, process, serial, output, result, phase):
+def installed_ui(qmp, process, serial, output, result, phase, native_recovery=False):
     time.sleep(100)
     observer.capture(qmp, output, "password-login", result)
     type_text(qmp, PASSWORD, enter=True)
@@ -341,7 +341,7 @@ def installed_ui(qmp, process, serial, output, result, phase):
     observer.capture(qmp, output, "inventory-persisted", result)
     observer.send_key(qmp, "ctrl", "q")
     time.sleep(3)
-    if phase in ("first", "online-reboot"):
+    if phase in ("first", "online-reboot", "native-restored"):
         for app in ("aquarium", "fileorganizer", "workspacelauncher", "fishnet", "fishtank", "fishbowl"):
             observer.send_key(qmp, "alt", "f2")
             time.sleep(2)
@@ -361,6 +361,11 @@ def installed_ui(qmp, process, serial, output, result, phase):
     wait_check(process, serial, "SHOAL_CALAMARES_INSTALLED_CHECK_PASSED=" + phase)
     observer.capture(qmp, output, "installed-checks", result)
     result["checks"] = "actual-serial-marker-passed"
+    if phase == 'reboot' and native_recovery:
+        authenticate_command(qmp, 'sudo -k python /var/lib/shoal-calamares-check/native-recovery.py mutate',
+                             process, output, result)
+        wait_check(process, serial, 'SHOAL_CALAMARES_NATIVE_DAMAGE_PASSED')
+        observer.capture(qmp, output, 'native-damage-observed', result)
     authenticate_command(qmp, "sudo -k " + ("reboot" if phase == "first" else "poweroff"), process, output, result)
     process.wait(timeout=90)
     if process.returncode != 0:
@@ -377,6 +382,38 @@ def online_arguments(arguments):
         raise ValueError('Online test refuses an already configured network')
     result[index] = 'user,model=virtio-net-pci'
     return result
+
+
+def native_recovery_ui(qmp, process, serial, output, result):
+    time.sleep(120)
+    observer.capture(qmp, output, 'live-recovery-desktop', result)
+    observer.send_key(qmp, 'ctrl', 'alt', 'f3')
+    time.sleep(3)
+    observer.type_command(qmp, 'liveuser')
+    time.sleep(2)
+    observer.send_key(qmp, 'ret')
+    time.sleep(2)
+    for command in ('sudo mkdir /mnt/shoal-fixture',
+                    'sudo mount -t 9p -o ro fixture /mnt/shoal-fixture',
+                    'sudo python /mnt/shoal-fixture/native-recovery.py restore'):
+        observer.type_command(qmp, command)
+        time.sleep(3)
+    wait_check(process, serial, 'SHOAL_CALAMARES_NATIVE_RESTORE_PASSED=', seconds=900)
+    observer.capture(qmp, output, 'actual-product-restore-complete', result)
+    result['checks'] = 'actual-packaged-native-root-and-efi-restore-marker-passed'
+    observer.type_command(qmp, 'sudo poweroff')
+    process.wait(timeout=90)
+    if process.returncode != 0:
+        raise RuntimeError('Native recovery guest did not shut down cleanly')
+
+
+def native_recovery_firmware(arguments, normal_variables, recovery_variables):
+    normal = 'if=pflash,format=raw,file=' + str(normal_variables)
+    replacement = 'if=pflash,format=raw,file=' + str(recovery_variables)
+    if (normal == replacement or arguments.count(normal) != 1
+            or arguments.count('-nic') != 1 or arguments[arguments.index('-nic') + 1] != 'none'):
+        raise ValueError('Expected distinct private recovery firmware and the networkless VM template')
+    return [replacement if part == normal else part for part in arguments]
 
 
 def online_ui(qmp, process, serial, output, result):
@@ -403,9 +440,12 @@ def main():
     parser.add_argument("output")
     parser.add_argument("--install", action="store_true", help="Use visible Calamares only on the newly created private disk, then check disk-only boots")
     parser.add_argument('--online-upgrade', action='store_true', help='After networkless acceptance, opt into a private NAT full-upgrade and networkless reboot test')
+    parser.add_argument('--native-recovery', action='store_true', help='Damage only the new private installed root/kernel, restore with the unchanged product, then verify a disk-only seven-app reboot')
     args = parser.parse_args()
     if args.online_upgrade and not args.install:
         raise ValueError('Online upgrade requires actual disposable Calamares installation')
+    if args.native_recovery and (not args.install or args.online_upgrade):
+        raise ValueError('Native recovery requires actual disposable Calamares installation in a separate offline run')
     project = Path(__file__).resolve().parent.parent
     image, output = installed.guarded_paths(project, args.image, args.output)
     if os.getuid() == 0 or not os.access("/dev/kvm", os.R_OK | os.W_OK):
@@ -428,7 +468,7 @@ def main():
         image_sha = hashlib.file_digest(source, "sha256").hexdigest()
     result = {"scope": "visible packaged Calamares on a new private 40GiB disk; generated user/app fixtures only",
               "qualification": "incomplete", "physicalHardware": "not-tested", "imageSha256": image_sha,
-              "image": image.name, "installRequested": args.install, "phases": []}
+              "image": image.name, "installRequested": args.install, "nativeRecoveryRequested": args.native_recovery, "phases": []}
     try:
         phase = {"name": "live-installer", "frames": []}
         result["phases"].append(phase)
@@ -453,6 +493,9 @@ def main():
                 shutil.copyfile(project / "scripts" / name, fixture / alias)
             for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
                 shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)
+            if args.native_recovery:
+                shutil.copyfile(project / 'scripts/calamares-native-recovery.py', fixture / 'native-recovery.py')
+                (fixture / 'native-recovery-enabled').write_text('Explicit disposable native recovery scenario\n')
             for name in ("first", "reboot"):
                 phase = {"name": "installed-" + name, "frames": [], "opticalMedia": "detached",
                          "hostFixture": "read-only acceptance script only" if name == "first" else "detached"}
@@ -462,8 +505,32 @@ def main():
                 # the first exposes only our read-only check script, not apps.
                 share = ["-virtfs", "local,path=" + str(fixture) + ",mount_tag=fixture,security_model=none,readonly=on"] if name == "first" else []
                 with guest(arguments + share, directory, phase) as (qmp, process, serial):
-                    installed_ui(qmp, process, serial, directory, phase, name)
+                    installed_ui(qmp, process, serial, directory, phase, name, native_recovery=args.native_recovery)
             result["qualification"] = "actual-install-and-reboot-checks-passed-display-review-required"
+            if args.native_recovery:
+                for name in ('native-live-recovery', 'native-restored'):
+                    phase = {'name': name, 'frames': [], 'network': 'none',
+                             'opticalMedia': 'read-only recovery ISO' if name == 'native-live-recovery' else 'detached',
+                             'hostFixture': 'read-only acceptance script only' if name == 'native-live-recovery' else 'detached'}
+                    result['phases'].append(phase)
+                    directory = output / name
+                    selected = arguments
+                    if name == 'native-live-recovery':
+                        # Model explicit selection of the recovery medium. The
+                        # installed private firmware can otherwise prioritize a
+                        # discovered disk entry over QEMU's optical boot index.
+                        recovery_variables = output / 'native-recovery-uefi-vars.fd'
+                        if recovery_variables.exists() or recovery_variables.is_symlink():
+                            raise ValueError('Private recovery firmware store already exists')
+                        shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd', recovery_variables)
+                        selected = native_recovery_firmware(arguments, variables, recovery_variables)
+                        selected += ['-boot', 'strict=on'] + optical + ['-virtfs', 'local,path=' + str(fixture) + ',mount_tag=fixture,security_model=none,readonly=on']
+                    with guest(selected, directory, phase) as (qmp, process, serial):
+                        if name == 'native-live-recovery':
+                            native_recovery_ui(qmp, process, serial, directory, phase)
+                        else:
+                            installed_ui(qmp, process, serial, directory, phase, name)
+                result['qualification'] = 'actual-native-root-and-efi-restore-and-seven-app-reboot-passed-display-review-required'
             if args.online_upgrade:
                 # The fixture share and ISO stay detached. Only this explicit
                 # upgrade boot gets NAT; the final verification is offline again.

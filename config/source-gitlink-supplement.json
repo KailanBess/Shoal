@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "sourceCollectionRun": 46939158221,
+  "sourceManifestSha256": "c3b64c2e76d0841798f4be9d7d3d744d34288035f5dce934b3077496562b59ed",
+  "gitlinks": [
+    {
+      "base": "git",
+      "version": "2.56.1-1",
+      "parentSource": "git+https://github.com/git/git?signed#tag=v2.56.1",
+      "parentCommit": "03b41523c576f26ad34085378717a0c1b287470f",
+      "path": "sha1collisiondetection",
+      "repository": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+      "commit": "855827c583bc30645ba427885caa40c5b81764d2"
+    },
+    {
+      "base": "linux-cachyos",
+      "version": "7.3.5-2",
+      "parentSource": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "parentCommit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "path": "scripts/zfs-images",
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c"
+    },
+    {
+      "base": "linux-cachyos-lts",
+      "version": "6.18.64-1",
+      "parentSource": "git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "parentCommit": "fb48c76e17d3e0092fbba430a9eec1960e1b9961",
+      "path": "scripts/zfs-images",
+      "repository": "https://github.com/openzfs/zfs-images",
+      "commit": "3331601f6dc50ef2c9779c1656218701b48b276c"
+    }
+  ],
+  "alternateVcsInputs": [
+    {
+      "base": "libnewt",
+      "version": "0.52.25-2",
+      "declaration": "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz",
+      "repository": "https://gitlab.com/newt-ui/newt.git",
+      "tag": "r0-52-25",
+      "commit": "9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+      "reviewBoundary": "Alternate preferred-form source at the exact upstream release-tag commit. Original Pagure archive is unavailable and the generated archive does not match the historical recipe BLAKE2 checksum. This does not establish original tarball byte equivalence or independently reproduced binary inputs."
+    }
+  ]
+}
