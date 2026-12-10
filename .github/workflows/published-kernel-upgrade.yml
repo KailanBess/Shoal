@@ -32,11 +32,23 @@ jobs:
           test -f /etc/apt/sources.list.d/ubuntu.sources
           sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs makepkg fakeroot zstd
           bash scripts/run-observer.sh --check
+      - name: Build the actual owner-scoped kernel-maintenance package
+        run: |
+          python3 -m unittest discover -s tests -p test_kernel_refresh.py
+          mkdir -p work/kernel-package/source out/kernel-maintenance
+          cp packages/installer/PKGBUILD work/kernel-package/
+          git archive HEAD desktop config packages/installer | tar -x -C work/kernel-package/source
+          git show HEAD:LICENSE > work/kernel-package/OWNER-LICENSE.txt
+          git show HEAD:LICENSING.md > work/kernel-package/LICENSING.md
+          printf 'Shoal maintenance package source: %s\n' "$(git rev-parse HEAD)" > work/kernel-package/SOURCE-NOTICE.txt
+          (cd work/kernel-package && makepkg --noconfirm --nodeps)
+          cp work/kernel-package/shoal-installer-0.1.0pre3-7-any.pkg.tar.zst out/kernel-maintenance/
+          sha256sum out/kernel-maintenance/*.pkg.tar.zst > reports/kernel-maintenance-package-sha256.txt
       - name: Install the actual public preview and perform its native signed full upgrade
         run: |
-          bash scripts/run-observer.sh --calamares out/shoal-2026.12.02-x86_64.iso reports/calamares --install --online-upgrade
+          bash scripts/run-observer.sh --calamares out/shoal-2026.12.02-x86_64.iso reports/calamares --install --online-upgrade --kernel-maintenance-package
           python scripts/check-kernel-transition.py
       - name: Inspect only the stopped new private VM disk
         if: always()
@@ -51,6 +63,8 @@ jobs:
           path: |
             reports/public-upgrade-image.json
             reports/kernel-transition.json
+            reports/kernel-maintenance-package-sha256.txt
+            out/kernel-maintenance/*.pkg.tar.zst
             reports/calamares-disk-inspection.json
             reports/calamares/*.json
             reports/calamares/*.png

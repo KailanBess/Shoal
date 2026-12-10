@@ -1,6 +1,6 @@
 pkgname=shoal-installer
 pkgver=0.1.0pre3
-pkgrel=6
+pkgrel=7
 pkgdesc='Reviewed offline Shoal UEFI/Btrfs installer integration'
 arch=('any')
 url='https://github.com/KailanBess/Shoal'
@@ -12,6 +12,8 @@ sha256sums=()
 package() {
   install -Dm755 "$startdir/source/desktop/shoal-installer.py" "$pkgdir/usr/bin/shoal-installer"
   install -Dm755 "$startdir/source/desktop/shoal-install-finalize.py" "$pkgdir/usr/lib/shoal-installer/finalize"
+  install -Dm755 "$startdir/source/desktop/shoal-kernel-refresh.py" "$pkgdir/usr/lib/shoal-installer/refresh-kernels"
+  install -Dm644 "$startdir/source/packages/installer/95-shoal-kernels.hook" "$pkgdir/usr/share/libalpm/hooks/95-shoal-kernels.hook"
   install -Dm644 "$startdir/source/config/installer-upstream.json" "$pkgdir/usr/share/shoal-installer/installer-upstream.json"
   install -Dm644 "$startdir/source/config/installed-required-packages.json" "$pkgdir/usr/share/shoal-installer/required-packages.json"
   install -Dm644 "$startdir/source/desktop/shoal-installer.desktop" "$pkgdir/usr/share/applications/shoal-installer.desktop"

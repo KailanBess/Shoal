@@ -168,7 +168,7 @@ cp "${fishtank_packages[0]}" build/packages/
 
 mkdir -p build/installer/source
 cp packages/installer/PKGBUILD build/installer/
-git archive HEAD desktop config | tar -x -C build/installer/source
+git archive HEAD desktop config packages/installer | tar -x -C build/installer/source
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nOffline installer integration; Calamares and its configuration retain their own notices. Original configuration fixtures are CC0-1.0 and preserve SPDX headers.\n' "$(git rev-parse HEAD)" > build/installer/SOURCE-NOTICE.txt
 owner_license build/installer
 chown -R shoal-build:shoal-build build/installer

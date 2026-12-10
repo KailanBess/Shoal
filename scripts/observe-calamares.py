@@ -441,9 +441,12 @@ def main():
     parser.add_argument("--install", action="store_true", help="Use visible Calamares only on the newly created private disk, then check disk-only boots")
     parser.add_argument('--online-upgrade', action='store_true', help='After networkless acceptance, opt into a private NAT full-upgrade and networkless reboot test')
     parser.add_argument('--native-recovery', action='store_true', help='Damage only the new private installed root/kernel, restore with the unchanged product, then verify a disk-only seven-app reboot')
+    parser.add_argument('--kernel-maintenance-package', action='store_true', help='Explicitly install the newly built Shoal maintenance package before the disposable public-preview upgrade')
     args = parser.parse_args()
     if args.online_upgrade and not args.install:
         raise ValueError('Online upgrade requires actual disposable Calamares installation')
+    if args.kernel_maintenance_package and not args.online_upgrade:
+        raise ValueError('Kernel maintenance package requires the explicit online disposable upgrade scenario')
     if args.native_recovery and (not args.install or args.online_upgrade):
         raise ValueError('Native recovery requires actual disposable Calamares installation in a separate offline run')
     project = Path(__file__).resolve().parent.parent
@@ -493,6 +496,16 @@ def main():
                 shutil.copyfile(project / "scripts" / name, fixture / alias)
             for name in ('signed-input.json', 'cachyos-keyring-20240331-1-any.pkg.tar.zst', 'cachyos-keyring-20240331-1-any.pkg.tar.zst.sig'):
                 shutil.copyfile(project / 'tests/SigningFixtures' / name, fixture / name)
+            if args.kernel_maintenance_package:
+                package = project / 'out/kernel-maintenance/shoal-installer-0.1.0pre3-7-any.pkg.tar.zst'
+                if package.is_symlink() or not package.is_file() or not 0 < package.stat().st_size < 1024 * 1024:
+                    raise ValueError('Expected the new bounded maintenance package')
+                shutil.copyfile(package, fixture / package.name)
+                (fixture / 'kernel-maintenance-package.json').write_text(json.dumps({
+                    'file': package.name, 'bytes': package.stat().st_size,
+                    'sha256': hashlib.sha256(package.read_bytes()).hexdigest(),
+                    'identity': 'shoal-installer 0.1.0pre3-7',
+                    'scope': 'Explicit package installation on the disposable old-preview VM before native signed repository upgrade; not unchanged-public-image acceptance'}))
             if args.native_recovery:
                 shutil.copyfile(project / 'scripts/calamares-native-recovery.py', fixture / 'native-recovery.py')
                 (fixture / 'native-recovery-enabled').write_text('Explicit disposable native recovery scenario\n')
