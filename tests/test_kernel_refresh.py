@@ -11,6 +11,14 @@ spec.loader.exec_module(module)
 
 
 class KernelRefreshChecks(unittest.TestCase):
+    def test_native_command_uses_the_installed_esp_not_an_xbootldr_partition(self):
+        command = module.kernel_command('add', '7.3.7-2-cachyos', '/generated/kernel')
+        self.assertIn('--esp-path=/boot', command)
+        self.assertFalse(any(value.startswith('--boot-path=') for value in command))
+        self.assertEqual(command[-3:], ['add', '7.3.7-2-cachyos', '/generated/kernel'])
+        with self.assertRaises(ValueError):
+            module.kernel_command('arbitrary', '7.3.7-2-cachyos')
+
     def kernels(self):
         return {'linux-cachyos': ('7.3.7-2-cachyos', '/generated/main'),
                 'linux-cachyos-lts': ('6.18.66-2-cachyos-lts', '/generated/lts')}

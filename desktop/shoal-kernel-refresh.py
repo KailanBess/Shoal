@@ -47,6 +47,19 @@ def run(arguments):
     subprocess.run(arguments, check=True, timeout=900, env=ENV, cwd='/')
 
 
+def kernel_command(action, version, image=None):
+    if action not in ('add', 'remove'):
+        raise ValueError('Unsupported native kernel operation')
+    valid_version(version)
+    # This installer mounts its ESP at /boot; it has no separate XBOOTLDR.
+    # --boot-path would require the XBOOTLDR GPT type and reject this ESP.
+    arguments = ['/usr/bin/kernel-install', '--esp-path=/boot',
+                 '--entry-token=machine-id', '--entry-type=type1', action, version]
+    if image is not None:
+        arguments.append(image)
+    return arguments
+
+
 def installer():
     filename = protected(Path('/usr/lib/shoal-installer/finalize'), 1024 * 1024)
     loader = SourceFileLoader('shoal_installed_boot_validation', str(filename))
@@ -143,11 +156,7 @@ def main(check_only=False):
             stale.add(version)
 
     def install(action, version, image):
-        arguments = ['/usr/bin/kernel-install', '--esp-path=/boot', '--boot-path=/boot',
-                     '--entry-token=machine-id', '--entry-type=type1', action, version]
-        if image is not None:
-            arguments.append(image)
-        run(arguments)
+        run(kernel_command(action, version, image))
 
     def verify():
         for version, filename in kernels.values():
