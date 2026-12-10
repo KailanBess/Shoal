@@ -23,7 +23,7 @@ def verify(before, after, expected):
             or after.get("changedPackageCount") != len(before["changedPackages"])):
         raise ValueError("A real signed-package kernel change and matching final reboot are required")
     return {"beforeKernel": expected, "afterKernel": after["kernel"], "changedPackageCount": after["changedPackageCount"],
-            "scope": "Actual public-preview Calamares VM, native pacman policy and networkless checked reboot; not power-loss or hardware qualification"}
+            "scope": "Actual public-preview Calamares VM after explicit maintenance-package installation, native pacman policy and networkless checked reboot; not unchanged-public-image, power-loss or hardware qualification"}
 
 
 if __name__ == "__main__":

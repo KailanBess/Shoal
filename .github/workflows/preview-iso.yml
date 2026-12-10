@@ -166,7 +166,7 @@ jobs:
       - name: Install the disposable VM observer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr
       - name: Capture diskless networkless UEFI boot observations
         run: |
           images=(out/*.iso)

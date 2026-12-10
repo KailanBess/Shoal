@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "reviewedDate": "2026-12-10",
+  "run": 48652820622,
+  "observerSource": "9a11618af5363719d19a426f718bfeb2faacecca",
+  "artifact": 16460778034,
+  "artifactBytes": 29388334,
+  "artifactSha256": "99782b427f4914fa9048104a79aea3d13d16d6765391206e187656142229b281",
+  "originalPublicImage": "shoal-2026.12.02-x86_64.iso",
+  "originalPublicImageSha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+  "maintenancePackage": {
+    "file": "shoal-installer-0.1.0pre3-7-any.pkg.tar.zst",
+    "bytes": 17586,
+    "sha256": "e0f50fd5171f9a307929c8cb7173c57ad9d999c45b5bfe423f19398f863cf936",
+    "identity": "shoal-installer 0.1.0pre3-7",
+    "scope": "Explicit package installation on the disposable old-preview VM before native signed repository upgrade; not unchanged-public-image acceptance"
+  },
+  "kernelTransition": {
+    "beforeKernel": "7.3.5-2-cachyos",
+    "afterKernel": "7.3.7-2-cachyos",
+    "changedPackageCount": 125,
+    "scope": "Actual public-preview Calamares VM, native pacman policy and networkless checked reboot; not power-loss or hardware qualification"
+  },
+  "newLtsKernel": "6.18.66-2-cachyos-lts",
+  "retiredOwnedVersions": [
+    "6.18.64-1-cachyos-lts",
+    "7.3.5-2-cachyos"
+  ],
+  "exactInstallerPayloadMatch": {
+    "buildRun": 48653321018,
+    "scope": "All usr payload files including owner license and scope matched byte-for-byte except the separately identified source notice; package/build metadata keep their own identities",
+    "source": "ef0c5907e7f95386caced425edaad1ad7b2276a2",
+    "matchedFiles": 9,
+    "kernelHelperSha256": "6dfa2f596e66a6e22606f7c8d86106e1e006e688b8d3d56a9675750ad98d142c"
+  },
+  "review": {
+    "sevenFinalAppWindows": true,
+    "normalSignaturePolicy": true,
+    "networklessFinalBoot": true,
+    "explicitInstallerAllDone": true,
+    "artifactHash": true,
+    "inventoryUiRecordPersisted": true,
+    "newBlSEntriesAndPayloads": true,
+    "persistentSignedTrustPassed": true
+  },
+  "scope": "Actual public-preview Calamares installation on a new private 40GiB VM disk, explicitly patched with the reviewed owner maintenance package before native signed repository full upgrade. This does not qualify the unchanged public image.",
+  "notQualified": [
+    "Power loss or interrupted transactions",
+    "Kernel rollback across the transition",
+    "Physical hardware/controller/network/audio behavior",
+    "Secure Boot/encryption",
+    "Full source/license/native advisory closure or app feature parity"
+  ]
+}
