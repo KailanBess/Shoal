@@ -1,5 +1,8 @@
 import importlib.util
+import hashlib
+import os
 from pathlib import Path
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location('kernel_refresh', Path(__file__).resolve().parents[1] / 'desktop/shoal-kernel-refresh.py')
@@ -33,3 +36,41 @@ class KernelRefreshChecks(unittest.TestCase):
             self.assertEqual(calls, [])
         with self.assertRaises(ValueError):
             module.maintain({}, set(), lambda *args: self.fail('Unexpected mutation'), lambda: None)
+
+
+@unittest.skipUnless(os.name == 'posix' and hasattr(os, 'geteuid') and os.geteuid() == 0, 'Requires generated root-owned Linux fixtures')
+class ProtectedBootPayloadChecks(unittest.TestCase):
+    def test_foreign_references_symlinks_hash_mismatch_and_extra_payload_are_refused(self):
+        spec = importlib.util.spec_from_file_location('kernel_boot_validator', Path(__file__).resolve().parents[1] / 'desktop/shoal-install-finalize.py')
+        validator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(validator)
+        with tempfile.TemporaryDirectory(prefix='shoal-kernel-test-', dir='/run') as temporary:
+            boot = Path(temporary)
+            machine, version = 'a' * 32, '7.3.7-2-cachyos'
+            directory = boot / machine / version
+            directory.mkdir(parents=True)
+            entries = boot / 'loader/entries'
+            entries.mkdir(parents=True)
+            (directory / 'linux').write_bytes(b'generated kernel bytes')
+            (directory / 'initrd').write_bytes(b'generated initrd bytes')
+            entry = entries / (machine + '-' + version + '.conf')
+            text = 'linux /' + machine + '/' + version + '/linux\ninitrd /' + machine + '/' + version + '/initrd\noptions root=UUID=generated rootflags=subvol=/@\n'
+            entry.write_text(text)
+            digest = hashlib.sha256((directory / 'linux').read_bytes()).hexdigest()
+            module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@', digest)
+            with self.assertRaises(ValueError):
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated', '0' * 64)
+            entry.write_text(text.replace('linux /' + machine, 'linux /' + 'b' * 32))
+            with self.assertRaises(ValueError):
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+            entry.write_text(text)
+            (directory / 'linux').unlink()
+            (directory / 'linux').symlink_to(entry)
+            with self.assertRaises(ValueError):
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+            (directory / 'linux').unlink()
+            (directory / 'linux').write_bytes(b'generated kernel bytes')
+            (directory / 'unrecognized').write_bytes(b'must survive')
+            with self.assertRaises(ValueError):
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+            self.assertEqual((directory / 'unrecognized').read_bytes(), b'must survive')

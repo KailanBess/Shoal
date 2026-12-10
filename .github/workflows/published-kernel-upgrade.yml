@@ -37,6 +37,7 @@ jobs:
       - name: Build the actual owner-scoped kernel-maintenance package
         run: |
           python3 -m unittest discover -s tests -p test_kernel_refresh.py
+          sudo python3 -m unittest discover -s tests -p test_kernel_refresh.py
           mkdir -p work/kernel-package/source out/kernel-maintenance
           cp packages/installer/PKGBUILD work/kernel-package/
           git archive HEAD desktop config packages/installer | tar -x -C work/kernel-package/source

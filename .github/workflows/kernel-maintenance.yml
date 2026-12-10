@@ -1,0 +1,27 @@
+name: Kernel maintenance safety checks
+on:
+  pull_request:
+    paths:
+      - desktop/shoal-kernel-refresh.py
+      - desktop/shoal-install-finalize.py
+      - packages/installer/**
+      - tests/test_kernel_refresh.py
+      - .github/workflows/kernel-maintenance.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kernel-maintenance-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check ordering, refusal, protected paths and payload identity
+        run: |
+          python3 -m unittest discover -s tests -p test_kernel_refresh.py
+          sudo python3 -m unittest discover -s tests -p test_kernel_refresh.py
