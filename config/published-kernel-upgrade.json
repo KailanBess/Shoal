@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "tag": "v0.1.0-preview.3",
+  "image": "shoal-2026.12.02-x86_64.iso",
+  "bytes": 3960143872,
+  "sha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+  "expectedBeforeKernel": "7.3.5-2-cachyos",
+  "parts": [
+    {
+      "name": "shoal-2026.12.02-x86_64.iso.part01",
+      "bytes": 1073741824,
+      "sha256": "19697d53508ee12d4f32aff55d9e2d63e7d84a65e0cbf10717fa4d7ed280ba63"
+    },
+    {
+      "name": "shoal-2026.12.02-x86_64.iso.part02",
+      "bytes": 1073741824,
+      "sha256": "cc8cc9acb81c3b0e21668a8512cb3598b9b3d60226fae612173f01c9dd7a3d46"
+    },
+    {
+      "name": "shoal-2026.12.02-x86_64.iso.part03",
+      "bytes": 1073741824,
+      "sha256": "631becb6f2c6824cfc74ec37b8a85b55ea4a2851c1fa41e6c4fb463ddfaf0788"
+    },
+    {
+      "name": "shoal-2026.12.02-x86_64.iso.part04",
+      "bytes": 738918400,
+      "sha256": "d84f4867c46a514c77e718e248e2567cff00eba49d6b5f1ea12cb8cf9818ff1c"
+    }
+  ]
+}

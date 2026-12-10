@@ -1,0 +1,18 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = linux-cachyos
+Target = linux-cachyos-lts
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = shoal-installer
+
+[Action]
+Description = Refreshing installed Shoal kernel boot entries...
+When = PostTransaction
+Exec = /usr/lib/shoal-installer/refresh-kernels

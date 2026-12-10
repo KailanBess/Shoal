@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: native-inventory-${{ github.ref }}
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.label.name == 'shoal-native-advisory-inventory')) && format('native-inventory-{0}', github.ref) || format('ignored-native-inventory-{0}', github.run_id) }}
   cancel-in-progress: true
 jobs:
   collect:
@@ -25,13 +25,13 @@ jobs:
       - name: Validate audit regression cases and exact retained selection
         run: |
           python3 -m unittest discover -s tests -p test_native_inventory.py
-          test "$(node -p 'JSON.parse(require("fs").readFileSync("config/native-inventory-request.json")).runId')" = 48633983349
+          test "$(node -p 'JSON.parse(require("fs").readFileSync("config/native-inventory-request.json")).runId')" = 48653321018
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           github-token: ${{ github.token }}
-          run-id: 48633983349
+          run-id: 48653321018
           repository: KailanBess/Shoal
-          name: shoal-build-evidence-48633983349
+          name: shoal-build-evidence-48653321018
           path: retained/
       - name: Compare the retained image packages with a bounded tracker snapshot
         run: |
@@ -40,7 +40,7 @@ jobs:
           command -v vercmp
           inventory=retained/build/reports/iso-packages.txt
           test -f "$inventory"
-          echo 'c30cb0eac8b6bd36d8851ab297d57fe13b495a1c0b83f2202142e0c1210d69c4  retained/build/reports/iso-packages.txt' | sha256sum -c -
+          echo 'e76d39667f6ad61c281fe4aa4eee490e9e1847cd73f91f298dccd637dd26eba7  retained/build/reports/iso-packages.txt' | sha256sum -c -
           python3 scripts/audit-native-inventory.py "$inventory" reports/native-inventory
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

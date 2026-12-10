@@ -1,5 +1,6 @@
 import importlib.util
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +12,18 @@ spec.loader.exec_module(system)
 
 
 class SystemCheckpointChecks(unittest.TestCase):
+    def test_successful_pacman_exit_cannot_hide_failed_boot_validation(self):
+        record = {'state': 'starting'}
+        def failed_boot():
+            raise subprocess.CalledProcessError(1, ['/generated/helper', '--check'])
+        self.assertEqual(system.finish_transaction(record, 0, failed_boot), 74)
+        self.assertEqual(record['state'], 'boot-verification-failed')
+        self.assertEqual(record['packageExitCode'], 0)
+        self.assertEqual(record['bootValidation'], 'failed-do-not-reboot-until-repaired')
+        record = {'state': 'starting'}
+        self.assertEqual(system.finish_transaction(record, 0, lambda: 'verified-current-kernel-entries'), 0)
+        self.assertEqual(record['state'], 'completed')
+        self.assertEqual(system.finish_transaction(record, 1, lambda: self.fail('Failed transaction must not qualify boot')), 1)
     def test_reviewed_single_package_operations_delegate_normal_pacman_semantics(self):
         self.assertEqual(system.transaction_command('install', 'extra/konsole'),
                          ['/usr/bin/pacman', '--sync', '--refresh', '--sysupgrade', '--', 'extra/konsole'])

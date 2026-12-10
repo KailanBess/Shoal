@@ -26,6 +26,43 @@ def command(arguments, timeout=60):
     return result.stdout
 
 
+def verify_transaction_boot():
+    receipt = Path('/var/lib/shoal-system/installation.json')
+    helper = Path('/usr/lib/shoal-installer/refresh-kernels')
+    if not receipt.exists() and not receipt.is_symlink():
+        return 'unavailable-no-completed-installer-receipt'
+    if not helper.exists() and not helper.is_symlink():
+        return 'unavailable-no-maintenance-helper'
+    for parent in [*reversed(helper.parents)]:
+        metadata = parent.lstat()
+        if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o022:
+            raise ValueError('Unprotected boot-validation helper parent')
+    metadata = helper.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != 0 or metadata.st_mode & 0o022:
+        raise ValueError('Unprotected boot-validation helper')
+    subprocess.run([str(helper), '--check'], check=True, timeout=60,
+                   env={'PATH': '/usr/bin', 'HOME': '/root', 'LC_ALL': 'C.UTF-8'})
+    return 'verified-current-kernel-entries'
+
+
+def finish_transaction(transaction, package_result, verify=verify_transaction_boot):
+    transaction.update(state='failed-or-declined', exitCode=package_result)
+    if package_result != 0:
+        return package_result
+    # Pacman can return zero after a failed post-transaction hook. Package
+    # success must not hide boot validation failure in Shoal's result/journal.
+    transaction['packageExitCode'] = 0
+    try:
+        transaction['bootValidation'] = verify()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        transaction.update(state='boot-verification-failed', exitCode=74,
+                           bootValidation='failed-do-not-reboot-until-repaired')
+        print('Package changes completed, but boot validation failed. Do not reboot until repaired.', flush=True)
+        return 74
+    transaction.update(state='completed', exitCode=0)
+    return 0
+
+
 def mount_info(path):
     values = json.loads(command(["/usr/bin/findmnt", "--json", "--target", path,
                                  "--output", "SOURCE,FSTYPE,FSROOT,TARGET,UUID,PARTUUID"]))["filesystems"]
@@ -242,8 +279,7 @@ def main():
             # partial package upgrades, unattended acceptance or reboot follows.
             try:
                 result = subprocess.run(transaction_arguments, check=False).returncode
-                transaction.update(state="completed" if result == 0 else "failed-or-declined", exitCode=result)
-                return result
+                return finish_transaction(transaction, result)
             finally:
                 if transaction["state"] == "starting":
                     transaction["state"] = "interrupted"

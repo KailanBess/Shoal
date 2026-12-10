@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "reviewedDate": "2026-12-10",
+  "buildRun": 48653321018,
+  "buildSource": "ef0c5907e7f95386caced425edaad1ad7b2276a2",
+  "observerSource": "a3c8239f8041ed1a402fd1301912924b62717d02",
+  "image": "shoal-2026.12.10-x86_64.iso",
+  "imageBytes": 4102062080,
+  "imageSha256": "231b6ed63045beb0fb27df45ffd6f2e1500db876d2d5d03090308926e838fbb1",
+  "published": false,
+  "packages": [
+    {
+      "name": "aquarium-shoal",
+      "version": "0.1.0pre1-4",
+      "sha256": "c8a90e3e4378cb777399a4714c0e99e52b8adba7f151221bbba4f278bc62d143",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "aquarium-utilities-runtime-shoal",
+      "version": "0.1.0pre1-3",
+      "sha256": "1dd8647b2cf3b4fef04c722799b2896d3d5ac1c2044edd7066dbbc0b0f87abdc",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "deviceinventory-shoal",
+      "version": "0.1.0pre1-3",
+      "sha256": "58bfc1de27886b916c9253682a8de1be7d1aa170d0f938a736eaac330a5957b9",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "fileorganizer-shoal",
+      "version": "0.1.0pre1-3",
+      "sha256": "551dbbab53d0b22ce7ece73cfc27d3708bad92d74c7fa5a6bb4debcfba7617e1",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "fishbowl-shoal",
+      "version": "1.34.0-3",
+      "sha256": "de1ac41761521bfe10618f0bcbb38975aea2e051e44d3fb42bfa6365697632ff",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "fishnet-shoal",
+      "version": "0.1.0pre1-2",
+      "sha256": "4e4ef6b1b513c74f9cac7156d776f447f30ca59915f28c431616f3a7a694e076",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "fishtank-shoal",
+      "version": "0.1.0pre3-2",
+      "sha256": "590787a19692a14088dfa44438e5df01c20bc3ba991ec23ee756135f2bf94950",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "shoal-installer",
+      "version": "0.1.0pre3-7",
+      "sha256": "9bffa1e541053eef9972044f0150980a072298b9d5b902b971af6c0969022a7e",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "shoal-system",
+      "version": "0.1.0pre3-4",
+      "sha256": "6c23613b4daaf0293635d48380e71f316baf285e34ec120e6a1c733a558df754",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    },
+    {
+      "name": "workspacelauncher-shoal",
+      "version": "0.1.0pre1-3",
+      "sha256": "efa4f890bd470a1c246ba5576632e2cab72f3ad901ef106b2d8234d3b7416444",
+      "actualPackageIdentityVerified": true,
+      "ownerGrantAndScopeVerified": true
+    }
+  ],
+  "runtimePayloadHashes": {
+    "systemWrapper": "e4ee4fe1baa9aa5cd2fa8ffae4c08ac2efb09e518bf540ce68f9ffa37223fa73",
+    "kernelMaintenance": "6dfa2f596e66a6e22606f7c8d86106e1e006e688b8d3d56a9675750ad98d142c",
+    "pacmanHook": "1cd6b70e35aa4daaf673073ac01565ee340b7ed23bcf446728906255975f75dd"
+  },
+  "builderChecks": {
+    "utilities": 55,
+    "managedDependencyAudit": "passed for six restored Linux projects and transitive dependencies; not a complete OS audit",
+    "scope": "Generated data; null media output; not physical audio/video/controller acceptance",
+    "fishnet": 76,
+    "fishtank": 50,
+    "nativeCharacter": 22,
+    "aquarium": 37
+  },
+  "kernelTransition": {
+    "schemaVersion": 1,
+    "reviewedDate": "2026-12-10",
+    "run": 48652820622,
+    "observerSource": "9a11618af5363719d19a426f718bfeb2faacecca",
+    "artifact": 16460778034,
+    "artifactBytes": 29388334,
+    "artifactSha256": "99782b427f4914fa9048104a79aea3d13d16d6765391206e187656142229b281",
+    "originalPublicImage": "shoal-2026.12.02-x86_64.iso",
+    "originalPublicImageSha256": "060c528271baca97f599f7ffb4f6a732e236868607172a40743126e04316de9c",
+    "maintenancePackage": {
+      "file": "shoal-installer-0.1.0pre3-7-any.pkg.tar.zst",
+      "bytes": 17586,
+      "sha256": "e0f50fd5171f9a307929c8cb7173c57ad9d999c45b5bfe423f19398f863cf936",
+      "identity": "shoal-installer 0.1.0pre3-7",
+      "scope": "Explicit package installation on the disposable old-preview VM before native signed repository upgrade; not unchanged-public-image acceptance"
+    },
+    "kernelTransition": {
+      "beforeKernel": "7.3.5-2-cachyos",
+      "afterKernel": "7.3.7-2-cachyos",
+      "changedPackageCount": 125,
+      "scope": "Actual public-preview Calamares VM, native pacman policy and networkless checked reboot; not power-loss or hardware qualification"
+    },
+    "newLtsKernel": "6.18.66-2-cachyos-lts",
+    "retiredOwnedVersions": [
+      "6.18.64-1-cachyos-lts",
+      "7.3.5-2-cachyos"
+    ],
+    "exactInstallerPayloadMatch": {
+      "buildRun": 48653321018,
+      "scope": "All usr payload files including owner license and scope matched byte-for-byte except the separately identified source notice; package/build metadata keep their own identities",
+      "source": "ef0c5907e7f95386caced425edaad1ad7b2276a2",
+      "matchedFiles": 9,
+      "kernelHelperSha256": "6dfa2f596e66a6e22606f7c8d86106e1e006e688b8d3d56a9675750ad98d142c"
+    },
+    "review": {
+      "sevenFinalAppWindows": true,
+      "normalSignaturePolicy": true,
+      "networklessFinalBoot": true,
+      "explicitInstallerAllDone": true,
+      "artifactHash": true,
+      "inventoryUiRecordPersisted": true,
+      "newBlSEntriesAndPayloads": true,
+      "persistentSignedTrustPassed": true
+    },
+    "scope": "Actual public-preview Calamares installation on a new private 40GiB VM disk, explicitly patched with the reviewed owner maintenance package before native signed repository full upgrade. This does not qualify the unchanged public image.",
+    "notQualified": [
+      "Power loss or interrupted transactions",
+      "Kernel rollback across the transition",
+      "Physical hardware/controller/network/audio behavior",
+      "Secure Boot/encryption",
+      "Full source/license/native advisory closure or app feature parity"
+    ]
+  },
+  "sameRunControlled": {
+    "scope": "Controlled extraction, fixture package install/remove/journal, root recovery and paired EFI/root restoration; distinct from actual Calamares",
+    "artifactSha256": "9d8aa287a3d69f0549d70e9e939505c5ac72859a3d29013c81170ba541e2e3e0",
+    "displayReview": "All fourteen restored and paired-restored app windows reviewed",
+    "artifact": 16461562411,
+    "actualStep12": "success"
+  },
+  "pcResources": {
+    "scope": "Diskless networkless KVM, virtio-VGA, after app launch attempts; one observation per profile, no physical minimum or performance-scaling claim",
+    "baseline": {
+      "availableMiB": 2317,
+      "usedMiB": 1582,
+      "userspaceSeconds": 30.671,
+      "artifact": 16461077522,
+      "memoryMiB": 4096,
+      "visibleTotalMiB": 3899,
+      "graphicalTargetUserspaceSeconds": 10.639,
+      "artifactSha256": "1e8cfc78ee12309e8a650de3d6d60398f938a9ee7c127e1e2a3cc4806ce6f5e8",
+      "swapUsedMiB": 28,
+      "kernelSeconds": 2.479,
+      "cpus": 2,
+      "startupSeconds": 33.151
+    },
+    "expanded": {
+      "availableMiB": 6202,
+      "usedMiB": 1721,
+      "userspaceSeconds": 30.656,
+      "artifact": 16461466780,
+      "memoryMiB": 8192,
+      "visibleTotalMiB": 7924,
+      "graphicalTargetUserspaceSeconds": 12.501,
+      "artifactSha256": "be4c6f7711226b59cc3a96fdc559f6c06cbb22d369af743ad5111e0f75b9f1aa",
+      "swapUsedMiB": 0,
+      "kernelSeconds": 2.516,
+      "cpus": 4,
+      "startupSeconds": 33.172
+    },
+    "run": 48655517402
+  },
+  "nativeAdvisoryInventory": {
+    "artifactSha256": "6608bfd5e899e49c466611c6d2b721edbb429b668e397ccbff70902253ebb76b",
+    "withoutFixedBound": 50,
+    "artifact": 16459683507,
+    "atOrAfterRecordedFixedVersion": 557,
+    "completeAudit": false,
+    "exactNamesMatched": 171,
+    "packageCount": 1038,
+    "inventorySha256": "e76d39667f6ad61c281fe4aa4eee490e9e1847cd73f91f298dccd637dd26eba7",
+    "packageNamesWithoutExactMatch": 867,
+    "comparisons": 607,
+    "run": 48655520011,
+    "trackerSha256": "87042b84d203ed7f3ba32ffd93fe13dbd35a06c24bb9099865bf1b157b043554",
+    "trackerSource": "https://security.archlinux.org/all.json",
+    "belowRecordedFixedVersion": 0
+  },
+  "upgradeWrapper": {
+    "packageVersion": "0.1.0pre3-4",
+    "behavior": "A zero pacman exit cannot hide boot validation failure: boot-verification-failed state and exit 74",
+    "regression": "Generated successful package exit plus failed check is asserted; source Linux checks passed"
+  },
+  "observationsPending": [],
+  "allShoalWorkComplete": false,
+  "remainingQualifications": [
+    "FishBowl independent contributor permission and full dependency/source obligations",
+    "Complete native advisory applicability, patch review and frozen/reproducible inputs",
+    "Physical PC/graphics/controller/audio/network and handheld support",
+    "Secure Boot/signing and encryption acceptance",
+    "Power-loss/interrupted upgrades and kernel rollback across versions",
+    "Full seven-app feature parity and product UI game launch/save/controller acceptance"
+  ],
+  "nativeRecovery": {
+    "artifactSha256": "baf4c95e971dd343869466b4eb0c1615518fe44f70e29831793657ad932d77d2",
+    "newMaintenanceReadOnlyCheck": "passed on first boot, disk-only reboot and native-restored boot",
+    "restore": {
+      "checkpoint": "20261210T220949Z-14ed3296bff0",
+      "restoredBootFiles": 14,
+      "wrongConfirmationUnchanged": true,
+      "previousRootPreserved": true,
+      "journalState": "complete",
+      "postCheckpointHomePreserved": true
+    },
+    "run": 48655511097,
+    "artifact": 16461714420,
+    "receipt": "root-owned 0600, expected installer 0.1.0pre3-7/system 0.1.0pre3-4, verified boot payloads and unique persistent keyring",
+    "artifactBytes": 44572587,
+    "reboot": {
+      "bootId": "583eed8d-24e1-4281-a6c1-c5508ea68eef",
+      "kernel": "7.3.7-2-cachyos",
+      "bootFiles": 14,
+      "packageDatabase": "unchanged",
+      "postCheckpointHome": "preserved"
+    },
+    "displayReview": "Explicit All done, seven restored actual app windows and persisted Inventory UI record reviewed"
+  },
+  "sameRunUefi": {
+    "run": 48653321018,
+    "outcome": "failed-test-dependency-not-accepted",
+    "sourceFix": "Install tesseract-ocr in preview-iso observer job; independent retained-image observation 48660895334 requested with the existing correct dependency",
+    "job": 149553927660,
+    "reason": "Observer runner lacked tesseract; image build job and same-run controlled installation passed"
+  },
+  "nativeUpgrade": {
+    "changedPackages": [
+      "zlib-ng-compat 2.3.3-2"
+    ],
+    "artifact": 16463096274,
+    "run": 48655511647,
+    "artifactBytes": 47104921,
+    "removedPackages": [
+      "zlib 1:1.4-1"
+    ],
+    "kernelTransitionObserved": false,
+    "kernel": "7.3.7-2-cachyos",
+    "checks": "Protected completion receipt, read-only kernel maintenance, persistent signed trust and normal signature policy passed on installed boots",
+    "artifactSha256": "4155eed260c8e14ce3cfa110bf565cda7e6ff2942d9986defe0e63f1f0a9feb7",
+    "displayReview": "Explicit All done, all seven final app windows and persisted Inventory UI record reviewed"
+  },
+  "maintenanceBundle": {
+    "entries": 6,
+    "scope": "Owner integration packages and license/scope/instructions/hashes; disposable currently booting supported preview VM, not physical qualification or an emergency repair for an unbootable system",
+    "bytes": 46998,
+    "file": "Shoal-maintenance-preview3.zip",
+    "entryBytesVerified": true,
+    "sha256": "9bb5d18fc813330fd6e3a93fa449f2e30fd4a8950a41a68ec98d2dc0509778eb"
+  },
+  "retainedUefi": {
+    "artifactSha256": "7155c0ddb122164cfb8692becc7691b8009339f6e108b249248061ce752dba9b",
+    "review": "Desktop, all seven actual app windows and eight visibly completed diagnostics reviewed",
+    "observerSource": "e2fba1372e5f07dc5409b2b549b752b44092c255",
+    "fixture": "Diskless networkless KVM UEFI, 8192MiB, 2 CPU, virtio-vga",
+    "journalLimits": [
+      "Host TDX unavailable",
+      "Blacklisted pcspkr",
+      "Networkless time-sync wait failed",
+      "KWin output configuration EACCESS recorded during observer VT diagnostics"
+    ],
+    "artifact": 16463663895,
+    "artifactBytes": 2783032,
+    "run": 48660895334,
+    "scope": "Reused exact final image; no installed-system or physical-hardware claim and no error-free journal claim"
+  }
+}

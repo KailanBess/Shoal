@@ -13,9 +13,27 @@ directory=/var/lib/shoal-calamares-check
 [[ -d $directory && ! -L $directory && $(stat -c '%U' "$directory") == root ]]
 pacman --query > "$directory/packages-before-online.txt"
 shoal-system checkpoint
+if [[ -f $directory/kernel-maintenance-package.json ]]; then
+    python - <<'PY'
+import hashlib, json, pathlib, stat, subprocess
+root=pathlib.Path('/var/lib/shoal-calamares-check')
+record=json.loads((root/'kernel-maintenance-package.json').read_text())
+assert record['file']=='shoal-installer-0.1.0pre3-7-any.pkg.tar.zst' and record['identity']=='shoal-installer 0.1.0pre3-7'
+package=root/record['file']; metadata=package.lstat()
+assert stat.S_ISREG(metadata.st_mode) and metadata.st_uid==0 and 0<metadata.st_size<1024*1024
+assert metadata.st_size==record['bytes'] and hashlib.sha256(package.read_bytes()).hexdigest()==record['sha256']
+identity=subprocess.run(['/usr/bin/pacman','--query','--file',str(package)],capture_output=True,text=True,check=True).stdout.strip()
+assert identity==record['identity']
+subprocess.run(['/usr/bin/pacman','--upgrade','--noconfirm',str(package)],check=True)
+print('SHOAL_KERNEL_MAINTENANCE_PACKAGE_INSTALLED='+json.dumps(record),flush=True)
+PY
+fi
 # No repository, trust or package-policy overrides. This unattended fixture
 # supplies the transaction confirmation only within its new private VM.
 timeout 1800 pacman --sync --refresh --sysupgrade --noconfirm
+if [[ -f $directory/kernel-maintenance-package.json ]]; then
+    /usr/lib/shoal-installer/refresh-kernels --check
+fi
 pacman --database --check
 pacman --query > "$directory/packages-after-online.txt"
 python - <<'PY'
