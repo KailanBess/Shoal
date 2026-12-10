@@ -1,4 +1,5 @@
 export const IMAGE_INPUTS = Object.freeze([
+  'LICENSE', 'LICENSING.md', 'scripts/audit-managed-dependencies.mjs',
   'config/source-lock.json', 'config/preview.json', 'desktop', 'src', 'packages',
   'config/installer-upstream.json', 'config/installed-required-packages.json',
   'scripts/bootstrap-builder.sh', 'scripts/build-preview.sh', 'scripts/stage-preview.mjs',
@@ -17,3 +18,4 @@ export function verifyImageSource(buildSource, tagSource, mainSource, git) {
   git(['merge-base', '--is-ancestor', tagSource, mainSource]);
   git(['diff', '--quiet', buildSource, tagSource, '--', ...IMAGE_INPUTS]);
 }
+

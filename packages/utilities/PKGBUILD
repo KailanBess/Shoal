@@ -2,11 +2,11 @@
 pkgbase=aquarium-utilities-shoal
 pkgname=('aquarium-utilities-runtime-shoal' 'fileorganizer-shoal' 'deviceinventory-shoal' 'workspacelauncher-shoal')
 pkgver=0.1.0pre1
-pkgrel=2
+pkgrel=3
 pkgdesc='Native Aquarium family Linux utilities'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
-license=('LicenseRef-Shoal-owner-review-pending')
+license=('MIT')
 makedepends=('dotnet-sdk>=10')
 options=('!strip' '!debug')
 source=()
@@ -31,6 +31,8 @@ package_aquarium-utilities-runtime-shoal() {
   cp -a "$srcdir/publish/." "$pkgdir/usr/lib/aquarium-utilities/"
   install -Dm644 "$startdir/source/src/Aquarium.Linux/Assets/Aquarium.ico" "$pkgdir/usr/share/pixmaps/aquarium-utilities.ico"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -Dm644 "$startdir/OWNER-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/OWNER-LICENSE.txt"
+  install -Dm644 "$startdir/LICENSING.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSING.md"
   install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
   cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
 }
@@ -39,6 +41,8 @@ _utility() {
   printf '#!/bin/sh\nexec /usr/lib/aquarium-utilities/Shoal.Utilities %s "$@"\n' "$2" > "$pkgdir/usr/bin/$1"
   chmod 755 "$pkgdir/usr/bin/$1"
   install -Dm644 "$startdir/source/desktop/$1.desktop" "$pkgdir/usr/share/applications/$1.desktop"
+  install -Dm644 "$startdir/OWNER-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/OWNER-LICENSE.txt"
+  install -Dm644 "$startdir/LICENSING.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSING.md"
 }
 package_fileorganizer-shoal() {
   pkgdesc='File Organizer: reviewed moves, browsing, comparisons and recovery journals'

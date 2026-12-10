@@ -32,7 +32,7 @@ public sealed class MpvSession : IAsyncDisposable
     {
         if (!Path.IsPathFullyQualified(socketPath) || Encoding.UTF8.GetByteCount(socketPath) >= 100) throw new IOException("The local player socket path is invalid or too long.");
         var start = new ProcessStartInfo("/usr/bin/mpv") { UseShellExecute = false, RedirectStandardError = true, RedirectStandardOutput = true };
-        foreach (string arg in new[] { "--no-config", "--load-scripts=no", "--ytdl=no", "--idle=yes", "--keep-open=yes", "--force-window=immediate", "--no-terminal", "--title=FishNet Player", "--input-ipc-server=" + socketPath }) start.ArgumentList.Add(arg);
+        foreach (string arg in new[] { "--no-config", "--load-scripts=no", "--ytdl=no", "--access-references=no", "--autoload-files=no", "--idle=yes", "--keep-open=yes", "--force-window=immediate", "--no-terminal", "--title=FishNet Player", "--input-ipc-server=" + socketPath }) start.ArgumentList.Add(arg);
         if (nullOutputs) { start.ArgumentList.Add("--ao=null"); start.ArgumentList.Add("--vo=null"); }
         return start;
     }

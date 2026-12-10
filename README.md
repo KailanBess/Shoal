@@ -2,6 +2,8 @@
 
 Your games. One current.
 
+Owner-written code is available under the [MIT license](LICENSE), within the [licensing scope](LICENSING.md). Independent contributions and third-party material retain their own terms.
+
 **Development download:** [Shoal OS 0.1.0-preview.3](https://github.com/KailanBess/Shoal/releases/tag/v0.1.0-preview.3). Includes all seven native apps and the standard pacman command line. Download every numbered ISO part and follow the [verified joining instructions](docs/DOWNLOAD.md). All forty public asset identities and bytes passed verification. This is an unsigned development preview for the documented VM scenarios; physical hardware and Secure Boot remain unqualified.
 
 Shoal OS is a fish-themed Linux gaming distribution in development for PCs and handhelds, centered on emulation and the Aquarium app family.

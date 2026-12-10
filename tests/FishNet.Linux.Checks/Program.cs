@@ -72,6 +72,9 @@ try
     Check(!ProfileRepair.Pending(repairRoot) && repair.Before.All(p => File.ReadAllBytes(Path.Combine(repairRoot, p.Key)).SequenceEqual(p.Value)), "explicit recognized-state recovery restores exact originals");
     if (OperatingSystem.IsLinux())
     {
+        var timeoutWatch = System.Diagnostics.Stopwatch.StartNew();
+        await Refuses(() => NativeProcess.Run("/usr/bin/python3", ["-c", "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c','import time; time.sleep(20)']); time.sleep(20)"], TimeSpan.FromMilliseconds(500), default), "native tool timeout cancels a child holding inherited output pipes");
+        Check(timeoutWatch.Elapsed < TimeSpan.FromSeconds(5), "decoder timeout returns promptly instead of waiting for inherited pipe handles");
         await using (var player = new MpvSession(true))
         {
             await player.Start(); var idle = await player.Snapshot(); Check(idle.Idle == true && idle.Duration == null, "real backend distinguishes idle and unknown duration");
@@ -92,6 +95,20 @@ try
             await Refuses(() => player.Volume(double.NaN), "invalid volume refused");
             await Refuses(() => player.PlayRadio("http://example.invalid"), "radio refuses insecure address without connection");
             await player.Stop();
+            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+                string disguised = Path.Combine(root, "hidden-playlist.mp3");
+                await File.WriteAllTextAsync(disguised, $"#EXTM3U\nhttp://127.0.0.1:{port}/must-not-be-requested.wav\n");
+                await player.PlayLocal(disguised, 0);
+                snapshot = await player.Snapshot();
+                for (int i = 0; i < 50 && snapshot.Error == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
+                Check(snapshot.Error != null && !listener.Pending(), "a disguised local playlist is refused without connecting to its hidden network target");
+                await player.Stop();
+            }
+            finally { listener.Stop(); }
             string damaged = Path.Combine(root, "damaged.wav"); File.WriteAllText(damaged, "not a wave"); await player.PlayLocal(damaged, 0);
             snapshot = await player.Snapshot(); for (int i = 0; i < 50 && snapshot.Error == null; i++) { await Task.Delay(100); snapshot = await player.Snapshot(); }
             Check(!string.IsNullOrEmpty(snapshot.Error), "decoder failure retained as actual error");
@@ -161,3 +178,4 @@ try
     Console.WriteLine($"Passed {checks} FishNet Linux checks. Generated local media only; null audio/video output is not physical playback acceptance.");
 }
 finally { Directory.Delete(root, true); }
+

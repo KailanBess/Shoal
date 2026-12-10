@@ -25,6 +25,7 @@ Implementation status: 2026-12-02. Checked items qualify only their stated scope
 - [x] Add source-lock validation, regression tests and a read-only source-check workflow.
 - [x] Retain component-specific notices and exact integration source metadata/archives; see [third-party records](THIRD-PARTY.md).
 - [ ] Complete the full corresponding-source audit and freeze dynamic package inputs before claiming full audit/reproducibility.
+- [x] Record the owner's MIT choice for code they own and include its grant/scope in new package builds. Independent contributions and existing public image metadata retain their own identities and terms.
 - [x] Validate a disposable Linux builder; record capacity and privileges.
 - [x] Build an unchanged upstream baseline and review its stock UEFI desktop.
 - [x] Record source/package/repository inputs and baseline hashes.

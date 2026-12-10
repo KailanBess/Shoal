@@ -25,6 +25,10 @@ loop=$(losetup --find --show build/loop-test.img)
 losetup -d "$loop"
 node scripts/validate-foundation.mjs .cache/cachyos-live-iso
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));const cp=require("child_process");if(cp.execFileSync("git",["-C",".cache/fishbowl","rev-parse","HEAD"],{encoding:"utf8"}).trim()!==c.fishbowl.commit)throw Error("FishBowl source mismatch");'
+if [[ $kind == shoal ]]; then
+    node scripts/audit-managed-dependencies.mjs
+    cp reports/security/managed-dependency-audit.json build/reports/managed-dependency-audit.json
+fi
 cp config/source-lock.json config/preview.json build/reports/
 git rev-parse HEAD > build/reports/shoal-source.txt
 pacman -Q > build/reports/builder-packages.txt
@@ -73,6 +77,10 @@ bsdtar -xOf "${installer_preflight[0]}" .PKGINFO > build/reports/preflight-insta
 
 # Only the source package build runs as an unprivileged account. It has no sudo
 # permission, workflow token or access to host files outside this container mount.
+owner_license() {
+    git show HEAD:LICENSE > "$1/OWNER-LICENSE.txt"
+    git show HEAD:LICENSING.md > "$1/LICENSING.md"
+}
 useradd --create-home --user-group shoal-build
 mkdir -p build/fishbowl build/packages
 cp packages/fishbowl/PKGBUILD build/fishbowl/
@@ -84,6 +92,7 @@ python scripts/apply-fishbowl-corner.py build/fishbowl/source /work --references
 cp build/fishbowl/source/SHOAL-CORNER-OVERLAY.json build/reports/fishbowl-corner-overlay.json
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/fishbowl/SOURCE-NOTICE.txt",`FishBowl source: ${c.fishbowl.repository}\nCommit: ${c.fishbowl.commit}\nDevelopment build for the source owner. Redistribution/license review remains open.\nThird-party runtime and Avalonia notices remain in the published payload.\n`);'
 printf 'Native corner overlay: exact Shoal commit %s, patches/fishbowl and src/FishBowl.Corner.Core. Pinned FishBowl base above is retained; this package includes reviewed Shoal source changes.\n' "$(git rev-parse HEAD)" >> build/fishbowl/SOURCE-NOTICE.txt
+owner_license build/fishbowl
 chown -R shoal-build:shoal-build build/fishbowl
 runuser -u shoal-build -- bash -c 'cd /work/build/fishbowl && makepkg --noconfirm --nodeps'
 mapfile -t packages < <(find build/fishbowl -maxdepth 1 -type f -name 'fishbowl-shoal-*.pkg.tar.zst')
@@ -97,6 +106,7 @@ cp packages/aquarium/PKGBUILD packages/aquarium/pacman-query.conf desktop/aquari
 cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/aquarium/
 git archive HEAD src tests/Aquarium.Linux.Checks | tar -x -C build/aquarium/source
 node -e 'const fs=require("fs");const cp=require("child_process");const sha=cp.execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();fs.writeFileSync("build/aquarium/SOURCE-NOTICE.txt",`Shoal source: https://github.com/KailanBess/Shoal\nCommit: ${sha}\nAquarium Linux is an initial native subset, not Windows feature parity.\nOriginal icon reference is recorded in config/preview.json.\nOwner and dependency redistribution review remains open.\n`);'
+owner_license build/aquarium
 chown -R shoal-build:shoal-build build/aquarium
 runuser -u shoal-build -- bash -c 'cd /work/build/aquarium && makepkg --noconfirm --nodeps'
 mapfile -t aquarium_packages < <(find build/aquarium -maxdepth 1 -type f -name 'aquarium-shoal-*.pkg.tar.zst')
@@ -109,6 +119,7 @@ mkdir -p build/fishnet/source
 cp packages/fishnet/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishnet/
 git archive HEAD src tests/FishNet.Linux.Checks desktop packages/fishnet | tar -x -C build/fishnet/source
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nNative FishNet Linux; separate replaceable managed dependencies and matching TagLib source/notices are retained.\n' "$(git rev-parse HEAD)" > build/fishnet/SOURCE-NOTICE.txt
+owner_license build/fishnet
 chown -R shoal-build:shoal-build build/fishnet
 runuser -u shoal-build -- bash -c 'cd /work/build/fishnet && makepkg --noconfirm --nodeps'
 mapfile -t fishnet_packages < <(find build/fishnet -maxdepth 1 -type f -name 'fishnet-shoal-*.pkg.tar.zst')
@@ -121,6 +132,7 @@ mkdir -p build/utilities/source
 cp packages/utilities/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/utilities/
 git archive HEAD src tests desktop | tar -x -C build/utilities/source
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nNative File Organizer, Device Inventory and Workspace Launcher.\nRetained component notices do not assert complete Windows feature parity.\n' "$(git rev-parse HEAD)" > build/utilities/SOURCE-NOTICE.txt
+owner_license build/utilities
 chown -R shoal-build:shoal-build build/utilities
 runuser -u shoal-build -- bash -c 'cd /work/build/utilities && makepkg --noconfirm --nodeps'
 for package_name in aquarium-utilities-runtime-shoal fileorganizer-shoal deviceinventory-shoal workspacelauncher-shoal; do
@@ -136,6 +148,7 @@ git show HEAD:desktop/shoal-recovery.py > build/system/shoal-recovery.py
 git show HEAD:desktop/shoal-session.py > build/system/shoal-session.py
 git show HEAD:desktop/shoal-session.desktop > build/system/shoal-session.desktop
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nInstalled-system checkpoint and reviewed upgrade helper. Standard Python library dependencies retain Python licensing.\n' "$(git rev-parse HEAD)" > build/system/SOURCE-NOTICE.txt
+owner_license build/system
 chown -R shoal-build:shoal-build build/system
 runuser -u shoal-build -- bash -c 'cd /work/build/system && makepkg --noconfirm --nodeps'
 mapfile -t system_packages < <(find build/system -maxdepth 1 -type f -name 'shoal-system-*.pkg.tar.zst')
@@ -146,6 +159,7 @@ mkdir -p build/fishtank/source
 cp packages/fishtank/PKGBUILD scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishtank/
 git archive HEAD src tests desktop | tar -x -C build/fishtank/source
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nFishTank native Linux edition. Windows reference/icon origin: FishTank ad2d92319c19ac6d142b12849b1476fe0f457bfa; packages/fishtank/REFERENCE.json. No Windows-protected credential migration.\n' "$(git rev-parse HEAD)" > build/fishtank/SOURCE-NOTICE.txt
+owner_license build/fishtank
 chown -R shoal-build:shoal-build build/fishtank
 runuser -u shoal-build -- bash -c 'cd /work/build/fishtank && makepkg --noconfirm --nodeps'
 mapfile -t fishtank_packages < <(find build/fishtank -maxdepth 1 -type f -name 'fishtank-shoal-*.pkg.tar.zst')
@@ -156,6 +170,7 @@ mkdir -p build/installer/source
 cp packages/installer/PKGBUILD build/installer/
 git archive HEAD desktop config | tar -x -C build/installer/source
 printf 'Shoal source: https://github.com/KailanBess/Shoal\nCommit: %s\nOffline installer integration; Calamares and its configuration retain their own notices. Original configuration fixtures are CC0-1.0 and preserve SPDX headers.\n' "$(git rev-parse HEAD)" > build/installer/SOURCE-NOTICE.txt
+owner_license build/installer
 chown -R shoal-build:shoal-build build/installer
 runuser -u shoal-build -- bash -c 'cd /work/build/installer && makepkg --noconfirm --nodeps'
 mapfile -t installer_packages < <(find build/installer -maxdepth 1 -type f -name 'shoal-installer-*.pkg.tar.zst')
