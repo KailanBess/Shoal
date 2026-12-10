@@ -21,7 +21,7 @@ public static class NativeProcess
         async Task<string> Read(StreamReader reader)
         {
             var output = new StringBuilder(); var buffer = new char[4096]; int count;
-            while ((count = await reader.ReadAsync(buffer)) != 0)
+            while ((count = await reader.ReadAsync(buffer.AsMemory(), timeout.Token)) != 0)
             { int keep = Math.Min(count, 65536 - output.Length); if (keep > 0) output.Append(buffer, 0, keep); if (keep != count) truncated = true; }
             return output.ToString();
         }
@@ -32,8 +32,10 @@ public static class NativeProcess
         try { await process.WaitForExitAsync(timeout.Token); }
         catch
         {
-            if (!process.HasExited) process.Kill(false);
-            await process.WaitForExitAsync(CancellationToken.None); await Task.WhenAll(stdout, stderr); try { await feed; } catch (Exception) { } throw;
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            await process.WaitForExitAsync(CancellationToken.None);
+            try { await Task.WhenAll(stdout, stderr, feed); } catch (Exception) { }
+            throw;
         }
         try { await feed; } catch (IOException) when (process.HasExited) { } // a decoder may intentionally stop reading after its selected frame
         return new(process.ExitCode, await stdout, await stderr, truncated);
@@ -61,7 +63,7 @@ public static class MediaConversion
         {
             using (var reserve = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            var args = new List<string> { "--fsize=1073741824", "--cpu=1800", "--", "/usr/bin/ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file,pipe", "-i", source };
+            var args = new List<string> { "--as=2147483648", "--fsize=1073741824", "--cpu=1800", "--", "/usr/bin/ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-max_alloc", "134217728", "-threads", "2", "-protocol_whitelist", "file,pipe", "-i", source };
             if (format is MediaFormat.Mp3 or MediaFormat.Wav or MediaFormat.M4a or MediaFormat.Flac)
             {
                 string encoder = format switch { MediaFormat.Wav => "pcm_s16le", MediaFormat.Mp3 => "libmp3lame", MediaFormat.M4a => "aac", _ => "flac" };
@@ -70,7 +72,7 @@ public static class MediaConversion
             }
             else if (format == MediaFormat.Wmv) args.AddRange(["-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "wmv2", "-c:a", "wmav2", "-ar", "44100", "-b:a", "128k", "-f", "asf"]);
             else args.AddRange(["-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", "-f", "mp4"]);
-            args.AddRange(["-y", temporary]); // only our uniquely reserved temporary output
+            args.AddRange(["-threads", "2", "-y", temporary]); // only our uniquely reserved temporary output
             var conversion = await NativeProcess.Run("/usr/bin/prlimit", args, TimeSpan.FromMinutes(30), token);
             if (conversion.ExitCode != 0) throw new IOException("Conversion failed; source and prior destination were preserved. Native tool: " + conversion.Error);
             if (new FileInfo(Paths.Regular(temporary)).Length == 0) throw new IOException("The native converter produced no output.");
@@ -90,3 +92,4 @@ public static class MediaConversion
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 }
+

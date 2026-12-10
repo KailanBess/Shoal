@@ -72,6 +72,9 @@ try
     Check(!ProfileRepair.Pending(repairRoot) && repair.Before.All(p => File.ReadAllBytes(Path.Combine(repairRoot, p.Key)).SequenceEqual(p.Value)), "explicit recognized-state recovery restores exact originals");
     if (OperatingSystem.IsLinux())
     {
+        var timeoutWatch = System.Diagnostics.Stopwatch.StartNew();
+        await Refuses(() => NativeProcess.Run("/usr/bin/python3", ["-c", "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c','import time; time.sleep(20)']); time.sleep(20)"], TimeSpan.FromMilliseconds(500), default), "native tool timeout cancels a child holding inherited output pipes");
+        Check(timeoutWatch.Elapsed < TimeSpan.FromSeconds(5), "decoder timeout returns promptly instead of waiting for inherited pipe handles");
         await using (var player = new MpvSession(true))
         {
             await player.Start(); var idle = await player.Snapshot(); Check(idle.Idle == true && idle.Duration == null, "real backend distinguishes idle and unknown duration");
@@ -175,3 +178,4 @@ try
     Console.WriteLine($"Passed {checks} FishNet Linux checks. Generated local media only; null audio/video output is not physical playback acceptance.");
 }
 finally { Directory.Delete(root, true); }
+
