@@ -70,7 +70,7 @@
     "matchedPackageNames": 171,
     "noFixedBound": 50
   },
-  "publishedPreviewKernelTransition": "Separate qualification in PR33; not established by this candidate upgrade, whose kernel was unchanged",
+  "publishedPreviewKernelTransition": "Failed in run 48640071668: kernel packages updated from 7.3.5 to 7.3.7 but old BLS payloads remained selected; next boot could not mount /boot",
   "allShoalWorkComplete": false,
   "remainingQualifications": [
     "FishBowl independent contributor license grant and dependency/source obligations",
@@ -114,5 +114,13 @@
     },
     "run": 48640785832,
     "scope": "Diskless networkless live KVM/virtio-VGA VMs, after app launch attempts; completed diagnostic markers and actual frames reviewed; one observation per profile, not a minimum-hardware or performance-scaling claim"
+  },
+  "knownKernelUpgradeDefect": {
+    "failureRun": 48640071668,
+    "fix": "Installer maintenance hook and patched public-preview regression in PR33; fresh fixed image requested",
+    "affected": "Public December 2 image and December 10 candidate with installer <=0.1.0pre3-6",
+    "failureArtifactSha256": "aca7fd7745df4f06756d2bb75c70e742da40005318f4cb4f5f22b39c6736d0e8",
+    "fixedByThisImage": false,
+    "failureArtifact": 16456661455
   }
 }
