@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "reviewedDate": "2026-12-10",
+  "buildRun": 48633983349,
+  "buildSource": "bb7371c2c348032b7e7fa845fb2c98081f6e12d3",
+  "image": "shoal-2026.12.10-x86_64.iso",
+  "imageBytes": 4102062080,
+  "imageSha256": "4d7e878e1eb61f2fa478dd6585be4332de428a3ecd8945ff15e1e5020d0df194",
+  "published": false,
+  "sourceSecurityFixesMerged": true,
+  "customPackageIdentityAndOwnerGrantCount": 10,
+  "managedDependencyAudit": "passed for six Linux projects and transitive NuGet dependencies in the actual image build",
+  "nativeRecovery": {
+    "displayReview": "Explicit Calamares All done, seven restored owned app windows and persisted Inventory UI record reviewed",
+    "installationReceipt": "root-owned 0600, nine expected packages, verified boot payloads and unique persistent keyring",
+    "run": 48636352386,
+    "artifactSha256": "d359ed4f0ba488fcb111aac163859791f089b502f1a9e681b2569ac7522484c1",
+    "artifactBytes": 45057703,
+    "observerSource": "e10d1d5ebfc9dece3e60636243b1a2144642c3bb",
+    "reboot": {
+      "bootId": "32a585b4-7f98-4c03-bc91-f5e32e33f5c5",
+      "kernel": "7.3.7-2-cachyos",
+      "bootFiles": 14,
+      "packageDatabase": "unchanged",
+      "postCheckpointHome": "preserved"
+    },
+    "artifact": 16454741609,
+    "restore": {
+      "checkpoint": "20261210T202853Z-cb51db953d61",
+      "restoredBootFiles": 14,
+      "wrongConfirmationUnchanged": true,
+      "previousRootPreserved": true,
+      "journalState": "complete",
+      "postCheckpointHomePreserved": true
+    }
+  },
+  "onlineUpgrade": {
+    "transaction": {
+      "schemaVersion": 1,
+      "transaction": "native pacman full upgrade",
+      "beforeRunningKernel": "7.3.7-2-cachyos",
+      "expectedKernel": "7.3.7-2-cachyos",
+      "changedPackages": [
+        "zlib-ng-compat 2.3.3-2"
+      ],
+      "removedOrReplacedPackages": [
+        "zlib 1:1.4-1"
+      ],
+      "kernelTransitionAvailable": false,
+      "scope": "private NAT-connected VM; unchanged production signature policy"
+    },
+    "run": 48636885369,
+    "artifact": 16453189344,
+    "reboot": {
+      "kernel": "7.3.7-2-cachyos",
+      "kernelTransitionObserved": false,
+      "changedPackageCount": 1
+    },
+    "artifactBytes": 49006326,
+    "displayReview": "Explicit All done and seven final app windows/persisted Inventory record reviewed",
+    "artifactSha256": "5ec2f564e58e5707917e9681d01613e0765499d23007895d3a3a3011737dbbb6"
+  },
+  "nativeAdvisoryInventory": {
+    "packageCount": 1038,
+    "completeAudit": false,
+    "packageNamesWithoutExactMatch": 867,
+    "run": 48641287117,
+    "packageAdvisoryComparisons": 607,
+    "atOrAfterRecordedFixedVersion": 557,
+    "matchedPackageNames": 171,
+    "noFixedBound": 50
+  },
+  "publishedPreviewKernelTransition": "Failed in run 48640071668: kernel packages updated from 7.3.5 to 7.3.7 but old BLS payloads remained selected; next boot could not mount /boot",
+  "allShoalWorkComplete": false,
+  "remainingQualifications": [
+    "FishBowl independent contributor license grant and dependency/source obligations",
+    "Complete native-package advisory applicability and source/patch review",
+    "Frozen inputs and reproducible build qualification",
+    "Physical PC/controller/graphics/audio/network and handheld acceptance",
+    "Secure Boot/signing and encryption acceptance",
+    "Power-loss/interrupted-upgrade qualification",
+    "Full seven-app feature parity and product UI game launch/save/controller acceptance"
+  ],
+  "pcResources": {
+    "baseline": {
+      "artifact": 16456106554,
+      "usedMiB": 1592,
+      "artifactSha256": "0ac131d5fb38a4e74734d9e977a6efa799ce8a3cbc5710d9d0e9c8ed386ecdb4",
+      "startupSeconds": 33.175,
+      "kernelSeconds": 2.486,
+      "visibleTotalMiB": 3899,
+      "swapUsedMiB": 33,
+      "memoryMiB": 4096,
+      "availableMiB": 2306,
+      "cpus": 2,
+      "userspaceSeconds": 30.688,
+      "graphicalTargetUserspaceSeconds": 12.378
+    },
+    "observerSource": "c1e15e031feea08c470999c3c98d752ed10553bb",
+    "diagnosticNotes": "Networkless boot recorded time-sync wait failure; host TDX unavailability and intentional pcspkr blacklist messages also present. No error-free-journal or physical support claim.",
+    "expanded": {
+      "artifact": 16453594893,
+      "usedMiB": 1681,
+      "artifactSha256": "5613f930ac8387023c5aa0687c70b202c830bb9aebe31630ece78ba0946d8fa6",
+      "startupSeconds": 33.982,
+      "kernelSeconds": 2.935,
+      "visibleTotalMiB": 7925,
+      "swapUsedMiB": 0,
+      "memoryMiB": 8192,
+      "availableMiB": 6244,
+      "cpus": 4,
+      "userspaceSeconds": 31.046,
+      "graphicalTargetUserspaceSeconds": 18.622
+    },
+    "run": 48640785832,
+    "scope": "Diskless networkless live KVM/virtio-VGA VMs, after app launch attempts; completed diagnostic markers and actual frames reviewed; one observation per profile, not a minimum-hardware or performance-scaling claim"
+  },
+  "knownKernelUpgradeDefect": {
+    "failureRun": 48640071668,
+    "fix": "Installer maintenance hook and patched public-preview regression in PR33; fresh fixed image requested",
+    "affected": "Public December 2 image and December 10 candidate with installer <=0.1.0pre3-6",
+    "failureArtifactSha256": "aca7fd7745df4f06756d2bb75c70e742da40005318f4cb4f5f22b39c6736d0e8",
+    "fixedByThisImage": false,
+    "failureArtifact": 16456661455
+  }
+}

@@ -1,6 +1,20 @@
 # Measured development build record
 
-Updated 2026-12-02. The public release is preview.3, with actual public-byte verification recorded below. The results below qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.
+Updated 2026-12-10. The public release is preview.3; the newer security candidate below is unpublished. Results qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.
+
+## Security candidate: fresh image and actual installer recovery
+
+**Subsequent kernel-transition failure:** run 48640071668 upgraded the exact public December 2 image from kernel packages 7.3.5 to 7.3.7, but its boot entries/payloads remained at 7.3.5 and the reboot failed to mount `/boot`. Installer `0.1.0pre3-6` in the candidate below also predates the required maintenance hook. The successful unchanged-kernel transaction below must not be used to clear that defect. PR33 adds a product package fix, an explicitly patched-public-preview regression and a fresh build; those later results have their own identities.
+
+[Build 48633983349](https://github.com/KailanBess/Shoal/actions/runs/48633983349), source `bb7371c2c348032b7e7fa845fb2c98081f6e12d3`, produced `shoal-2026.12.10-x86_64.iso`: 4,102,062,080 bytes, SHA-256 `4d7e878e1eb61f2fa478dd6585be4332de428a3ecd8945ff15e1e5020d0df194`. Its image inputs match the merged hardening source. Same-run controlled installation/recovery and UEFI checks passed. All ten actual custom package identities, digests and owner-license/scope files were independently checked. The build audited all six native managed projects and their transitive NuGet dependencies. This does not establish complete OS/dependency security.
+
+[Actual Calamares recovery 48636352386](https://github.com/KailanBess/Shoal/actions/runs/48636352386) passed on a new private 40 GiB disk. Reviewed frames show explicit **All done**, seven restored app windows and the persisted Inventory UI record. The protected completion receipt has the nine expected package identities, verified boot payloads and a unique persistent truststore. Deliberate root/EFI damage was restored using the packaged product and 14 boot files; incorrect confirmation left the disk unchanged, the previous root and later home data were preserved, and the final disk-only networkless reboot passed data/package/trust checks. This is bounded native restore, not power-loss atomicity.
+
+[Native full upgrade 48636885369](https://github.com/KailanBess/Shoal/actions/runs/48636885369) replaced `zlib 1:1.4-1` with `zlib-ng-compat 2.3.3-2` under unchanged package signature policy. Reviewed final app/Inventory frames and networkless reboot checks passed. The kernel stayed `7.3.7-2-cachyos`; this run does not qualify a kernel transition.
+
+[Corrected resource observation 48640785832](https://github.com/KailanBess/Shoal/actions/runs/48640785832) reused the same image in diskless networkless KVM/virtio-VGA VMs. Each diagnostic waits for a visibly rendered completion marker; typing or an early screenshot alone cannot complete it. The 4 GiB/2-CPU fixture reported 1,592 MiB used, 2,306 MiB available and 33 MiB swap used; the 8 GiB/4-CPU fixture reported 1,681 MiB used, 6,244 MiB available and no swap use. System startup was 33.175/33.982 seconds respectively; graphical targets were reached after 12.378/18.622 seconds of userspace. These are individual VM observations after app-launch attempts, not physical minimum or performance-scaling claims. The networkless journal includes a failed time-sync wait plus unavailable host TDX/blacklisted pcspkr messages; no error-free-journal claim is made.
+
+The [candidate receipt](evidence/security-candidate-review.json) records hashes, fixtures and remaining qualifications. The [native advisory inventory](evidence/security-candidate-native-advisory-review.json) retains 50 missing fixed bounds and 867 package names without exact tracker matches as review work. FishBowl independent contributor permissions, full source/patch obligations and frozen/reproducible inputs remain unresolved. No new ISO is published by these checks; the existing public ISO does not contain the later source fixes.
 
 ## Published preview.3 and public bytes
 

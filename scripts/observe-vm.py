@@ -92,6 +92,30 @@ def capture(qmp, output, name, result):
     result["frames"].append(filename.with_suffix(".png").name)
 
 
+def diagnostic_done(text, marker):
+    # The typed echo command must not count as its own completion evidence.
+    return any(line.strip() == marker for line in text.splitlines())
+
+
+def capture_diagnostic(qmp, process, output, name, command, marker, result):
+    send_key(qmp, 'ctrl', 'l')
+    type_command(qmp, command)
+    type_command(qmp, 'echo ' + marker)
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        time.sleep(3)
+        capture(qmp, output, name, result)
+        text = subprocess.run(['tesseract', str(output / (name + '.png')), 'stdout', '--psm', '6'],
+                              capture_output=True, text=True, check=True, timeout=30).stdout
+        (output / (name + '.txt')).write_text(text, encoding='utf-8')
+        if diagnostic_done(text, marker):
+            result.setdefault('diagnosticCompletion', {})[name] = 'visible-command-completed'
+            return
+        if process.poll() is not None:
+            raise RuntimeError('VM exited before diagnostic completion: ' + name)
+    raise TimeoutError('No visible diagnostic completion: ' + name)
+
+
 def observe(image, output, duration, inspect_session=False, memory_mib=8192, processors=2):
     if type(memory_mib) is not int or memory_mib not in (4096, 8192) or type(processors) is not int or processors not in (2, 4):
         raise ValueError('Choose a bounded 4096/8192 MiB and 2/4 CPU disposable resource fixture')
@@ -184,10 +208,9 @@ def observe(image, output, duration, inspect_session=False, memory_mib=8192, pro
                 type_command(qmp, "systemctl --failed --no-pager")
                 time.sleep(3)
                 capture(qmp, output, "virtual-terminal-status", result)
-                for name, command in DIAGNOSTIC_COMMANDS:
-                    type_command(qmp, command)
-                    time.sleep(3)
-                    capture(qmp, output, name, result)
+                for index, (name, command) in enumerate(DIAGNOSTIC_COMMANDS):
+                    capture_diagnostic(qmp, process, output, name, command,
+                                       'ready' + chr(ord('a') + index) + 'end', result)
             result["qemuState"] = qmp.execute("query-status")
             result["observation"] = "captured"
     finally:

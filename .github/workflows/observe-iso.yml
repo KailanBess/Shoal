@@ -51,7 +51,7 @@ jobs:
       - name: Prepare the disposable observer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf python3-pil tesseract-ocr
           free -h
           ls -l /dev/kvm || true
       - name: Observe diskless networkless UEFI boot
