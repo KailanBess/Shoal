@@ -59,18 +59,18 @@ class ProtectedBootPayloadChecks(unittest.TestCase):
             digest = hashlib.sha256((directory / 'linux').read_bytes()).hexdigest()
             module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@', digest)
             with self.assertRaises(ValueError):
-                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated', '0' * 64)
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@', '0' * 64)
             entry.write_text(text.replace('linux /' + machine, 'linux /' + 'b' * 32))
             with self.assertRaises(ValueError):
-                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@')
             entry.write_text(text)
             (directory / 'linux').unlink()
             (directory / 'linux').symlink_to(entry)
             with self.assertRaises(ValueError):
-                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@')
             (directory / 'linux').unlink()
             (directory / 'linux').write_bytes(b'generated kernel bytes')
             (directory / 'unrecognized').write_bytes(b'must survive')
             with self.assertRaises(ValueError):
-                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated')
+                module.validate_entry(validator, boot, machine, version, 'root=UUID=generated rootflags=subvol=/@')
             self.assertEqual((directory / 'unrecognized').read_bytes(), b'must survive')
