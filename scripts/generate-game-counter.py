@@ -13,6 +13,8 @@ import sys
 def generate():
     rom = bytearray(32768)
     rom[0x100:0x104] = bytes.fromhex('00 c3 50 01')
+    # Minimal format-detection marker; the rest of the logo region is blank.
+    rom[0x104:0x108] = bytes.fromhex('ce ed 66 66')
     rom[0x134:0x13f] = b'SHOAL PROBE'
     rom[0x147:0x14a] = bytes([3, 0, 2])  # MBC1 + RAM + battery, 32 KiB ROM, 8 KiB RAM
     code = bytes.fromhex(

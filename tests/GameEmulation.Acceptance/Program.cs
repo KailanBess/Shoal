@@ -33,7 +33,7 @@ async Task Launch(string key, bool testRestoreGuard=false) {
     try {
         await Task.Delay(3000);
         if(process.HasExited) throw new Exception("Emulator exited before input");
-        string emulatorWindow = (await Tool("search","--sync","--onlyvisible","--limit","1","--pid",process.Id.ToString(),"--name","mGBA")).Trim();
+        string emulatorWindow = (await Tool("search","--sync","--onlyvisible","--limit","1","--pid",process.Id.ToString(),"--name","SHOAL PROBE")).Trim();
         if(!ulong.TryParse(emulatorWindow,out _)) throw new Exception("Emulator window not found");
         await Tool("windowactivate","--sync",emulatorWindow);
         if(testRestoreGuard) {
@@ -77,6 +77,5 @@ if(!library.SaveSnapshots.Any(s=>s.Pinned && s.Note.StartsWith("Before restoring
 await Launch(""); Check(0x42);
 observations.Add("product snapshot restore retained full hash, pre-restore backup, and 0x42 after real emulator reboot");
 File.WriteAllText(Path.Combine(report,"result.json"),JsonSerializer.Serialize(new { status="passed", observations, scope="FishBowl launch planning and save APIs; real mGBA; synthetic X11 keyboard; no UI launch/restore, installed Shoal, physical gamepad, audio or commercial gameplay/rendering qualification" }));
-
 
 
