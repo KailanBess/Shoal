@@ -1,6 +1,6 @@
 # Distribution notices and corresponding sources
 
-Shoal combines separately licensed system packages and owner-written integration/apps. Publication authorization does not select a new license for the owner's code or replace component licenses. Preserve each component's notices and applicable license options; an OS aggregate does not acquire one blanket license.
+Shoal combines separately licensed system packages and owner-written integration/apps. The owner selected MIT on 2026-12-03 for code they own; the [grant and scope](../LICENSING.md) preserve independent contributions and component licenses. New builds ship that grant and scope with each custom package. Existing image/package inventories retain their measured historical bytes and labels. An OS aggregate does not acquire one blanket license.
 
 The measured source set below applies to replacement build 46936042045 at source 6a1971afca2e752f215ff871ecc391683a42eb0e. Source collection 46939158221 passed and was independently checked against exact prior/current retained inventories and repository databases. Matching-image preparation, live/actual installed and controlled-recovery checks passed; online pacman/reboot review and public-byte verification also passed. Source coverage remains partial as recorded. Earlier candidate archives and manifests retain their original identities in the build history.
 

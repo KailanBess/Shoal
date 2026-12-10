@@ -22,4 +22,4 @@ Shoal retains the standard **pacman command line** provided by its CachyOS base.
 
 Generated checks cover package response refusals, real split-package IDs, preferences/unknown fields/external-change refusal, support projection, correct/wrong recovery passphrases, ciphertext tampering, traversal, cancellation, exact original bytes, new-directory refusal and staged cleanup. Linux CI additionally runs the actual native UI under Xvfb/Openbox, navigates eight routes and compact scrolling, and tests real minimize/corner restoration and graceful shutdown. Full-image, installed-system, controller, screen-reader, real-display and physical-hardware acceptance remain separate evidence gates.
 
-The original icon and dependencies retain their source/license notices. This ledger does not select an owner-code license or imply Windows or hardware parity from Linux fixture results.
+The original icon and dependencies retain their source/license notices. Owner-written code uses the [MIT grant and scope](../LICENSING.md); independently owned material retains its terms. Linux fixture results do not imply full Windows or hardware parity.

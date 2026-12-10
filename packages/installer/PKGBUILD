@@ -1,10 +1,10 @@
 pkgname=shoal-installer
 pkgver=0.1.0pre3
-pkgrel=5
+pkgrel=6
 pkgdesc='Reviewed offline Shoal UEFI/Btrfs installer integration'
 arch=('any')
 url='https://github.com/KailanBess/Shoal'
-license=('custom:owner-source-and-component-notices')
+license=('MIT')
 depends=('python' 'pacman' 'gnupg' 'archlinux-keyring' 'cachyos-keyring' 'cachyos-calamares-staging' 'shoal-system' 'konsole' 'dbus' 'aquarium-shoal' 'fishbowl-shoal' 'fishnet-shoal' 'fishtank-shoal' 'fileorganizer-shoal' 'deviceinventory-shoal' 'workspacelauncher-shoal')
 source=()
 sha256sums=()
@@ -16,4 +16,6 @@ package() {
   install -Dm644 "$startdir/source/config/installed-required-packages.json" "$pkgdir/usr/share/shoal-installer/required-packages.json"
   install -Dm644 "$startdir/source/desktop/shoal-installer.desktop" "$pkgdir/usr/share/applications/shoal-installer.desktop"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -Dm644 "$startdir/OWNER-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/OWNER-LICENSE.txt"
+  install -Dm644 "$startdir/LICENSING.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSING.md"
 }

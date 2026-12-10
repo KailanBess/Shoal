@@ -26,7 +26,7 @@ On Linux, final file opens use `O_NOFOLLOW`, `O_NONBLOCK` and descriptor `statx`
 
 [ClamAV scanning behavior](https://docs.clamav.net/manual/Usage/Scanning.html) depends on the installed engine and signature database. Shoal's generated-signature test verifies the integration, not threat coverage or official database freshness. Administrators maintain definitions separately; “no detections reported” is deliberately limited to that engine check.
 
-Archive expansion is bounded to 32 MiB per member, 64 MiB total, 1,000 files, 16 recursive levels and 60 seconds of engine scan time. Exceeding these limits produces an incomplete/unknown result, including when the engine uses its heuristic detection exit code. The integration test uses an original ZIP with a 33 MiB generated member to verify this behavior with the installed engine. These bounds do not certify other parsers or guarantee complete threat coverage.
+The engine is configured for 32 MiB per member, 64 MiB total, 1,000 files, 16 recursive levels and 60 seconds of scan time. Engine limit alerts produce an incomplete/unknown result, including when the engine uses its heuristic detection exit code. A bounded ZIP metadata preflight independently refuses oversized declared members/totals, excess entries and encrypted/split/ZIP64 or malformed layouts before expansion. This is necessary because the tested engine returned no detections for a generated oversized ZIP member despite the alert setting. The 33 MiB ZIP regression must remain incomplete; a separate harmless generated signature verifies the actual engine. These checks do not establish complete inspection of every nested archive format or guarantee threat coverage.
 
 ## Verification
 

@@ -119,6 +119,8 @@ public static class FileScanner
         string copy = Path.Combine(directory, "selected-bytes");
         try
         {
+            var archiveLimit = ArchiveLimits.Review(bytes);
+            if (archiveLimit != null) return archiveLimit;
             LocalFiles.PublishNew(copy, bytes);
             var arguments = new List<string> { "--stdout", "--no-summary", "--infected",
                 "--max-filesize=32M", "--max-scansize=64M", "--max-files=1000", "--max-recursion=16",

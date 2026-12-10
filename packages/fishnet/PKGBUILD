@@ -1,10 +1,10 @@
 pkgname=fishnet-shoal
 pkgver=0.1.0pre1
-pkgrel=1
+pkgrel=2
 pkgdesc='Native FishNet Linux media player and library'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
-license=('LicenseRef-Shoal-owner-review-pending')
+license=('MIT')
 depends=('fontconfig' 'libx11' 'libice' 'libsm' 'libxcb' 'zlib' 'icu' 'mpv' 'ffmpeg' 'imagemagick' 'poppler' 'qpdf' 'util-linux')
 makedepends=('dotnet-sdk>=10')
 provides=('fishnet')
@@ -31,6 +31,8 @@ package() {
   install -Dm644 "$startdir/source/src/FishNet.Linux/Assets/FishNet.ico" "$pkgdir/usr/share/pixmaps/fishnet.ico"
   install -Dm644 "$startdir/source/desktop/fishnet.desktop" "$pkgdir/usr/share/applications/fishnet.desktop"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -Dm644 "$startdir/OWNER-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/OWNER-LICENSE.txt"
+  install -Dm644 "$startdir/LICENSING.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSING.md"
   install -Dm644 "$startdir/source/packages/fishnet/notices/LGPL-2.1.txt" "$pkgdir/usr/share/licenses/$pkgname/LGPL-2.1.txt"
   install -Dm644 "$startdir/source/packages/fishnet/REBUILDING.md" "$pkgdir/usr/share/doc/$pkgname/REBUILDING.md"
   install -Dm644 "$srcdir/taglib-sharp-2.3.0.tar.gz" "$pkgdir/usr/share/doc/$pkgname/third-party-source/taglib-sharp-2.3.0.tar.gz"
