@@ -1,0 +1,39 @@
+{
+  "nativeRecovery": {
+    "run": 47131666416,
+    "physicalHardwareTested": false,
+    "wrongConfirmationUnchanged": true,
+    "artifact": 15743000102,
+    "result": "passed bounded VM recovery; seven restored app frames and persisted inventory visually reviewed",
+    "source": "997cd4ac99125ebbe4e14ef843d40e43833d9b58",
+    "restoredBootFiles": 14,
+    "packageDatabase": "unchanged",
+    "postCheckpointHomePreserved": true,
+    "previousRootPreserved": true,
+    "artifactSha256": "5404d63dafa4257a03f56419b19e6cd49aae8d5a53741f7ba99b9801774be0e1",
+    "kernelTransitionTested": false
+  },
+  "pcResources": {
+    "scope": "diskless networkless live VMs; free -m output read from boot-timing frames; boot duration not captured",
+    "expanded": {
+      "swapUsedMiB": 0,
+      "cpus": 4,
+      "visibleTotalMiB": 7925,
+      "availableMiB": 6300,
+      "memoryMiB": 8192,
+      "usedMiB": 1624
+    },
+    "physicalMinimumClaim": false,
+    "baseline": {
+      "swapUsedMiB": 21,
+      "cpus": 2,
+      "visibleTotalMiB": 3900,
+      "availableMiB": 2396,
+      "memoryMiB": 4096,
+      "usedMiB": 1503
+    },
+    "run": 47133257321
+  },
+  "allShoalWorkComplete": false,
+  "reviewedAt": "2026-12-10"
+}
