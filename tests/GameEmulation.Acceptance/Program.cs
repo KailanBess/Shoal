@@ -33,7 +33,7 @@ async Task Launch(string key, bool testRestoreGuard=false) {
     try {
         await Task.Delay(3000);
         if(process.HasExited) throw new Exception("Emulator exited before input");
-        string emulatorWindow = (await Tool("search","--sync","--onlyvisible","--limit","1","--pid",process.Id.ToString(),".")).Trim();
+        string emulatorWindow = (await Tool("search","--sync","--onlyvisible","--limit","1","--pid",process.Id.ToString(),"--name","mGBA")).Trim();
         if(!ulong.TryParse(emulatorWindow,out _)) throw new Exception("Emulator window not found");
         await Tool("windowactivate","--sync",emulatorWindow);
         if(testRestoreGuard) {
@@ -50,13 +50,13 @@ async Task Launch(string key, bool testRestoreGuard=false) {
         string window = (await Tool("getactivewindow")).Trim();
         if(!ulong.TryParse(window,out _)) throw new Exception("Invalid active emulator window");
         var capture = new ProcessStartInfo("import") { UseShellExecute=false };
-        foreach(string a in new[]{"-window",window,Path.Combine(report,key=="x"?"input-a.png":key=="z"?"input-b.png":"restored-reopen.png")}) capture.ArgumentList.Add(a);
+        foreach(string a in new[]{"-window","root",Path.Combine(report,key=="x"?"input-a.png":key=="z"?"input-b.png":"restored-reopen.png")}) capture.ArgumentList.Add(a);
         using(var screenshot=Process.Start(capture)!) {
             try { await screenshot.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15)); }
             catch { if(!screenshot.HasExited) screenshot.Kill(true); throw; }
             if(screenshot.ExitCode!=0) throw new Exception("Emulator screenshot failed");
         }
-        await Tool("key","alt+F4");
+        await Tool("key","--clearmodifiers","ctrl+q");
         await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
         if(process.ExitCode!=0) throw new Exception("Unclean emulator exit");
     } finally {
@@ -77,5 +77,6 @@ if(!library.SaveSnapshots.Any(s=>s.Pinned && s.Note.StartsWith("Before restoring
 await Launch(""); Check(0x42);
 observations.Add("product snapshot restore retained full hash, pre-restore backup, and 0x42 after real emulator reboot");
 File.WriteAllText(Path.Combine(report,"result.json"),JsonSerializer.Serialize(new { status="passed", observations, scope="FishBowl launch planning and save APIs; real mGBA; synthetic X11 keyboard; no UI launch/restore, installed Shoal, physical gamepad, audio or commercial gameplay/rendering qualification" }));
+
 
 
