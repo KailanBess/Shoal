@@ -1,10 +1,10 @@
 pkgname=fishtank-shoal
 pkgver=0.1.0pre3
-pkgrel=1
+pkgrel=2
 pkgdesc='FishTank native Linux health, permission review and authenticated JSON recovery'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
-license=('LicenseRef-Shoal-owner-review-pending')
+license=('MIT')
 depends=('fontconfig' 'libx11' 'libice' 'libsm' 'libxcb' 'zlib' 'icu' 'openssl')
 optdepends=('clamav: explicit local signature scans with separately maintained definitions')
 makedepends=('dotnet-sdk>=10')
@@ -33,6 +33,8 @@ package() {
   for name in fishtank fishtank-recovery; do install -Dm644 "$startdir/source/desktop/$name.desktop" "$pkgdir/usr/share/applications/$name.desktop"; done
   install -Dm644 "$startdir/source/desktop/fishtank-recovery.xml" "$pkgdir/usr/share/mime/packages/fishtank-recovery.xml"
   install -Dm644 "$startdir/SOURCE-NOTICE.txt" "$pkgdir/usr/share/licenses/$pkgname/SOURCE-NOTICE.txt"
+  install -Dm644 "$startdir/OWNER-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/OWNER-LICENSE.txt"
+  install -Dm644 "$startdir/LICENSING.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSING.md"
   install -d "$pkgdir/usr/share/licenses/$pkgname/dependencies"
   cp -a "$srcdir/dependency-notices/." "$pkgdir/usr/share/licenses/$pkgname/dependencies/"
 }

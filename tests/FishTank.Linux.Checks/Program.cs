@@ -62,6 +62,32 @@ try
     Check(LinuxHealth.Service("Firewall", new(4, "", "permission denied")).State == "Unknown", "Denied service stays unknown");
     Check(FileScanner.Parse(new(2, "", "missing definitions")).State == "Unknown", "Scanner error does not become clean");
     Check(FileScanner.Parse(new(1, "fixture FOUND", "")).State == "Detection reported", "Engine detection exit recognized");
+    Check(ArchiveLimits.Review([1, 2, 3, 4]) == null, "Non-ZIP content remains the engine's responsibility");
+    Check(ArchiveLimits.Review([80, 75, 3, 4])?.State == "Unknown", "Truncated ZIP metadata cannot become a clean scan");
+    using (var zipped = new MemoryStream())
+    {
+        using (var zip = new System.IO.Compression.ZipArchive(zipped, System.IO.Compression.ZipArchiveMode.Create, true))
+        using (var entry = zip.CreateEntry("generated.txt").Open()) entry.Write([1, 2, 3]);
+        byte[] validZip = zipped.ToArray();
+        Check(ArchiveLimits.Review(validZip) == null, "Bounded ordinary ZIP reaches the native engine");
+        byte[] truncatedZip = validZip[..^1];
+        Check(ArchiveLimits.Review(truncatedZip)?.State == "Unknown", "Missing ZIP tail is incomplete");
+        byte[] encryptedZip = (byte[])validZip.Clone();
+        int central = -1;
+        for (int i = 0; i <= encryptedZip.Length - 46; i++)
+            if (encryptedZip[i] == 80 && encryptedZip[i + 1] == 75 && encryptedZip[i + 2] == 1 && encryptedZip[i + 3] == 2) { central = i; break; }
+        Check(central >= 0, "Generated central directory exists");
+        encryptedZip[central + 8] |= 1;
+        Check(ArchiveLimits.Review(encryptedZip)?.State == "Unknown", "Encrypted ZIP content stays incomplete");
+        byte[] oversizedZip = (byte[])validZip.Clone();
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(oversizedZip.AsSpan(central + 24), 33 * 1024 * 1024);
+        Check(ArchiveLimits.Review(oversizedZip)?.State == "Unknown", "Oversized declared ZIP member is refused before expansion");
+    }
+    foreach (int code in new[] { 0, 1, 2 })
+    {
+        Check(FileScanner.Parse(new(code, "Heuristics.Limits.Exceeded.MaxFileSize FOUND", "")).State == "Unknown", "A scan limit never becomes a clean scan or a signature detection");
+        Check(FileScanner.Parse(new(code, "", "Heuristics.Limits.Exceeded.MaxScanTime")).State == "Unknown", "Scan limits on stderr remain incomplete");
+    }
     if (OperatingSystem.IsLinux())
     {
         var local = LocalFiles.Read(source);
@@ -83,6 +109,17 @@ try
             File.WriteAllText(sample, signatureText); File.WriteAllText(database, "FishTank.Generated.Fixture:0:*:" + Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(signatureText)) + "\n");
             var scan = await FileScanner.Scan(sample, CancellationToken.None, database);
             Check(scan.State == "Detection reported", "Actual installed ClamAV engine recognizes generated fixture signature");
+            string archive = Path.Combine(directory, "generated-expansion.zip");
+            using (var zip = System.IO.Compression.ZipFile.Open(archive, System.IO.Compression.ZipArchiveMode.Create))
+            using (var entry = zip.CreateEntry("generated-zeros", System.IO.Compression.CompressionLevel.Optimal).Open())
+            {
+                var block = new byte[1024 * 1024];
+                for (int i = 0; i < 33; i++) entry.Write(block);
+            }
+            Check(new FileInfo(archive).Length < 1024 * 1024, "Bounded compressed archive fixture");
+            var limited = await FileScanner.Scan(archive, CancellationToken.None, database);
+            Console.WriteLine("Generated archive scan: " + JsonSerializer.Serialize(limited));
+            Check(limited.State == "Unknown" && limited.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Generated oversized ZIP member is incomplete before engine expansion: " + limited.State + "; " + limited.Detail);
         }
     }
     Console.WriteLine($"FishTank Linux: {passed} generated-data checks passed; no personal files used.");

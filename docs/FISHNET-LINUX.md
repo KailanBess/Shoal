@@ -1,5 +1,9 @@
 # FishNet on Shoal
 
+Playback disables mpv configuration/scripts, implicit file references and automatic neighboring-file loading. Select subtitles explicitly. Direct HTTPS radio streams remain explicit requests; nested reference playlists, ordered chapters and reference movies are not followed automatically. This is parser hardening, not a filesystem or network sandbox; native codecs remain part of the system update and security boundary. The decoder test includes a disguised local playlist and a loopback listener that must receive no connection.
+
+Conversion uses a 2 GiB address-space limit, 128 MiB per-allocation limit, two codec threads, the existing CPU/output limits, and local-file/pipe protocols. Cancellation bounds output readers and stops the owned tool tree. A generated child that holds inherited output pipes verifies that the timeout returns promptly. Media exceeding these resource limits can fail conversion while its source and prior destination are preserved.
+
 Reference: FishNet Windows 0.7.0, commit `6cd033953fb39d9c42847c1e68e893c3244a05f8`. This native Avalonia edition lives in Shoal, retains FishNet's identity and original icon, and runs independently of Aquarium. It has fourteen routes: Home, Music, Videos, Photos, PDF documents, Services & apps, Podcasts, Internet radio, Playlists, Play queue, Converter, Playback tools, Now playing and Customize.
 
 ## Implemented capabilities
@@ -33,3 +37,4 @@ Package `fishnet-shoal` uses mpv, FFmpeg/ffprobe, ImageMagick, Poppler and qpdf 
 Generated-fixture checks exercise native Linux playback IPC, all six conversion formats, corrupt-media refusal, source preservation, artwork/tags/backup/stale-source handling, protected-PDF wrong/correct passwords and private arguments, RSS parsing and multi-file record repair/rollback. The Xvfb workflow captures all fourteen real sections, an actual GTK picker and image viewer, compact layouts and process lifecycle. Window-manager corner restoration is checked separately in that same workflow. Inspect the exact PR-head run and retained frames rather than treating an earlier green run as evidence for later changes.
 
 These checks do not certify physical audio/video output, controller navigation, screen-reader behavior, mixed-DPI Wayland placement, provider availability or installed-system persistence. The full Shoal image/installed-app acceptance is a separate release gate. No fixture uses the user's media or profile.
+

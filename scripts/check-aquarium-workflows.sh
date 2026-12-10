@@ -170,7 +170,13 @@ NODE
 xdotool windowminimize "$window"
 corner=$(timeout 15s xdotool search --sync --onlyvisible --name '^Aquarium corner$')
 [[ $corner =~ ^[0-9]+$ ]] || exit 1
-import -window "$corner" reports/aquarium-ui/corner.png
+# X11 maps the popup before Avalonia's first rendered frame. Retain the
+# actual image and wait for its content, rather than sampling a black buffer.
+for _ in {1..50}; do
+  import -window "$corner" reports/aquarium-ui/corner.png
+  if [[ $(identify -format '%k' reports/aquarium-ui/corner.png) -gt 16 ]]; then break; fi
+  sleep 0.1
+done
 geometry=$(xdotool getwindowgeometry "$corner")
 [[ $geometry =~ Geometry:\ 40x40 ]] || exit 1
 [[ $(identify -format '%k' reports/aquarium-ui/corner.png) -gt 16 ]] || exit 1
@@ -198,3 +204,4 @@ const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 if (!state.FutureRoot || state.Records[0].FutureRecord !== 'preserve-me' || state.Records[0].Favorites[0] !== 'fishnet-shoal') throw new Error('Existing preferences changed unexpectedly.');
 NODE
 printf 'Actual native Aquarium: eight routes and compact scrolling rendered; actual GTK folder selection, wrong-passphrase refusal, correct authenticated suite restore with exact bytes and separate profile shortcut; unsaved appearance preview, persisted Apply and Undo; optional original-icon40px corner restored the same existing window after WM minimize; graceful shutdown and future preference preservation checked. No package transaction, real-display, controller, screen-reader or physical-device acceptance claimed.\n' > reports/aquarium-ui/result.txt
+
