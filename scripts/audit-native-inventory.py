@@ -95,7 +95,8 @@ if __name__ == '__main__':
     parser.add_argument('inventory', type=Path)
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
-    raw_inventory = args.inventory.read_bytes()
+    with args.inventory.open('rb') as stream:
+        raw_inventory = stream.read(LIMIT + 1)
     if len(raw_inventory) > LIMIT:
         raise ValueError('Oversized native inventory')
     with urllib.request.urlopen(FEED, timeout=60) as response:
