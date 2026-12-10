@@ -32,7 +32,7 @@ jobs:
           test -f /etc/apt/sources.list.d/ubuntu.sources
           sudo sed -i 's|mirror+file:/etc/apt/apt-mirrors.txt|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs makepkg fakeroot zstd
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf python3-pil tesseract-ocr btrfs-progs
           bash scripts/run-observer.sh --check
       - name: Build the actual owner-scoped kernel-maintenance package
         run: |
@@ -43,7 +43,10 @@ jobs:
           git show HEAD:LICENSE > work/kernel-package/OWNER-LICENSE.txt
           git show HEAD:LICENSING.md > work/kernel-package/LICENSING.md
           printf 'Shoal maintenance package source: %s\n' "$(git rev-parse HEAD)" > work/kernel-package/SOURCE-NOTICE.txt
-          (cd work/kernel-package && makepkg --noconfirm --nodeps)
+          docker run --rm --volume "$PWD/work/kernel-package:/work" --workdir /work \
+            archlinux@sha256:949ecb1661609ab7e8f6854ba03efd62792e7a796313738e94b040c095c20d91 \
+            /bin/bash -euc 'pacman --sync --refresh --sysupgrade --noconfirm --needed base-devel; useradd --create-home shoal-package; chown -R shoal-package:shoal-package /work; runuser -u shoal-package -- makepkg --noconfirm --nodeps' \
+            > reports/kernel-package-build.log 2>&1
           cp work/kernel-package/shoal-installer-0.1.0pre3-7-any.pkg.tar.zst out/kernel-maintenance/
           sha256sum out/kernel-maintenance/*.pkg.tar.zst > reports/kernel-maintenance-package-sha256.txt
       - name: Install the actual public preview and perform its native signed full upgrade
@@ -64,6 +67,7 @@ jobs:
             reports/public-upgrade-image.json
             reports/kernel-transition.json
             reports/kernel-maintenance-package-sha256.txt
+            reports/kernel-package-build.log
             out/kernel-maintenance/*.pkg.tar.zst
             reports/calamares-disk-inspection.json
             reports/calamares/*.json
