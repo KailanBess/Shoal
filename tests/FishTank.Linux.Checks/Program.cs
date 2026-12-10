@@ -97,7 +97,8 @@ try
             }
             Check(new FileInfo(archive).Length < 1024 * 1024, "Bounded compressed archive fixture");
             var limited = await FileScanner.Scan(archive, CancellationToken.None, database);
-            Check(limited.State == "Unknown" && limited.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Actual oversized archive member is reported as incomplete");
+            Console.WriteLine("Generated archive scan: " + JsonSerializer.Serialize(limited));
+            Check(limited.State == "Unknown" && limited.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Actual oversized archive member is reported as incomplete: " + limited.State + "; " + limited.Detail);
         }
     }
     Console.WriteLine($"FishTank Linux: {passed} generated-data checks passed; no personal files used.");
@@ -109,3 +110,4 @@ finally
     if (new DirectoryInfo(resolved).LinkTarget != null) throw new IOException("Refusing linked fixture cleanup.");
     Directory.Delete(resolved, recursive: true);
 }
+
