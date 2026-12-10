@@ -29,7 +29,7 @@ async Task Launch(string key, bool testRestoreGuard=false) {
     foreach (string a in plan.Arguments) info.ArgumentList.Add(a);
     if(plan.Environment != null) foreach(var item in plan.Environment) info.Environment[item.Key]=item.Value;
     using var process = Process.Start(info)!;
-    EmulatorRuntime.ProcessesChanged();
+    Platform.ProcessesChanged();
     try {
         await Task.Delay(3000);
         if(process.HasExited) throw new Exception("Emulator exited before input");
@@ -59,7 +59,7 @@ async Task Launch(string key, bool testRestoreGuard=false) {
         if(process.ExitCode!=0) throw new Exception("Unclean emulator exit");
     } finally {
         if(!process.HasExited) { process.Kill(true); await process.WaitForExitAsync(); }
-        EmulatorRuntime.ProcessesChanged();
+        Platform.ProcessesChanged();
     }
 }
 void Check(byte expected) { if(!File.Exists(save)||File.ReadAllBytes(save)[0]!=expected) throw new Exception("SRAM byte mismatch, wanted "+expected); }
@@ -75,3 +75,4 @@ if(!library.SaveSnapshots.Any(s=>s.Pinned && s.Note.StartsWith("Before restoring
 await Launch(""); Check(0x42);
 observations.Add("product snapshot restore retained full hash, pre-restore backup, and 0x42 after real emulator reboot");
 File.WriteAllText(Path.Combine(report,"result.json"),JsonSerializer.Serialize(new { status="passed", observations, scope="FishBowl launch planning and save APIs; real mGBA; synthetic X11 keyboard; no UI launch/restore, installed Shoal, physical gamepad, audio or commercial gameplay/rendering qualification" }));
+
