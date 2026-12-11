@@ -82,6 +82,69 @@ try
         byte[] oversizedZip = (byte[])validZip.Clone();
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(oversizedZip.AsSpan(central + 24), 33 * 1024 * 1024);
         Check(ArchiveLimits.Review(oversizedZip)?.State == "Unknown", "Oversized declared ZIP member is refused before expansion");
+        void MalformedZip(Action<byte[]> change, string label)
+        {
+            byte[] fixture = (byte[])validZip.Clone(); change(fixture);
+            Check(ArchiveLimits.Review(fixture)?.State == "Unknown", label);
+        }
+        MalformedZip(b => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(22), 33 * 1024 * 1024), "Conflicting oversized local member cannot bypass the directory limit");
+        MalformedZip(b => b[6] |= 1, "Local encryption flag cannot hide behind a plain directory entry");
+        MalformedZip(b => b[8] ^= 1, "Conflicting compression methods remain incomplete");
+        MalformedZip(b => b[14] ^= 1, "Conflicting CRC metadata remains incomplete");
+        MalformedZip(b => b[30] ^= 1, "Local and directory filenames must agree");
+        MalformedZip(b => System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(28), ushort.MaxValue), "Local variable fields cannot reach beyond the payload region");
+        MalformedZip(b => { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(18), 4096); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(central + 20), 4096); }, "Even matching compressed sizes must fit before the directory");
+        MalformedZip(b => { b[6] |= 8; b[central + 8] |= 8; }, "A promised but missing data descriptor stays incomplete");
+        // A real non-seekable writer emits a descriptor instead of seeking back
+        // to populate the local CRC/sizes. This supported layout must still pass.
+        using var streaming = new MemoryStream();
+        using (var sink = new NonSeekingWriter(streaming))
+        using (var zip = new System.IO.Compression.ZipArchive(sink, System.IO.Compression.ZipArchiveMode.Create, true))
+        using (var entry = zip.CreateEntry("streamed.txt").Open()) entry.Write([4, 5, 6]);
+        byte[] descriptorZip = streaming.ToArray();
+        Check(ArchiveLimits.Review(descriptorZip) == null, "Ordinary streamed ZIP descriptor reaches the native engine");
+        int descriptor = -1;
+        for (int i = 0; i < descriptorZip.Length - 16; i++)
+            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(descriptorZip.AsSpan(i)) == 0x08074b50) { descriptor = i; break; }
+        Check(descriptor >= 0, "Generated streaming ZIP includes an actual descriptor");
+        descriptorZip[descriptor + 12] ^= 1;
+        Check(ArchiveLimits.Review(descriptorZip)?.State == "Unknown", "Conflicting streaming descriptor cannot bypass the directory limit");
+        descriptorZip[descriptor + 12] ^= 1;
+        byte[] unsignedDescriptor = descriptorZip[..descriptor].Concat(descriptorZip[(descriptor + 4)..]).ToArray();
+        int unsignedEnd = unsignedDescriptor.Length - 22;
+        uint unsignedDirectory = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(unsignedDescriptor.AsSpan(unsignedEnd + 16));
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unsignedDescriptor.AsSpan(unsignedEnd + 16), unsignedDirectory - 4);
+        Check(ArchiveLimits.Review(unsignedDescriptor) == null, "Unsigned ordinary ZIP descriptor is supported");
+        // Add a validly framed ZIP64 extra to a local header while retaining its
+        // original filename. A sentinel-only check would miss this metadata.
+        byte[] localExtra = validZip[..(30 + "generated.txt".Length)].Concat(new byte[] { 1, 0, 0, 0 }).Concat(validZip[(30 + "generated.txt".Length)..]).ToArray();
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(localExtra.AsSpan(28), 4);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(localExtra.AsSpan(localExtra.Length - 6), (uint)(central + 4));
+        Check(ArchiveLimits.Review(localExtra)?.State == "Unknown", "ZIP64 local extra cannot hide behind ordinary directory sizes");
+        localExtra[30 + "generated.txt".Length] = 0xfe;
+        Check(ArchiveLimits.Review(localExtra) == null, "Framed unknown non-encryption extra remains supported");
+        localExtra[30 + "generated.txt".Length + 2] = 9;
+        Check(ArchiveLimits.Review(localExtra)?.State == "Unknown", "Malformed extra field length remains incomplete");
+        using var multiple = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(multiple, System.IO.Compression.ZipArchiveMode.Create, true))
+            foreach (string name in new[] { "one.txt", "two.txt" })
+                using (var entry = zip.CreateEntry(name).Open()) entry.Write([7, 8, 9]);
+        byte[] twoEntries = multiple.ToArray();
+        int twoEnd = twoEntries.Length - 22;
+        int firstCentral = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(twoEntries.AsSpan(twoEnd + 16));
+        int recordLength = 46 + "one.txt".Length;
+        Check(ArchiveLimits.Review(twoEntries) == null, "Multiple ordinary members are supported");
+        byte[] reordered = (byte[])twoEntries.Clone();
+        twoEntries.AsSpan(firstCentral + recordLength, recordLength).CopyTo(reordered.AsSpan(firstCentral));
+        twoEntries.AsSpan(firstCentral, recordLength).CopyTo(reordered.AsSpan(firstCentral + recordLength));
+        Check(ArchiveLimits.Review(reordered) == null, "Directory records may differ from physical member order");
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(twoEntries.AsSpan(firstCentral + recordLength + 42), 0);
+        // Keep the aliased name equal as well, so range validation is exercised.
+        twoEntries.AsSpan(firstCentral + 46, 7).CopyTo(twoEntries.AsSpan(firstCentral + recordLength + 46));
+        Check(ArchiveLimits.Review(twoEntries)?.State == "Unknown", "Aliased members cannot conceal an unindexed local record");
+        for (int i = 4; i < validZip.Length; i++)
+            if (ArchiveLimits.Review(validZip[..i])?.State != "Unknown") throw new Exception("Truncated ZIP accepted at " + i);
+        Check(true, "Every truncated ZIP boundary remains incomplete without parser exceptions");
     }
     foreach (int code in new[] { 0, 1, 2 })
     {
@@ -120,14 +183,36 @@ try
             var limited = await FileScanner.Scan(archive, CancellationToken.None, database);
             Console.WriteLine("Generated archive scan: " + JsonSerializer.Serialize(limited));
             Check(limited.State == "Unknown" && limited.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Generated oversized ZIP member is incomplete before engine expansion: " + limited.State + "; " + limited.Detail);
+            byte[] understated = File.ReadAllBytes(archive);
+            for (int i = 0; i <= understated.Length - 46; i++)
+                if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(understated.AsSpan(i)) == 0x02014b50)
+                { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(understated.AsSpan(i + 24), 1); break; }
+            File.WriteAllBytes(archive, understated);
+            var conflict = await FileScanner.Scan(archive, CancellationToken.None, database);
+            Check(conflict.State == "Unknown" && conflict.Detail.Contains("not fully scanned", StringComparison.Ordinal), "Actual scan refuses a 33 MiB member with understated directory metadata");
         }
     }
     Console.WriteLine($"FishTank Linux: {passed} generated-data checks passed; no personal files used.");
 }
+
 finally
 {
     string resolved = Path.GetFullPath(directory), parent = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar);
     if (Path.GetDirectoryName(resolved)?.TrimEnd(Path.DirectorySeparatorChar) != parent || !Path.GetFileName(resolved).StartsWith("fishtank-checks-", StringComparison.Ordinal)) throw new IOException("Refusing unexpected fixture cleanup.");
     if (new DirectoryInfo(resolved).LinkTarget != null) throw new IOException("Refusing linked fixture cleanup.");
     Directory.Delete(resolved, recursive: true);
+}
+
+sealed class NonSeekingWriter(Stream destination) : Stream
+{
+    public override bool CanRead => false;
+    public override bool CanSeek => false;
+    public override bool CanWrite => true;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override void Flush() => destination.Flush();
+    public override void Write(byte[] buffer, int offset, int count) => destination.Write(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
 }

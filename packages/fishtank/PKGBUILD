@@ -1,6 +1,6 @@
 pkgname=fishtank-shoal
 pkgver=0.1.0pre3
-pkgrel=2
+pkgrel=3
 pkgdesc='FishTank native Linux health, permission review and authenticated JSON recovery'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'

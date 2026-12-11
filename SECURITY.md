@@ -16,6 +16,8 @@ File and record operations enforce size/type/path limits, preserve unknown field
 
 FishTank scans a private copy of up to 32 MiB. Archive expansion, file count, recursion and scan time are bounded. An engine limit is an incomplete/unknown result. Definitions are maintained separately; no detections is not a guarantee of safety.
 
+ZIP preflight requires the directory, local headers and streaming descriptors to agree before delegating stored/deflated members to the engine. Unsupported/conflicting layouts, encrypted/ZIP64 extras, and overlapping or unindexed local records remain incomplete. This metadata check does not independently decompress data or cover every container format. FishTank package `0.1.0pre3-3` includes this later hardening; previously built images retain their earlier scanner bytes.
+
 FishNet starts mpv without user configuration, scripts or downloader plugins, and disables implicit references and neighboring-file loading. Subtitles must be selected explicitly. The regression suite uses a disguised local playlist and a loopback listener to check that its hidden URL is not requested. Native media/PDF/image decoders remain unprivileged processes with resource limits where implemented, not a full filesystem/network sandbox. Keep the distribution's codec and parser packages updated.
 
 ## Dependency and release checks
