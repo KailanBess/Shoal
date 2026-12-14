@@ -16,6 +16,8 @@ FishTank record recovery uses an authenticated AES-GCM envelope and PBKDF2-HMAC-
 
 File and record operations enforce size/type/path limits, preserve unknown fields, refuse linked paths and avoid overwriting existing export destinations. These are checked operations, not an operating-system sandbox; concurrent hostile filesystem changes and compromised native parsers are outside that assurance.
 
+New File Organizer comparison JSON exports, which include selected paths, are created privately on Linux before writing content. Their temporary and published inode uses owner-only read/write permissions subject to the process umask. Existing exports are not retroactively changed, and native Windows ACL inheritance is retained. Updated integration package revisions are required because the comparison service is in a shared embedded library; earlier ISO bytes do not contain this change.
+
 FishTank scans a private copy of up to 32 MiB. Archive expansion, file count, recursion and scan time are bounded. An engine limit is an incomplete/unknown result. Definitions are maintained separately; no detections is not a guarantee of safety.
 
 ZIP preflight requires the directory, local headers and streaming descriptors to agree before delegating stored/deflated members to the engine. Unsupported/conflicting layouts, encrypted/ZIP64 extras, and overlapping or unindexed local records remain incomplete. This metadata check does not independently decompress data or cover every container format. FishTank package `0.1.0pre3-3` includes this later hardening; previously built images retain their earlier scanner bytes.
