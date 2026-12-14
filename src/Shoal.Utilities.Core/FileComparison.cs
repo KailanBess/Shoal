@@ -31,7 +31,10 @@ public static class FileComparison
         try
         {
             token.ThrowIfCancellationRequested();
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, FileOptions.Asynchronous))
+            var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write,
+                Share = FileShare.None, BufferSize = 81920, Options = FileOptions.Asynchronous };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            await using (var output = new FileStream(temporary, options))
             { await output.WriteAsync(bytes, token); await output.FlushAsync(token); output.Flush(true); }
             token.ThrowIfCancellationRequested(); RefuseLinks(full); File.Move(temporary, full);
         }
