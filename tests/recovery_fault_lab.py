@@ -38,7 +38,11 @@ def require_lab():
 
 
 def run(arguments, *, input=None, check=True):
-    return subprocess.run(arguments, input=input, text=True, capture_output=True, check=check, timeout=90, env=ENV)
+    result = subprocess.run(arguments, input=input, text=True, capture_output=True, check=False, timeout=90, env=ENV)
+    if check and result.returncode:
+        print(result.stdout + result.stderr, file=sys.stderr, flush=True)
+        result.check_returncode()
+    return result
 
 
 def tool(name):
@@ -80,7 +84,7 @@ def native_disk(directory):
     image = directory / 'generated.img'
     with image.open('xb') as stream:
         stream.truncate(512 * 1024**2)
-    run([tool('sfdisk'), str(image)], input='label: gpt\nsize=96M,type=U\n,type=L\n')
+    run([tool('sfdisk'), str(image)], input='label: gpt\nunit: sectors\n\nstart=2048,size=196608,type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B\nstart=198656,type=0FC63DAF-8483-4772-8E79-3D69D8477DE4\n')
     loop = run([tool('losetup'), '--find', '--show', '--partscan', str(image)]).stdout.strip()
     if not re.fullmatch(r'/dev/loop[0-9]+', loop):
         raise ValueError('Unexpected loop allocation result')

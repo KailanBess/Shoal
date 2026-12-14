@@ -29,6 +29,25 @@ class OfflineRecoveryChecks(unittest.TestCase):
     machine_id = '0123456789abcdef0123456789abcdef'
     kernel_version = '7.3.5-2-cachyos'
 
+    def test_archive_root_is_counted_once_and_cannot_hide_unbounded_members(self):
+        with archive_fixture([('.', b'', tarfile.DIRTYPE), ('./', b'', tarfile.DIRTYPE)]) as archive:
+            with self.assertRaises(ValueError):
+                recovery.archive_files(archive)
+        with patch.object(recovery, 'MAX_FILES', 3):
+            items = [('.', b'', tarfile.DIRTYPE), ('loader', b'', tarfile.DIRTYPE), ('loader/entries', b'', tarfile.DIRTYPE)]
+            with archive_fixture(items) as archive:
+                self.assertEqual(recovery.archive_files(archive)[1], ['loader', 'loader/entries'])
+            with archive_fixture(items + [('loader/extra', b'', tarfile.DIRTYPE)]) as archive:
+                with self.assertRaises(ValueError):
+                    recovery.archive_files(archive)
+
+    def test_directory_payloads_are_refused_including_the_archive_root(self):
+        for name in ('.', 'loader'):
+            member = tarfile.TarInfo(name)
+            member.type, member.size = tarfile.DIRTYPE, 1
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                recovery.archive_files([member])
+
     def native_items(self, options=None, identity=None):
         identity = identity or self.machine_id
         prefix = self.machine_id + '/' + self.kernel_version

@@ -8,6 +8,8 @@ The seven graphical apps run as the desktop account. System package changes use 
 
 The installed maintenance hook uses native `kernel-install` to prepare and verify both supported kernels before retiring only stale BLS entries belonging to that installation. It requires protected paths, a completed installer receipt and the mounted EFI partition. Firmware key enrollment and reboot are not requested. Shoal's upgrade wrapper additionally checks current boot entries after package success: native pacman can return zero despite a failed post-hook. A failed separate check records `boot-verification-failed` and returns 74. An absent supported installation/helper is explicitly unavailable, not a boot-readiness claim. The old unchanged public image lacks these fixes; see the exact [patched-preview transition receipt](docs/evidence/patched-preview-kernel-transition-review.json).
 
+The offline EFI archive limit counts every exposed tar member, including the optional root directory. Duplicate roots and directory payloads are refused; they cannot bypass the member count by being skipped before accounting. This later guard is included in `shoal-system 0.1.0pre3-5`; existing image bytes retain their earlier helper. A bounded archive and a retained journal are not a power-loss or automatic-rollback guarantee.
+
 FishTank record recovery uses an authenticated AES-GCM envelope and PBKDF2-HMAC-SHA256 with independent salt/nonce values. Authentication precedes publication to a new private file. Wrong passwords, malformed headers, tampering, linked/special files, existing destinations and cancellations have generated-data regression checks. This does not protect an unlocked session from another process running as the same user.
 
 ## Untrusted files and network content
