@@ -1,0 +1,55 @@
+name: Original game through FishBowl UI
+on:
+  pull_request:
+    paths:
+      - .github/workflows/game-ui-acceptance.yml
+      - scripts/check-game-ui.sh
+      - scripts/check-game-ui.py
+      - scripts/generate-game-counter.py
+      - tests/GameUi.Acceptance/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shoal-game-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ui:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: KailanBess/FishBowl
+          ref: bbb634c9f781db5999b8a2d1e31ad5c22dde45f4
+          path: .cache/fishbowl
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare authenticated emulator and isolated native display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mgba-qt xvfb xauth xdotool openbox imagemagick tesseract-ocr python3-pil libfontconfig1 libgl1 libegl1
+      - name: Verify pinned product and build the actual UI
+        run: |
+          python3 - <<'PY'
+          import json,subprocess
+          assert subprocess.check_output(['git','-C','.cache/fishbowl','rev-parse','HEAD'],text=True).strip()==json.load(open('config/preview.json'))['fishbowl']['commit']
+          PY
+          python3 scripts/apply-fishbowl-corner.py .cache/fishbowl .
+          python3 -m py_compile scripts/check-game-ui.py
+          bash -n scripts/check-game-ui.sh
+          dotnet build tests/GameUi.Acceptance -c Release --nologo
+      - name: Click product launch and snapshot restore actions with original game data
+        run: bash scripts/check-game-ui.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-game-ui-${{ github.run_id }}
+          path: reports/game-ui/
+          retention-days: 14
