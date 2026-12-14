@@ -8,6 +8,7 @@ if (Path.GetDirectoryName(root) != "/tmp" || !Path.GetFileName(root).StartsWith(
     Store.PortableMode || Store.DataDirectory != Path.Combine(root, "data", "FishBowl"))
     throw new IOException("Refusing a non-fixture product profile.");
 string save = Path.Combine(root, "counter.sav");
+const string GameId = "0123456789abcdef0123456789abcdef";
 string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 void Check(bool condition, string detail) { if (!condition) throw new IOException(detail); }
 string checkpoint = Path.Combine(report, "ui-snapshot.json");
@@ -15,7 +16,7 @@ if (mode == "seed")
 {
     Check(!File.Exists(Store.FileName), "The product profile must be new.");
     File.WriteAllBytes(save, new byte[8192]);
-    var game = new GameEntry { Id = "original-ui-counter", Title = "Shoal original input probe", Path = Path.Combine(root, "counter.gb"),
+    var game = new GameEntry { Id = GameId, Title = "Shoal original input probe", Path = Path.Combine(root, "counter.gb"),
         EmulatorId = "ui-mgba", LastLaunched = DateTime.UtcNow.ToString("o"), Saves = new(), Tags = new(), Discs = new() };
     GameSaves.Link(game, save, "In-game saves");
     var library = new LibraryData {
@@ -35,7 +36,7 @@ if (mode == "seed")
     return;
 }
 var observed = EmulatorHub.Json.Deserialize<LibraryData>(File.ReadAllText(Store.FileName));
-var selected = observed.Games.Single(g => g.Id == "original-ui-counter");
+var selected = observed.Games.Single(g => g.Id == GameId);
 byte expected = mode == "after-b" ? (byte)0x24 : (byte)0x42;
 byte[] bytes = File.ReadAllBytes(save);
 Check(bytes.Length > 0 && bytes[0] == expected, "Actual emulator SRAM byte differs at " + mode);
