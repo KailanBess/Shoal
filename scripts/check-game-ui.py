@@ -44,7 +44,7 @@ def pid(window):
     return int(command('xdotool', 'getwindowpid', window).stdout.strip())
 
 
-def window(title, owner=None, exact=True):
+def window(title, owner=None, exact=True, phrase=None):
     for _ in range(100):
         args = ['xdotool', 'search', '--onlyvisible']
         if owner is not None:
@@ -60,7 +60,8 @@ def window(title, owner=None, exact=True):
                     # Native tooltips/child surfaces can share descriptive titles;
                     # a 16px icon is not a rendered launch/review dialog.
                     if int(dimensions.get('WIDTH', 0)) >= 300 and int(dimensions.get('HEIGHT', 0)) >= 100:
-                        return selected
+                        if phrase is None or phrase_bounds(words(selected, 'window-text-' + selected), phrase):
+                            return selected
         time.sleep(0.2)
     raise RuntimeError('Actual window not found: ' + title)
 
@@ -229,13 +230,10 @@ try:
     capture(review, 'restore-destination-review')
     click(review, 'Yes', 'accept-restore')
     helper('after-restore')
-    for attempt in range(30):
-        active = command('xdotool', 'getactivewindow').stdout.strip()
-        if pid(active) == app.pid and phrase_bounds(words(active, 'restore-result'), 'Save restored'):
-            break
-        time.sleep(0.2)
-    else:
-        raise RuntimeError('Explicit restored result must be visible in the product UI')
+    # Openbox can keep _NET_ACTIVE_WINDOW on the owner while its native modal
+    # is visibly rendered. Find the owned dialog by its actual visible text.
+    active = window('FishBowl', app.pid, phrase='Save restored')
+    capture(active, 'restore-result')
     click(active, 'OK', 'close-restore-result')
     click(timeline, 'Close', 'close-restore-timeline')
     launch('', 'after-reopen')
