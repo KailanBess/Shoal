@@ -8,6 +8,16 @@ async Task Refuses(Func<Task> run, string name)
 { bool refused = false; try { await run(); } catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or OperationCanceledException or System.Xml.XmlException) { refused = true; } Check(refused, name); }
 try
 {
+    using (var canceled = new CancellationTokenSource())
+    {
+        canceled.Cancel();
+        var missingTool = new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "must-never-start"))
+        { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        bool stoppedBeforeStart = false;
+        try { await ProtectedPdf.Decrypt(missingTool, [], TimeSpan.FromSeconds(1), canceled.Token); }
+        catch (OperationCanceledException) { stoppedBeforeStart = true; }
+        Check(stoppedBeforeStart, "canceled protected-PDF operation refuses before starting a backend");
+    }
     foreach (string icon in new[] { "src/FishNet.Linux/Assets/FishNet.ico", "src/Aquarium.Linux/Assets/Aquarium.ico" })
     {
         using var sourceIcon = File.OpenRead(icon); using var png = IconArtwork.Png(sourceIcon);
@@ -72,6 +82,43 @@ try
     Check(!ProfileRepair.Pending(repairRoot) && repair.Before.All(p => File.ReadAllBytes(Path.Combine(repairRoot, p.Key)).SequenceEqual(p.Value)), "explicit recognized-state recovery restores exact originals");
     if (OperatingSystem.IsLinux())
     {
+        async Task PdfPipeFixture(bool parentExits)
+        {
+            string identity = "fishnet-generated-pdf-" + Guid.NewGuid().ToString("N");
+            string pidFile = Path.Combine(root, identity + ".pid");
+            var command = new System.Diagnostics.ProcessStartInfo("/usr/bin/python3")
+            { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (string arg in new[] { "-c", "import subprocess,sys,time,pathlib; child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(20)',sys.argv[2]],stdout=subprocess.DEVNULL); pathlib.Path(sys.argv[1]).write_text(str(child.pid)); sys.stdout.buffer.write(b'generated fixture bytes'); sys.stdout.flush(); " + (parentExits ? "sys.exit(0)" : "time.sleep(20)"), pidFile, identity }) command.ArgumentList.Add(arg);
+            bool Running(int pid)
+            {
+                string proc = "/proc/" + pid;
+                try
+                {
+                    string state = File.ReadAllText(proc + "/stat");
+                    return state[(state.LastIndexOf(')') + 2)..][0] is not ('Z' or 'X') && File.ReadAllText(proc + "/cmdline").Split('\0').Contains(identity);
+                }
+                catch (IOException) { return false; }
+            }
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                await Refuses(() => ProtectedPdf.Decrypt(command, [], TimeSpan.FromSeconds(1), default), "protected-PDF deadline cancels inherited stderr with parent " + (parentExits ? "exited" : "running"));
+                Check(elapsed.Elapsed < TimeSpan.FromSeconds(5), "protected-PDF cleanup returns before an inherited stderr holder exits");
+                Check(File.Exists(pidFile), "generated inherited-stderr child actually started");
+                int pid = int.Parse(File.ReadAllText(pidFile));
+                if (!parentExits) Check(!Running(pid), "timeout stops the live backend's generated descendant");
+            }
+            finally
+            {
+                // An already exited parent cannot be traversed by Kill(tree).
+                // Remove only our identified generated fixture; product code
+                // does not search for or terminate unrelated/orphan processes.
+                if (File.Exists(pidFile) && int.TryParse(File.ReadAllText(pidFile), out int pid) && Running(pid))
+                    try { System.Diagnostics.Process.GetProcessById(pid).Kill(); } catch (ArgumentException) { }
+            }
+        }
+        await PdfPipeFixture(false);
+        await PdfPipeFixture(true);
         var timeoutWatch = System.Diagnostics.Stopwatch.StartNew();
         await Refuses(() => NativeProcess.Run("/usr/bin/python3", ["-c", "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c','import time; time.sleep(20)']); time.sleep(20)"], TimeSpan.FromMilliseconds(500), default), "native tool timeout cancels a child holding inherited output pipes");
         Check(timeoutWatch.Elapsed < TimeSpan.FromSeconds(5), "decoder timeout returns promptly instead of waiting for inherited pipe handles");

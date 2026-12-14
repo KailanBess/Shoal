@@ -1,6 +1,6 @@
 pkgname=fishnet-shoal
 pkgver=0.1.0pre1
-pkgrel=2
+pkgrel=3
 pkgdesc='Native FishNet Linux media player and library'
 arch=('x86_64')
 url='https://github.com/KailanBess/Shoal'
