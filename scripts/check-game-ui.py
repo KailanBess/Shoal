@@ -33,6 +33,7 @@ def helper(stage, wait=True):
         if last.returncode == 0:
             result = json.loads(last.stdout)
             observations.append(result)
+            (REPORT / 'completed-stages.json').write_text(json.dumps(observations, indent=2) + '\n')
             return result
         time.sleep(0.25)
     (REPORT / (stage + '-failure.log')).write_text(last.stdout + last.stderr)
@@ -153,11 +154,15 @@ def click(selected, phrase, name, scroll=False):
         primary = primary_button(selected, phrase, name)
         matches = [primary] if primary else ([] if phrase == 'Play' else phrase_bounds(words(selected, name), phrase))
         if matches:
-            left, top, right, bottom = matches[0]
+            # Close/restore/review prose can contain the same single word as a
+            # footer action. Prefer the lowest rendered label for these known
+            # dialog controls, then verify the resulting state independently.
+            left, top, right, bottom = matches[-1] if not primary and phrase in ('Close', 'Restore', 'Continue', 'OK') else matches[0]
             x, y = (left + right) // 2, (top + bottom) // 2
             clicks.append({'windowTitle': command('xdotool', 'getwindowname', selected).stdout.strip(),
                            'phrase': phrase, 'x': x, 'y': y, 'pid': app.pid,
                            'evidence': 'primary-button-label-crop' if primary else 'visible-text-line'})
+            (REPORT / 'clicks.json').write_text(json.dumps(clicks, indent=2) + '\n')
             command('xdotool', 'mousemove', '--window', selected, str(x), str(y), 'click', '1')
             time.sleep(0.4)
             return
