@@ -9,6 +9,7 @@ import re
 import signal
 import subprocess
 import time
+from PIL import Image, ImageOps
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ['SHOAL_GAME_ROOT']).resolve(strict=True)
@@ -53,7 +54,12 @@ def window(title, owner=None, exact=True):
             matches = result.stdout.split()
             for selected in reversed(matches):
                 if selected.isdigit() and (owner is None or pid(selected) == owner):
-                    return selected
+                    geometry = command('xdotool', 'getwindowgeometry', '--shell', selected).stdout
+                    dimensions = dict(line.split('=', 1) for line in geometry.splitlines() if '=' in line)
+                    # Native tooltips/child surfaces can share descriptive titles;
+                    # a 16px icon is not a rendered launch/review dialog.
+                    if int(dimensions.get('WIDTH', 0)) >= 300 and int(dimensions.get('HEIGHT', 0)) >= 100:
+                        return selected
         time.sleep(0.2)
     raise RuntimeError('Actual window not found: ' + title)
 
@@ -94,17 +100,64 @@ def phrase_bounds(lines, phrase):
     return sorted(matches, key=lambda item: (item[1], item[0]))
 
 
+def primary_button(selected, phrase, name):
+    # The seeded public theme uses orange primary buttons. Sparse OCR can miss
+    # black text on those accents while recognizing the same word in prose.
+    # Segment visible accent rectangles and OCR their actual label crops. All
+    # crop images/text and original coordinates remain in the review artifact.
+    path = capture(selected, name)
+    with Image.open(path) as source:
+        image = source.convert('RGB')
+    width, _ = image.size
+    points = {(index % width, index // width) for index, (r, g, b) in enumerate(image.getdata())
+              if r > 220 and 90 < g < 220 and b < 170 and r - g > 25}
+    rectangles = []
+    while points:
+        first = points.pop()
+        pending, component = [first], [first]
+        while pending:
+            x, y = pending.pop()
+            for neighbor in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
+                if neighbor in points:
+                    points.remove(neighbor)
+                    pending.append(neighbor)
+                    component.append(neighbor)
+        left, top = min(p[0] for p in component), min(p[1] for p in component)
+        right, bottom = max(p[0] for p in component) + 1, max(p[1] for p in component) + 1
+        w, h = right-left, bottom-top
+        if w >= 50 and 20 <= h <= 70 and len(component) >= w*h*0.55:
+            rectangles.append((left, top, right, bottom))
+    target = phrase.lower().split()
+    for index, bounds in enumerate(sorted(rectangles, key=lambda b: (b[1], b[0]))):
+        left, top, right, bottom = bounds
+        # The narrow right-hand crop separates a play icon from its short label.
+        variants = [bounds] + ([(left + (right-left)*35//100, top, right, bottom)] if phrase == 'Play' else [])
+        for variant, crop_bounds in enumerate(variants):
+            crop = ImageOps.grayscale(image.crop(crop_bounds))
+            crop = crop.resize((crop.width*3, crop.height*3))
+            filename = REPORT / (name + '-primary-' + str(index) + '-' + str(variant) + '.png')
+            crop.save(filename)
+            recognized = command('tesseract', str(filename), 'stdout', '--psm', '7').stdout
+            filename.with_suffix('.txt').write_text(recognized)
+            tokens = re.sub('[^a-z0-9 ]', ' ', recognized.lower()).split()
+            if any(tokens[i:i+len(target)] == target for i in range(len(tokens)-len(target)+1)):
+                return bounds
+    return None
+
+
 def click(selected, phrase, name, scroll=False):
     if pid(selected) != app.pid:
         raise RuntimeError('Product action target belongs to a different process')
     command('xdotool', 'windowactivate', '--sync', selected)
     for attempt in range(8):
-        matches = phrase_bounds(words(selected, name), phrase)
+        primary = primary_button(selected, phrase, name)
+        matches = [primary] if primary else ([] if phrase == 'Play' else phrase_bounds(words(selected, name), phrase))
         if matches:
             left, top, right, bottom = matches[0]
             x, y = (left + right) // 2, (top + bottom) // 2
             clicks.append({'windowTitle': command('xdotool', 'getwindowname', selected).stdout.strip(),
-                           'phrase': phrase, 'x': x, 'y': y, 'pid': app.pid})
+                           'phrase': phrase, 'x': x, 'y': y, 'pid': app.pid,
+                           'evidence': 'primary-button-label-crop' if primary else 'visible-text-line'})
             command('xdotool', 'mousemove', '--window', selected, str(x), str(y), 'click', '1')
             time.sleep(0.4)
             return
