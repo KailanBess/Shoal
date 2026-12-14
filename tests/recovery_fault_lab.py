@@ -99,6 +99,24 @@ def native_disk(directory):
             check(stat.S_ISBLK(os.stat(loop + 'p' + str(number)).st_mode), 'Expected newly allocated loop partition')
         run([tool('mkfs.vfat'), '-F', '32', loop + 'p1'])
         run([tool('mkfs.btrfs'), '-f', loop + 'p2'])
+        # Rapidly reusing loop device numbers can leave udev's lsblk database
+        # briefly empty/stale after mkfs. Refresh only our two new partitions,
+        # then demand the same exact identity the product will observe.
+        for number in (1, 2):
+            run([tool('udevadm'), 'trigger', '--action=change', '--subsystem-match=block',
+                 '--sysname-match=' + Path(loop + 'p' + str(number)).name])
+        run([tool('udevadm'), 'settle', '--timeout=15'])
+        for _ in range(100):
+            try:
+                for number, filesystem in ((1, 'vfat'), (2, 'btrfs')):
+                    observed = recovery.device(loop + 'p' + str(number), filesystem)
+                    check(observed['uuid'] == uuid(loop + 'p' + str(number)), 'Udev and raw filesystem UUID must agree')
+                break
+            except (ValueError, AssertionError):
+                time.sleep(0.1)
+        else:
+            print(run([tool('lsblk'), '--json', '--output', 'PATH,TYPE,FSTYPE,UUID,MOUNTPOINTS', loop]).stdout, file=sys.stderr)
+            raise ValueError('Fresh loop partitions did not reach their formatted identities')
         yield loop
     finally:
         # Refuse detach/unlink if any fixture mount cannot be safely removed.
@@ -108,7 +126,7 @@ def native_disk(directory):
 
 
 def uuid(device):
-    return run([tool('blkid'), '-s', 'UUID', '-o', 'value', device]).stdout.strip()
+    return run([tool('blkid'), '-p', '-s', 'UUID', '-o', 'value', device]).stdout.strip()
 
 
 def seed(loop):
