@@ -229,8 +229,12 @@ try:
     capture(review, 'restore-destination-review')
     click(review, 'Yes', 'accept-restore')
     helper('after-restore')
-    active = command('xdotool', 'getactivewindow').stdout.strip()
-    if pid(active) != app.pid or not phrase_bounds(words(active, 'restore-result'), 'Save restored'):
+    for attempt in range(30):
+        active = command('xdotool', 'getactivewindow').stdout.strip()
+        if pid(active) == app.pid and phrase_bounds(words(active, 'restore-result'), 'Save restored'):
+            break
+        time.sleep(0.2)
+    else:
         raise RuntimeError('Explicit restored result must be visible in the product UI')
     click(active, 'OK', 'close-restore-result')
     click(timeline, 'Close', 'close-restore-timeline')
