@@ -35,13 +35,13 @@ async function temporary(callback) {
   }
 }
 
-test('retained ten-package build stages exact files and refuses to overwrite', () => temporary(async root => {
+test('retained eleven-package build stages exact files and refuses to overwrite', () => temporary(async root => {
   const { source, manifest } = await fixture(root);
   const destination = join(root, 'download');
   await mkdir(destination);
   const result = await stagePackageAssets(source, destination, expected);
-  assert.equal(result.manifest.packages.length, 10);
-  assert.equal((await readdir(destination)).length, 13);
+  assert.equal(result.manifest.packages.length, 11);
+  assert.equal((await readdir(destination)).length, 14);
   assert.equal(await readFile(join(source, 'PACKAGES.json'), 'utf8'), await readFile(join(destination, 'PACKAGES.json'), 'utf8'));
   assert.equal((await verifyPackageAssets(destination, expected)).manifest.sourceCommit, expected.buildSource);
   await assert.rejects(stagePackageAssets(source, destination, expected), /EEXIST/);

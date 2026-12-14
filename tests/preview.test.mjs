@@ -28,7 +28,7 @@ function fixture() {
     const file = join(upstream, path); mkdirSync(dirname(file), { recursive: true });
     let data = `fixture ${path}\n`;
     if (path === 'archiso/profiledef.sh') data = 'iso_name="cachyos"\niso_label="COS_test"\niso_publisher="CachyOS <https://cachyos.org>"\niso_application="CachyOS Live/Rescue DVD"\nairootfs_image_tool_options=(\'-comp\' \'xz\' \'-Xbcj\' \'x86\' \'-b\' \'1M\' \'-Xdict-size\' \'1M\')\n';
-    if (path === 'archiso/packages_desktop.x86_64') data = 'base\npython\n';
+    if (path === 'archiso/packages_desktop.x86_64') data = 'base\npython\ncachyos-calamares-staging\n';
     if (path === 'archiso/pacman.conf') data = '[options]\nSigLevel = Required DatabaseOptional\n';
     writeFileSync(file, data); lock.reviewedFiles[path] = createHash('sha256').update(data).digest('hex');
   }
@@ -51,6 +51,8 @@ test('stages a package-owned FishBowl preview, removes SSH and blanket polkit, r
     const packages = readFileSync(join(f.target, 'packages.x86_64'), 'utf8').trim().split('\n');
     assert.ok(packages.includes('fishbowl-shoal'));
     assert.ok(packages.includes('aquarium-shoal'));
+    assert.ok(packages.includes('shoal-calamares'));
+    assert.ok(!packages.includes('cachyos-calamares-staging'));
     for (const name of ['shoal-system', 'shoal-installer', 'fishnet-shoal', 'fishtank-shoal', 'fileorganizer-shoal', 'deviceinventory-shoal', 'workspacelauncher-shoal']) assert.ok(packages.includes(name));
     assert.ok(packages.includes('xorg-xwayland'));
     assert.equal(packages.filter(p => p === 'python').length, 1);
