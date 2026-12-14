@@ -20,6 +20,8 @@ ZIP preflight requires the directory, local headers and streaming descriptors to
 
 FishNet starts mpv without user configuration, scripts or downloader plugins, and disables implicit references and neighboring-file loading. Subtitles must be selected explicitly. The regression suite uses a disguised local playlist and a loopback listener to check that its hidden URL is not requested. Native media/PDF/image decoders remain unprivileged processes with resource limits where implemented, not a full filesystem/network sandbox. Keep the distribution's codec and parser packages updated.
 
+Protected-PDF operations use a shared deadline for stdin/stdout/stderr and cancel pending pipe reads before cleanup. FishNet `0.1.0pre1-3` additionally stops the owned process tree when its parent remains running; pipe cancellation can return promptly even if an already exited parent left an inherited stderr holder. This is not full orphan containment. Already cancelled requests do not start a backend. Previously built images retain their earlier PDF cleanup code.
+
 ## Dependency and release checks
 
 The read-only `Native dependency security audit` workflow restores Linux dependencies for every native project and the exact pinned FishBowl source. All restore warnings, including advisory-service failures, fail the check. Known NuGet advisories at every severity and in transitive dependencies fail the audit. Its report records the check time; it does not audit distribution packages, firmware, drivers, the live service state, or every line of dependency source. New advisories can appear after a successful run.

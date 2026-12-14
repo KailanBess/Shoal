@@ -38,10 +38,16 @@ public sealed class ProtectedPdf : IDisposable
         }
         finally { CryptographicOperations.ZeroMemory(secret); if (decoded != null) CryptographicOperations.ZeroMemory(decoded); }
     }
-    private static async Task<byte[]> Decrypt(string path, byte[] secret, CancellationToken token)
+    private static Task<byte[]> Decrypt(string path, byte[] secret, CancellationToken token) =>
+        Decrypt(StartInfo(path), secret, TimeSpan.FromSeconds(30), token);
+
+    // Internal seam for generated child-process regression fixtures. Product
+    // calls always use the fixed qpdf/prlimit configuration above.
+    internal static async Task<byte[]> Decrypt(ProcessStartInfo start, byte[] secret, TimeSpan limit, CancellationToken token)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(TimeSpan.FromSeconds(30));
-        using var process = Process.Start(StartInfo(path)) ?? throw new IOException("The protected PDF backend could not start.");
+        token.ThrowIfCancellationRequested();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token); timeout.CancelAfter(limit);
+        using var process = Process.Start(start) ?? throw new IOException("The protected PDF backend could not start.");
         using var output = new MemoryStream(); var buffer = new byte[81920];
         async Task ReadOutput()
         {
@@ -54,7 +60,11 @@ public sealed class ProtectedPdf : IDisposable
             finally { CryptographicOperations.ZeroMemory(buffer); }
         }
         async Task DrainError()
-        { var buffer = new char[4096]; while (await process.StandardError.ReadAsync(buffer) != 0) { Array.Clear(buffer); } }
+        {
+            var errorBuffer = new char[4096];
+            try { while (await process.StandardError.ReadAsync(errorBuffer.AsMemory(), timeout.Token) != 0) { Array.Clear(errorBuffer); } }
+            finally { Array.Clear(errorBuffer); }
+        }
         async Task Feed() { try { await process.StandardInput.BaseStream.WriteAsync(secret, timeout.Token); } finally { process.StandardInput.Close(); } }
         var read = ReadOutput(); var error = DrainError(); var feed = Feed();
         try
@@ -65,7 +75,16 @@ public sealed class ProtectedPdf : IDisposable
         }
         catch
         {
-            if (!process.HasExited) process.Kill(false); await process.WaitForExitAsync(CancellationToken.None);
+            // Cancel every pipe operation before waiting for cleanup. A parser
+            // descendant can inherit stderr; killing just the parent leaves its
+            // pipe open, and the previous uncancellable drain waited for it.
+            timeout.Cancel();
+            if (!process.HasExited)
+            {
+                try { process.Kill(entireProcessTree: true); }
+                catch (InvalidOperationException) when (process.HasExited) { }
+            }
+            await process.WaitForExitAsync(CancellationToken.None);
             try { await Task.WhenAll(read, error, feed); } catch (Exception) { }
             throw;
         }
