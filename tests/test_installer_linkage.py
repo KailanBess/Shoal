@@ -22,10 +22,15 @@ class InstallerLinkageChecks(unittest.TestCase):
             main.write_bytes(b'\x7fELFgenerated')
             with self.assertRaises(ValueError):
                 linkage.targets(root)
+            welcome = root / 'usr/lib/calamares/modules/welcome/libcalamares_viewmodule_welcome.so'
+            welcome.parent.mkdir(parents=True)
+            welcome.write_bytes(b'\x7fELFgenerated welcome')
+            with self.assertRaises(ValueError):
+                linkage.targets(root)  # A GUI without partition support cannot pass.
             module = root / 'usr/lib/calamares/modules/partition/libcalamares_viewmodule_partition.so'
             module.parent.mkdir(parents=True)
             module.write_bytes(b'\x7fELFgenerated module')
-            self.assertEqual(len(linkage.targets(root)), 2)
+            self.assertEqual(len(linkage.targets(root)), 3)
             module.chmod(0o666)
             with self.assertRaises(ValueError):
                 linkage.targets(root)

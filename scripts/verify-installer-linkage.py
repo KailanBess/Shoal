@@ -30,7 +30,8 @@ def targets(root):
         with path.open('rb') as stream:
             if stream.read(4) == b'\x7fELF':
                 selected.append('/' + path.relative_to(root).as_posix())
-    if '/usr/bin/calamares' not in selected or not any('/modules/' in item for item in selected) or len(selected) > 256:
+    partition = '/usr/lib/calamares/modules/partition/libcalamares_viewmodule_partition.so'
+    if '/usr/bin/calamares' not in selected or partition not in selected or len(selected) > 256:
         raise ValueError('Expected a complete bounded Calamares binary/module set')
     return sorted(set(selected))
 

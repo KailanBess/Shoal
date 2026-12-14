@@ -8,11 +8,18 @@ exec > >(tee build/reports/calamares-build.log) 2>&1
 git config --global --add safe.directory /work
 git config --global --add safe.directory /work/.cache/calamares
 python - <<'PY'
-import hashlib,json,re,subprocess
+import hashlib,json,re,subprocess,urllib.request
 from pathlib import Path
 c=json.loads(Path('config/calamares-runtime.json').read_text())
 assert c['schemaVersion']==1 and c['repository']=='https://github.com/CachyOS/cachyos-calamares.git'
 assert re.fullmatch('[0-9a-f]{40}',c['commit']) and c['packageVersion']==c['sourceVersion']+'.git'+c['commit'][:9]
+recipe=c['recipeReference']
+assert recipe['repository']=='https://github.com/CachyOS/CachyOS-PKGBUILDS' and recipe['path']=='cachyos-calamares-staging/PKGBUILD'
+assert re.fullmatch('[0-9a-f]{40}',recipe['commit']) and re.fullmatch('[0-9a-f]{64}',recipe['sha256'])
+url='https://raw.githubusercontent.com/CachyOS/CachyOS-PKGBUILDS/'+recipe['commit']+'/'+recipe['path']
+with urllib.request.urlopen(url,timeout=30) as response: original=response.read(256*1024+1)
+assert len(original)<=256*1024 and hashlib.sha256(original).hexdigest()==recipe['sha256']
+Path('out/sources/calamares-UPSTREAM-PKGBUILD').write_bytes(original)
 assert subprocess.check_output(['git','-C','.cache/calamares','rev-parse','HEAD'],text=True).strip()==c['commit']
 assert not any(line.startswith('160000 ') for line in subprocess.check_output(['git','-C','.cache/calamares','ls-tree','-r','HEAD'],text=True).splitlines())
 lock=json.loads(Path('config/installer-upstream.json').read_text())
@@ -44,6 +51,7 @@ printf '\nPinned upstream source and license terms are retained separately. Owne
 cp config/calamares-runtime.json out/sources/
 cp packages/calamares/PKGBUILD out/sources/calamares-PKGBUILD
 chown -R shoal-build:shoal-build "$component"
+trap 'result=$?; if [[ -f /work/build/calamares-runtime/src/build/CMakeCache.txt ]]; then cp /work/build/calamares-runtime/src/build/CMakeCache.txt /work/build/reports/calamares-CMakeCache.txt; fi; exit "$result"' EXIT
 runuser -u shoal-build -- bash -c 'cd /work/build/calamares-runtime && makepkg --noconfirm'
 mapfile -t built < <(find "$component" -maxdepth 1 -type f -name 'shoal-calamares-*.pkg.tar.zst')
 [[ ${#built[@]} == 1 ]] || exit 1
