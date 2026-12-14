@@ -2,6 +2,12 @@
 
 Updated 2026-12-10. The public release is preview.3; the newer security candidate below is unpublished. Results qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.
 
+## Native recovery process-interruption lab
+
+[Run 49338697986](https://github.com/KailanBess/Shoal/actions/runs/49338697986), source `e5ea575565506035c15cd562a2a3222d31991182`, passed eight generated native Btrfs/FAT cases. A handled exception or abrupt child exit was injected after each of the two root renames, after the first boot-file replacement and before completion-journal publication. Each case retained the previous root, original checkpoint, hash-verified previous boot archive, post-checkpoint home and current EFI entropy seed. Handled failures recorded the explicit manual-recovery state; abrupt exits retained the last durable phase and never claimed completion. [Exact receipt and artifact hash](evidence/recovery-interruption-review.json).
+
+The fixture formats only new, verified file-backed loop partitions in a disposable CI runner. Only live-image identity observations are substituted; native device/UUID/layout/archive validation, mounts, Btrfs snapshots, root renames and EFI writes run. This is not a bootable/installed OS, storage power loss, arbitrary kernel rollback, or automatic repair qualification. Initial partition-setup and stale-udev attempts were rejected; refreshing only the new partitions and requiring their formatted identities corrected the fixture. `shoal-system 0.1.0pre3-5` also counts the optional tar root in the member bound and rejects duplicate roots and directory payloads. Existing ISOs retain earlier bytes.
+
 ## Current kernel-maintenance candidate
 
 [Build 48653321018](https://github.com/KailanBess/Shoal/actions/runs/48653321018) built `shoal-2026.12.10-x86_64.iso` from `ef0c5907e7f95386caced425edaad1ad7b2276a2`: 4,102,062,080 bytes, SHA-256 `231b6ed63045beb0fb27df45ffd6f2e1500db876d2d5d03090308926e838fbb1`. Installer is `0.1.0pre3-7`; system helper is `0.1.0pre3-4`. All ten package archive identities, hashes and owner grant/scope files were independently verified. Actual packaged kernel-helper, hook and system-wrapper bytes match the reviewed source. The build passed 22 native-character, 37 Aquarium, 76 FishNet, 55 utility and 50 FishTank generated-data checks plus the six-project managed/transitive dependency audit. Null media output does not qualify physical playback.

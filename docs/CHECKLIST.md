@@ -42,7 +42,8 @@ Implementation status: 2026-12-10. Checked items qualify only their stated scope
 - [x] Audit native managed/transitive NuGet dependencies and record conservative exact-image Arch advisory coverage; complete native-package applicability/patch review remains open.
 - [x] Qualify a native online full-upgrade request and subsequent networkless app/data/signature reboot checks; exact changed-package/kernel scope is in the measured receipt.
 - [x] Qualify one actual `7.3.5` to `7.3.7` kernel transition on the explicitly maintenance-patched public-preview VM, with final app/data/package-trust reboot checks. The unchanged public image remains affected; this is not an arbitrary-upgrade or hardware claim.
-- [ ] Qualify interrupted upgrades, kernel rollback across versions and separate user-backup restoration.
+- [x] Verify eight native Btrfs/FAT recovery exception/abrupt-exit boundaries, preserving roots, boot backup, home, entropy and honest journals. This generated-filesystem lab is separate from a bootable installed OS and power loss; see the [receipt](evidence/recovery-interruption-review.json).
+- [ ] Qualify interrupted upgrades, power-loss recovery, kernel rollback across versions and separate user-backup restoration.
 - [ ] Complete feature-parity acceptance for all seven editions; current Aquarium, FishNet, FishTank and utility ledgers document their implementations and limits.
 - [x] Implement/package and render the initial native Aquarium Linux subset; [feature ledger](AQUARIUM-LINUX.md).
 - [ ] Complete Aquarium Linux feature parity.

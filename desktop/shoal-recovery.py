@@ -176,11 +176,16 @@ def tree_files(root, machine_id=None):
 
 def archive_files(archive, machine_id=None):
     files, directories, folded, spellings, total = {}, [], set(), {}, 0
+    members, root_seen = 0, False
     for item in archive:
+        members += 1
+        if members > MAX_FILES or (item.isdir() and item.size != 0):
+            raise ValueError("Oversized EFI archive or directory payload")
         name = boot_name(item.name, machine_id)
         if not name:
-            if not item.isdir():
-                raise ValueError("Invalid archive root")
+            if not item.isdir() or root_seen:
+                raise ValueError("Invalid or duplicate archive root")
+            root_seen = True
             continue
         key = name.casefold()
         if key in folded or not (item.isfile() or item.isdir()) or item.size < 0:

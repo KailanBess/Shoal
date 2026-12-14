@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "scope": "Generated native Btrfs/FAT loopback filesystems on disposable CI, no installed or bootable OS",
+  "cases": [
+    {
+      "phase": "previous-root-renamed",
+      "mode": "raise",
+      "journalState": "interrupted-manual-live-recovery-required",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "previous-root-renamed",
+      "mode": "exit",
+      "journalState": "prepared",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "checkpoint-root-renamed",
+      "mode": "raise",
+      "journalState": "interrupted-manual-live-recovery-required",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "checkpoint-root-renamed",
+      "mode": "exit",
+      "journalState": "previous-root-preserved",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "first-boot-file",
+      "mode": "raise",
+      "journalState": "interrupted-manual-live-recovery-required",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "first-boot-file",
+      "mode": "exit",
+      "journalState": "checkpoint-root-activated",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "completion-journal",
+      "mode": "raise",
+      "journalState": "interrupted-manual-live-recovery-required",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    },
+    {
+      "phase": "completion-journal",
+      "mode": "exit",
+      "journalState": "checkpoint-root-activated",
+      "previousRootPreserved": true,
+      "checkpointPreserved": true,
+      "previousBootVerified": true,
+      "homePreserved": true,
+      "currentSeedPreserved": true
+    }
+  ],
+  "liveImageIdentitySubstituted": true,
+  "nativeDeviceAndLayoutChecks": true,
+  "powerLossQualified": false,
+  "physicalHardwareQualified": false,
+  "automaticRollbackClaimed": false,
+  "reviewedDate": "2026-12-14",
+  "reviewedSource": "e5ea575565506035c15cd562a2a3222d31991182",
+  "run": 49338697986,
+  "artifact": {
+    "independentlyHashChecked": true,
+    "id": 16781799984,
+    "sha256": "37d1631ed72db1688dd8e70a412c2b668aad38d75bdeed2fcec45398e4307dcc",
+    "bytes": 3898
+  },
+  "package": "shoal-system 0.1.0pre3-5",
+  "archiveGuard": "Count every exposed tar member including root; refuse duplicate roots and nonzero directory payloads",
+  "supersededAttempts": [
+    {
+      "run": 49337765507,
+      "outcome": "Fixture partition setup failed before recovery",
+      "accepted": false
+    },
+    {
+      "run": 49338098303,
+      "outcome": "Six cases passed; stale udev observation stopped seventh before recovery",
+      "accepted": false
+    }
+  ]
+}
