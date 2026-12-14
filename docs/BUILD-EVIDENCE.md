@@ -1,3 +1,11 @@
+# Current December 14 image is disqualified
+
+Build 49340509797 produced `shoal-2026.12.14-x86_64.iso`, SHA-256 `5c5d8871db2a5605e90a7e40698e36ac53490061982dc32e4f98d9fef1bbc271`, from `b6c987c5c0480ea7c4bf627bb2ea99d2e5dfb24f`. The new packages include the recovery archive bound, protected-PDF cancellation and private comparison exports. Package and privileged helper bytes were independently verified.
+
+**Actual installer acceptance failed.** Both actual wizard requests (49343903414 and 49343900656) stop before installation: the vendor installer requires `libkpmcore.so.13`, while the image contains kpmcore 26.12.0. The visible error was reviewed. This image must not replace the public release. The [repair draft](https://github.com/KailanBess/Shoal/pull/41) rebuilds a pinned source against current dependencies and adds builder/final-image loader gates; it is not yet qualified.
+
+The controlled extraction/recovery lab and both diskless resource observations passed their own checks. Restored desktop and seven actual application frames were reviewed. These observations cannot qualify the failed installer. Artifact identities and hashes are in the [disqualification receipt](evidence/dec14-image-disqualification.json). Earlier acceptance below applies to its named older image only.
+
 # Measured development build record
 
 Updated 2026-12-10. The public release is preview.3; the newer security candidate below is unpublished. Results qualify only their exact scenarios; physical hardware and complete Windows parity remain separate.

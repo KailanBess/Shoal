@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "image": "shoal-2026.12.14-x86_64.iso",
+  "imageSha256": "5c5d8871db2a5605e90a7e40698e36ac53490061982dc32e4f98d9fef1bbc271",
+  "sourceCommit": "b6c987c5c0480ea7c4bf627bb2ea99d2e5dfb24f",
+  "buildRun": 49340509797,
+  "acceptance": "disqualified-installer-loader-failure",
+  "publicReleaseChanged": false,
+  "failure": {
+    "installationCompleted": false,
+    "vendorPackage": "cachyos-calamares-staging 3.4.2-6",
+    "installedKpmcore": "26.12.0-1",
+    "library": "libkpmcore.so.13",
+    "screenReviewed": true,
+    "actualWizardRuns": [
+      49343903414,
+      49343900656
+    ]
+  },
+  "otherObservations": {
+    "controlledInstallGuestChecks": "passed",
+    "framesReviewed": "Both frame-300 desktops show Shoal Welcome. Synthetic diskless networkless KVM observations only.",
+    "controlledRestoredDesktopReviewed": true,
+    "broaderHardwareAndSecurityQualified": false,
+    "resourceRun": 49343908677,
+    "configurations": [
+      {
+        "memoryMiB": 4096,
+        "processors": 2
+      },
+      {
+        "memoryMiB": 8192,
+        "processors": 4
+      }
+    ],
+    "controlledInstallScope": "Offline laboratory extraction and paired EFI/root damage recovery, not Calamares.",
+    "controlledInstallRun": 49340509797
+  },
+  "verifiedArtifacts": [
+    {
+      "sha256": "2158f0e67194ea7ed38d9b53d99cc9a70ab759fd0841fb89b4a1f01a0949a8c1",
+      "id": 16787524214
+    },
+    {
+      "sha256": "73a5e8f516469e408ed1296c5e2a9379311d1c4e404c10466df408c1ed050959",
+      "id": 16789106596
+    },
+    {
+      "sha256": "301cebc8d45924003e3ab6d2e2fd1709fa97738f0ea678dafc19e8a845ead9c8",
+      "id": 16788334534
+    },
+    {
+      "sha256": "b257ba8bba736f1f1703994e41062932f9067b2b578944ce1ff503aca7a6d3de",
+      "id": 16787677948
+    }
+  ],
+  "repairReview": "https://github.com/KailanBess/Shoal/pull/41",
+  "requiredNext": "Pinned source rebuild, builder and final-image ELF checks, replacement ISO, actual wizard/install and recovery acceptance."
+}

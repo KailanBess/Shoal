@@ -1,6 +1,8 @@
 # Shoal project checklist
 
-Implementation status: 2026-12-10. Checked items qualify only their stated scope. Native implementation, source/UI tests, live boot, controlled extraction/recovery and actual Calamares installation are separate gates. Follow [measured evidence](BUILD-EVIDENCE.md) and [current preview scope](PREVIEW.md).
+Implementation status: 2026-12-14. Checked items qualify only their stated scope. Native implementation, source/UI tests, live boot, controlled extraction/recovery and actual Calamares installation are separate gates. Follow [measured evidence](BUILD-EVIDENCE.md) and [current preview scope](PREVIEW.md).
+
+The December 14 rebuild is disqualified because its actual installer cannot load libkpmcore.so.13. Earlier checked acceptance items retain their named older-image scope; replacement-image acceptance remains open. See [the current failed-image receipt](evidence/dec14-image-disqualification.json).
 
 ## Confirmed
 
