@@ -95,7 +95,10 @@ try
         string fifo = Path.Combine(root, "fifo"); using (var process = Process.Start(new ProcessStartInfo("/usr/bin/mkfifo") { ArgumentList = { fifo } })!) { process.WaitForExit(); Check(process.ExitCode == 0, "generated fifo fixture"); }
         Refuses(() => Paths.Regular(fifo), "fifo refused without opening it");
         var unknown = await FileComparison.CompareAsync([fifo, source]); Check(!unknown.Complete, "special-file comparison remains unknown");
-        Check((File.GetUnixFileMode(report) & UnixFileMode.OtherWrite) == 0, "generated file permissions");
+        var reportMode = File.GetUnixFileMode(report);
+        Console.WriteLine("Comparison export mode: " + Convert.ToString((int)reportMode, 8));
+        Check((reportMode & ~(UnixFileMode.UserRead | UnixFileMode.UserWrite)) == 0,
+            "comparison export containing selected paths is readable/writable only by its owner");
         if (Directory.Exists("/dev/shm"))
         {
             string remote = Path.Combine("/dev/shm", "shoal-check-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(remote);
