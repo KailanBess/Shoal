@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/CachyOS/cachyos-calamares.git",
+  "commit": "255a96ed16dbb73ceb535ddf2e18b5f07f0b2cc7",
+  "sourceVersion": "3.4.1",
+  "package": "shoal-calamares",
+  "packageVersion": "3.4.1.git255a96ed1",
+  "recipeReference": {
+    "repository": "https://github.com/CachyOS/CachyOS-PKGBUILDS",
+    "commit": "6a703387ad7e932c37bd6d35a5ccadc387c9b815",
+    "path": "cachyos-calamares-staging/PKGBUILD",
+    "sha256": "ca20d099bbc5eeac0879466250cbf5bb8d1bb01f8caf132fdb8b20ea01a1e8b1"
+  },
+  "qualification": "source-rebuild-and-loader-check-required-not-installed-acceptance"
+}
