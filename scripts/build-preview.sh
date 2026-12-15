@@ -209,5 +209,5 @@ cp build/archiso-work/iso/arch/pkglist.x86_64.txt build/reports/iso-packages.txt
 cp build/profile/pacman.conf build/reports/iso-build-pacman.conf
 cp -a /var/lib/pacman/sync build/reports/repository-databases
 (cd out && sha256sum shoal-*.iso > SHA256SUMS && sha256sum -c SHA256SUMS)
-node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));fs.writeFileSync("build/reports/result.json",JSON.stringify({version:c.version,isoBuild:"completed",vmBoot:"not-tested",installedSystem:"not-tested",hardware:"not-tested",signing:"unsigned",packageInputs:"rolling-repositories-recorded-not-frozen"},null,2)+"\n");'
+node scripts/write-image-receipt.mjs
 echo 'ISO build completed. This is not boot, installation, hardware or full-suite qualification.'
