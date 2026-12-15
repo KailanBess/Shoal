@@ -1,4 +1,12 @@
-# Current December 14 image is disqualified
+# Rejected installer candidates and compatibility repair
+
+Build 49352457702, source `43d536556b7a3f6f423b794fb4a8463baa4ec22f`, produced replacement image SHA-256 `791d6de3ff290e8205acf94e435c73b03b2b1d8eb36e0ab274be7851c88f20a3`. Its 25 ELF loader checks passed. Actual installer runs 49560086058 and 49560097657 then completed with ext4, and both first-boot checks rejected the unsupported root filesystem. Neither native restore nor online upgrade was reached. Seven actual first-boot app windows and the existing completion receipt do not qualify this layout. Failure artifacts 16892352992 and 16891183971 were independently hash-verified.
+
+The real native regression on unchanged Calamares source reproduced `btrfs` becoming display label `Btrfs` with filesystem enum Unknown (0), rather than Btrfs (18). The corrected overlay returns stable `btrfs` and enum 18; native run 49568251467 passed all three Qt test phases and all 25 ELF checks. Source/layout run 49568251621 also passed, including rejection of ext4 before Shoal hook writes or completion metadata. New image build 49569879801 is in progress; actual corrected installer/recovery/upgrade acceptance remains pending. The layout guard runs after Calamares partitioning/mounting/extraction, not before those disk operations.
+
+The replacement's eleven package archives, privileged payload source, controlled-recovery and UEFI app frames, both resource profiles and bounded advisory inventory were separately reviewed. Those scopes cannot override the failed actual-installation result. The public release remains unchanged.
+
+## Earlier loader-failure candidate
 
 Build 49340509797 produced `shoal-2026.12.14-x86_64.iso`, SHA-256 `5c5d8871db2a5605e90a7e40698e36ac53490061982dc32e4f98d9fef1bbc271`, from `b6c987c5c0480ea7c4bf627bb2ea99d2e5dfb24f`. The new packages include the recovery archive bound, protected-PDF cancellation and private comparison exports. Package and privileged helper bytes were independently verified.
 
@@ -16,7 +24,7 @@ Updated 2026-12-10. The public release is preview.3; the newer security candidat
 
 The fixture formats only new, verified file-backed loop partitions in a disposable CI runner. Only live-image identity observations are substituted; native device/UUID/layout/archive validation, mounts, Btrfs snapshots, root renames and EFI writes run. This is not a bootable/installed OS, storage power loss, arbitrary kernel rollback, or automatic repair qualification. Initial partition-setup and stale-udev attempts were rejected; refreshing only the new partitions and requiring their formatted identities corrected the fixture. `shoal-system 0.1.0pre3-5` also counts the optional tar root in the member bound and rejects duplicate roots and directory payloads. Existing ISOs retain earlier bytes.
 
-## Current kernel-maintenance candidate
+## Earlier December 10 kernel-maintenance candidate
 
 [Build 48653321018](https://github.com/KailanBess/Shoal/actions/runs/48653321018) built `shoal-2026.12.10-x86_64.iso` from `ef0c5907e7f95386caced425edaad1ad7b2276a2`: 4,102,062,080 bytes, SHA-256 `231b6ed63045beb0fb27df45ffd6f2e1500db876d2d5d03090308926e838fbb1`. Installer is `0.1.0pre3-7`; system helper is `0.1.0pre3-4`. All ten package archive identities, hashes and owner grant/scope files were independently verified. Actual packaged kernel-helper, hook and system-wrapper bytes match the reviewed source. The build passed 22 native-character, 37 Aquarium, 76 FishNet, 55 utility and 50 FishTank generated-data checks plus the six-project managed/transitive dependency audit. Null media output does not qualify physical playback.
 

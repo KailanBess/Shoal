@@ -10,6 +10,11 @@ trap 'echo "SHOAL_CALAMARES_CHECK_FAILED line=$LINENO"' ERR
 [[ $(blockdev --getsize64 /dev/vda) == 42949672960 ]]
 [[ ! -e /run/archiso/bootmnt && -b /dev/vda2 ]]
 [[ -s /var/lib/shoal-system/installation.json && ! -L /var/lib/shoal-system/installation.json ]]
+# Retain the actual kernel-observed layout when a strict assertion below fails.
+echo SHOAL_CALAMARES_TARGET_MOUNTS
+for target in / /home /boot; do
+    findmnt --json --target "$target" --output TARGET,SOURCE,FSTYPE,FSROOT
+done
 [[ $(findmnt -n -o FSTYPE /) == btrfs ]]
 [[ $(findmnt -n -o FSROOT /home) == /@home ]]
 [[ $(findmnt -n -o FSTYPE /boot) == vfat ]]
