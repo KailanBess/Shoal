@@ -43,7 +43,7 @@ mkdir "$component/source"
 git -C .cache/calamares archive HEAD | tar -x -C "$component/source"
 git -C .cache/calamares archive --format=tar HEAD > out/sources/calamares-pinned-source.tar
 sha256sum out/sources/calamares-pinned-source.tar > build/reports/calamares-source-sha256.txt
-python scripts/apply-calamares-filesystems.py "$component/source"
+python scripts/apply-calamares-filesystems.py "$component/source" --fix-filesystems
 cp "$component/source/SHOAL-FILESYSTEM-OVERLAY.json" build/reports/
 cp scripts/apply-calamares-filesystems.py out/sources/calamares-filesystem-overlay.py
 cp packages/calamares/PKGBUILD "$component/"
