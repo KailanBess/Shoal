@@ -1,4 +1,6 @@
 export const IMAGE_INPUTS = Object.freeze([
+  'scripts/write-image-receipt.mjs',
+  'scripts/apply-calamares-filesystems.py',
   'LICENSE', 'LICENSING.md', 'scripts/audit-managed-dependencies.mjs',
   'config/source-lock.json', 'config/preview.json', 'desktop', 'src', 'packages',
   'config/installer-upstream.json', 'config/installed-required-packages.json',

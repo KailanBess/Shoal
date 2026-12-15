@@ -5,6 +5,7 @@ on:
       - config/calamares-runtime.json
       - packages/calamares/**
       - scripts/build-calamares-runtime.sh
+      - scripts/apply-calamares-filesystems.py
       - scripts/verify-installer-linkage.py
       - tests/test_installer_linkage.py
       - .github/workflows/installer-runtime.yml

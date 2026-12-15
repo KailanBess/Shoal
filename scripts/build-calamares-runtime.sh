@@ -43,10 +43,14 @@ mkdir "$component/source"
 git -C .cache/calamares archive HEAD | tar -x -C "$component/source"
 git -C .cache/calamares archive --format=tar HEAD > out/sources/calamares-pinned-source.tar
 sha256sum out/sources/calamares-pinned-source.tar > build/reports/calamares-source-sha256.txt
+python scripts/apply-calamares-filesystems.py "$component/source"
+cp "$component/source/SHOAL-FILESYSTEM-OVERLAY.json" build/reports/
+cp scripts/apply-calamares-filesystems.py out/sources/calamares-filesystem-overlay.py
 cp packages/calamares/PKGBUILD "$component/"
 git show HEAD:LICENSE > "$component/OWNER-LICENSE.txt"
 git show HEAD:LICENSING.md > "$component/LICENSING.md"
 cp config/calamares-runtime.json "$component/SOURCE-NOTICE.txt"
+printf '\nShoal integration source: https://github.com/KailanBess/Shoal/tree/%s\n' "$(git rev-parse HEAD)" >> "$component/SOURCE-NOTICE.txt"
 printf '\nPinned upstream source and license terms are retained separately. Owner MIT permission covers only Shoal integration code. Installer UI/install qualification remains required.\n' >> "$component/SOURCE-NOTICE.txt"
 cp config/calamares-runtime.json out/sources/
 cp packages/calamares/PKGBUILD out/sources/calamares-PKGBUILD
