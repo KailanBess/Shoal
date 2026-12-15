@@ -26,6 +26,7 @@ losetup -d "$loop"
 node scripts/validate-foundation.mjs .cache/cachyos-live-iso
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));const cp=require("child_process");if(cp.execFileSync("git",["-C",".cache/fishbowl","rev-parse","HEAD"],{encoding:"utf8"}).trim()!==c.fishbowl.commit)throw Error("FishBowl source mismatch");'
 if [[ $kind == shoal ]]; then
+    node scripts/check-managed-toolchain.mjs > build/reports/managed-toolchain.json
     node scripts/audit-managed-dependencies.mjs
     cp reports/security/managed-dependency-audit.json build/reports/managed-dependency-audit.json
 fi

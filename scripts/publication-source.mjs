@@ -1,4 +1,5 @@
 export const IMAGE_INPUTS = Object.freeze([
+  'global.json', 'scripts/check-managed-toolchain.mjs',
   'scripts/write-image-receipt.mjs',
   'scripts/apply-calamares-filesystems.py',
   'LICENSE', 'LICENSING.md', 'scripts/audit-managed-dependencies.mjs',
