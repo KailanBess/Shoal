@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "image": {
+    "run": 49575249008,
+    "source": "8458cae3bdbe4742315b61e7ac854d5d74e9c98b",
+    "sha256": "5b1198410ee082cc4deec2afd195b17a6657bac322a55e9d5758b3434a95d81c",
+    "status": "disqualified"
+  },
+  "actualInstallFailures": [
+    {
+      "run": 49578936109,
+      "artifact": 16901975084,
+      "zipSha256": "145528d2690b3e4ae91b8a3ef82f459be2b4c0ed1240470159f469adaeb766f7",
+      "hashVerified": true
+    },
+    {
+      "run": 49578925882,
+      "artifact": 16901401247,
+      "zipSha256": "14f86840d8f11229c9e08106bb3454ad39b991f897dc208629b451f95adc2024",
+      "hashVerified": true
+    }
+  ],
+  "observation": "Visible All done, protected receipt and target named mounts did not establish bootability. Both first installed boots failed Switch Root; fstab lacked root/home subvolume selection and command line lacked rootflags. Online upgrade and native restore not reached.",
+  "rootCause": "Separate shared Calamares::Partition::untranslatedFS export returned display Btrfs under KPMcore26.12; mount lowercases, fstab/bootloader compare strictly with btrfs.",
+  "baseline": {
+    "head": "b76d05939c6bff29ad2fe5c01027c493974c9d2d",
+    "run": 49817499939,
+    "artifact": 17008658750,
+    "zipSha256": "56d0cbd3dea75300017747b65c66002f1f05c8abfa2ff19eaadd98e76ee0be97",
+    "hashVerified": true,
+    "qt": "2 passed,1 failed; actual Btrfs expected btrfs; configuration canonical btrfs already passes"
+  },
+  "fix": {
+    "head": "0364093d7c0c168422d1d3df564433a38aceba16",
+    "sharedSourceOriginalLfSha256": "133a3754055706c85d5a919502c82335da1175bc2d9f6619b174dc09024319be",
+    "sharedSourceIdentityVerifiedAgainst": "Pinned Git blob and retained source archive both2333 bytes; Windows working copy2421 bytes has CRLF and was not used",
+    "nativeValidation": "pending",
+    "persistentLayoutChecks": "Linux source validation step passed; native correction still pending",
+    "actualNewImage": "not built"
+  },
+  "publicReleaseChanged": false
+}
