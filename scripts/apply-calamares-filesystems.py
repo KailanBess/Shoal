@@ -68,6 +68,7 @@ def apply(source):
     if text.count(declaration) != 1 or text.count('QTEST_GUILESS_MAIN( ConfigTests )') != 1:
         raise ValueError('Unexpected Calamares test structure')
     text = text.replace(declaration, declaration + '\n    void testShoalFilesystemNames();')
+    text = text.replace('#include "Config.h"', '#include "Config.h"\n#include "partition/FileSystem.h"')
     function = '''
 void
 ConfigTests::testShoalFilesystemNames()
@@ -81,6 +82,12 @@ ConfigTests::testShoalFilesystemNames()
     QCOMPARE( type, FileSystem::Btrfs );
     QCOMPARE( PartUtils::canonicalFilesystemName( QStringLiteral( "fat32" ), &type ), QStringLiteral( "fat32" ) );
     QCOMPARE( type, FileSystem::Fat32 );
+    // This is the shared identifier exported to fstab and bootloader jobs,
+    // independently of the partition configuration's canonical name.
+    const auto machineName = Calamares::Partition::untranslatedFS( FileSystem::Btrfs );
+    qInfo() << "SHOAL_BTRFS_MACHINE_NAME" << machineName;
+    QCOMPARE( machineName, QStringLiteral( "btrfs" ) );
+    QCOMPARE( Calamares::Partition::untranslatedFS( FileSystem::Fat32 ), QStringLiteral( "fat32" ) );
     Config config( nullptr );
     QVariantMap values;
     values.insert( QStringLiteral( "defaultFileSystemType" ), QStringLiteral( "btrfs" ) );
