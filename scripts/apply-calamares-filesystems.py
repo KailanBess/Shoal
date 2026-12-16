@@ -11,7 +11,8 @@ EXPECTED_TEST = '3bda08fb86dd90aeb0c99f182abd192488b45165a5bf52a521b8568887f1bcb
 PARTITION_UTILS = 'src/modules/partition/core/PartUtils.cpp'
 EXPECTED_UTILS = '2f1e9c507fca1db430b1d37db76a729ca3e8553591b7220f09cf7b228c9231c6'
 SHARED_FILESYSTEM = 'src/libcalamares/partition/FileSystem.cpp'
-EXPECTED_SHARED = '5b076f77d9645d3301bd1cc052bcf922acbef912ae80f2275abf14a9aeb40cdd'
+# Exact LF bytes in the pinned Git blob and retained source archive.
+EXPECTED_SHARED = '133a3754055706c85d5a919502c82335da1175bc2d9f6619b174dc09024319be'
 
 
 def apply_shared_identifier_fix(source):
