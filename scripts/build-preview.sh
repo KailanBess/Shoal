@@ -194,7 +194,8 @@ find build/fishnet/src/nuget -name '*.nupkg.sha512' -type f -print -exec cat {} 
 git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-epoch.txt
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
-mkarchiso -v -w /work/build/archiso-work -o /work/out /work/build/profile
+python scripts/retain-image-repositories.py stage "$(command -v mkarchiso)"
+bash /work/build/mkarchiso-with-evidence -v -w /work/build/archiso-work -o /work/out /work/build/profile
 python scripts/verify-installer-linkage.py /work/build/archiso-work/x86_64/airootfs /work/build/reports/calamares-image-linkage.json
 python scripts/check-installer-profile.py /work/build/archiso-work/x86_64/airootfs /work/build/reports/validated-installer-profile
 mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
@@ -203,6 +204,7 @@ mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
 cp build/archiso-work/iso/arch/pkglist.x86_64.txt build/reports/iso-packages.txt
 cp build/profile/pacman.conf build/reports/iso-build-pacman.conf
 cp -a /var/lib/pacman/sync build/reports/repository-databases
+[[ -s build/reports/image-repository-databases/manifest.json ]] || { echo 'Actual image repository evidence was not captured before cleanup.'; exit 1; }
 (cd out && sha256sum shoal-*.iso > SHA256SUMS && sha256sum -c SHA256SUMS)
 node scripts/write-image-receipt.mjs
 echo 'ISO build completed. This is not boot, installation, hardware or full-suite qualification.'

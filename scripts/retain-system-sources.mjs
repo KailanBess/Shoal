@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {pathToFileURL} from 'node:url';
+import {repositoryEvidence} from './image-repository-evidence.mjs';
 const execute=promisify(execFile);
 const SHA=/^[a-f0-9]{40}$/;
 const HASH=/^[a-f0-9]{64}$/;
@@ -108,16 +109,17 @@ export async function collectSystemSources(project,plan,collectionRun,options={}
  if(await hashFile(observedInventory)!==plan.inventorySha256)throw Error('Retained actual image inventory differs from plan');
  const parseFields=text=>{const fields={};let key;for(const line of text.split(/\r?\n/)){if(/^%[A-Z0-9_]+%$/.test(line)){key=line.slice(1,-1);fields[key]=[];}else if(line&&key)fields[key].push(line);}return fields;};
  const repoRecords=[];const includedMetadata=[];await fsp.mkdir(path.join(build,'actual-repository-metadata'));
- for(const repository of['cachyos','core','extra']){
-  const file=path.join(project,'reports/source-build-evidence/build/reports/repository-databases',repository+'.db');
+ const evidence=await repositoryEvidence(path.join(project,'reports/source-build-evidence/build/reports'),plan.buildSource,plan.inventorySha256);
+ for(const {repository,file} of evidence.databases){
   const listing=(await command('tar',['-tf',file])).stdout.trim().split(/\r?\n/);
   if(listing.some(name=>name.startsWith('/')||name.split('/').includes('..')||(!name.endsWith('/')&&!name.endsWith('/desc'))))throw Error('Unexpected actual repository metadata layout');
   const text=(await command('tar',['-xOf',file],{maxBuffer:128*1024*1024})).stdout;
   for(const block of text.split(/(?=^%FILENAME%$)/m).filter(Boolean)){const fields=parseFields(block);if(fields.NAME?.length===1&&fields.VERSION?.length===1)repoRecords.push({repository,fields});}
   const relative='actual-repository-metadata/'+repository+'.db';await fsp.copyFile(file,path.join(build,relative),fs.constants.COPYFILE_EXCL);includedMetadata.push(relative);
  }
+ for(const {file,name} of evidence.extraFiles){const relative='actual-repository-metadata/'+name;await fsp.copyFile(file,path.join(build,relative),fs.constants.COPYFILE_EXCL);includedMetadata.push(relative);}
  const packages=(await fsp.readFile(observedInventory,'utf8')).trim().split(/\r?\n/).map(line=>{const[name,version]=line.split(' ');const record=repoRecords.find(r=>r.fields.NAME[0]===name&&r.fields.VERSION[0]===version);return{name,version,...(record?{repository:record.repository,base:record.fields.BASE?.[0]??name,licenses:record.fields.LICENSE??[],upstream:record.fields.URL??[],binarySha256:record.fields.SHA256SUM?.[0]}:{status:'custom-or-unmatched-actual-repository-record'})};});
- const inventory={buildSource:plan.buildSource,buildRun:plan.buildRun,inventorySha256:plan.inventorySha256,packages};
+ const inventory={buildSource:plan.buildSource,buildRun:plan.buildRun,inventorySha256:plan.inventorySha256,repositoryEvidence:evidence.provenance,packages};
  validateSourceMapping(plan,packages);
  const epoch=(await command('git',['-C',project,'show','-s','--format=%ct',plan.buildSource])).stdout.trim();if(!/^\d+$/.test(epoch))throw Error('Missing fixed source epoch');
  const records=[];const unresolved=[];let index=0;
