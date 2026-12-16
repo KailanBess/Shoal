@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
-  "runId": 48653321018,
-  "kind": "retained-image-advisory-inventory-only"
+  "runId": 49820393429,
+  "kind": "retained-image-advisory-inventory-only",
+  "inventorySha256": "bb57a8505798bb6cf73230f1ce34d53dbb5766879fc0fb1a4d1a54f88479f3f5"
 }
