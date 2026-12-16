@@ -69,6 +69,56 @@ def validate_target_layout():
     return require_target_layout(read_target_mountinfo())
 
 
+def require_persistent_layout(fstab, command_line, layout, root_uuid, boot_uuid):
+    """Require the next boot to select the same named subvolumes and ESP."""
+    if (len(fstab) > 1024**2 or len(command_line) > 65536 or
+            '\x00' in fstab or '\x00' in command_line or
+            not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', root_uuid) or
+            not re.fullmatch(r'[0-9a-fA-F]{4}-[0-9a-fA-F]{4}', boot_uuid)):
+        raise ValueError('Invalid persistent filesystem observation')
+    entries = []
+    for line in fstab.splitlines():
+        fields = line.split('#', 1)[0].split()
+        if not fields:
+            continue
+        if len(fields) != 6:
+            raise ValueError('Malformed installed fstab')
+        entries.append(fields)
+
+    def entry(target, filesystem, uuid):
+        selected = [item for item in entries if item[1] == target]
+        if len(selected) != 1:
+            raise ValueError('Missing or duplicate persistent mount: ' + target)
+        item = selected[0]
+        options = item[3].split(',')
+        if (item[0].lower() != 'uuid=' + uuid.lower() or item[2] != filesystem or
+                any(value in options for value in ('ro', 'noauto', 'nofail'))):
+            raise ValueError('Persistent mount differs from installed target: ' + target)
+        return options
+
+    def subvolume(options, expected):
+        selected = [value.split('=', 1)[1] for value in options if value.startswith('subvol=')]
+        if (len(selected) != 1 or selected[0] not in (expected, '/' + expected) or
+                any(value.startswith('subvolid=') for value in options)):
+            raise ValueError('Persistent Btrfs mount must select the installed named subvolume')
+
+    subvolume(entry('/', 'btrfs', root_uuid), layout['rootSubvolume'])
+    subvolume(entry('/home', 'btrfs', root_uuid), layout['homeSubvolume'])
+    entry('/boot', 'vfat', boot_uuid)
+    tokens = command_line.split()
+    roots = {value for value in tokens if value.startswith('root=')}
+    flags = {value for value in tokens if value.startswith('rootflags=')}
+    if (len(roots) != 1 or next(iter(roots)).lower() != 'root=uuid=' + root_uuid.lower() or
+            len(flags) != 1):
+        raise ValueError('Kernel command line must select the installed root UUID and subvolume')
+    subvolume(next(iter(flags)).split('=', 1)[1].split(','), layout['rootSubvolume'])
+
+
+def mounted_uuid(target):
+    return subprocess.run(['/usr/bin/findmnt', '--noheadings', '--output', 'UUID', '--mountpoint', target],
+                          check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+
+
 def protected_parent(path):
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("Expected an absolute installer target path")
@@ -239,6 +289,8 @@ def verify_installed_boot():
     command_line = boot_regular(Path('/etc/kernel/cmdline'), 65536).read_text()
     if not command_line.strip() or '\x00' in command_line:
         raise ValueError('Missing generated kernel command line')
+    require_persistent_layout(boot_regular(Path('/etc/fstab'), 1024**2).read_text(), command_line,
+                              validate_target_layout(), mounted_uuid('/'), mounted_uuid('/boot'))
     kernels = {}
     for directory in Path('/usr/lib/modules').iterdir():
         base = directory / 'pkgbase'

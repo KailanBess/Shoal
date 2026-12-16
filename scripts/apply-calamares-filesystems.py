@@ -10,6 +10,29 @@ PARTITION_TEST = 'src/modules/partition/tests/ConfigTests.cpp'
 EXPECTED_TEST = '3bda08fb86dd90aeb0c99f182abd192488b45165a5bf52a521b8568887f1bcb2'
 PARTITION_UTILS = 'src/modules/partition/core/PartUtils.cpp'
 EXPECTED_UTILS = '2f1e9c507fca1db430b1d37db76a729ca3e8553591b7220f09cf7b228c9231c6'
+SHARED_FILESYSTEM = 'src/libcalamares/partition/FileSystem.cpp'
+EXPECTED_SHARED = '5b076f77d9645d3301bd1cc052bcf922acbef912ae80f2275abf14a9aeb40cdd'
+
+
+def apply_shared_identifier_fix(source):
+    file = source / SHARED_FILESYSTEM
+    original = file.read_bytes()
+    if hashlib.sha256(original).hexdigest() != EXPECTED_SHARED:
+        raise ValueError('Pinned shared filesystem identifier implementation changed')
+    text = original.decode()
+    before = '        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );'
+    after = '''#if WITH_KPMcore >= 0x261200
+        return FileSystem::untranslatedNameForType( t );
+#else
+        return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
+#endif'''
+    if text.count(before) != 1:
+        raise ValueError('Shared filesystem name patch anchor changed')
+    # libcalamares links calapmcore, which provides WITH_KPMcore as an
+    # interface compile definition, as it does for the partition module.
+    file.write_text(text.replace(before, after))
+    return {'source': SHARED_FILESYSTEM, 'originalSha256': EXPECTED_SHARED,
+            'patchedSha256': hashlib.sha256(file.read_bytes()).hexdigest()}
 
 
 def apply_filesystem_fix(source):
@@ -115,6 +138,7 @@ def main():
     result = apply(source)
     if args.fix_filesystems:
         result['implementation'] = apply_filesystem_fix(source)
+        result['sharedIdentifier'] = apply_shared_identifier_fix(source)
         result['filesystemFixApplied'] = True
     (source / 'SHOAL-FILESYSTEM-OVERLAY.json').write_text(json.dumps(result, indent=2) + '\n')
 

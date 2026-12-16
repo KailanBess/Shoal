@@ -13,3 +13,32 @@ The first ABI replacement (build 49352457702, image SHA-256 `791d6de3ff290e8205a
 The native configuration regression on the unchanged pinned implementation reproduced the cause: the string `btrfs` produced display name `Btrfs` with filesystem enum `Unknown` instead of `Btrfs`. KPMcore 26.12 uses localized name lookup where the older language-list API was used. Calamares' case-insensitive fallback also overwrote the output enum through its deferred assignment helper. The Shoal overlay uses stable untranslated configuration identifiers on the new API and preserves the selected enum through fallback. The exact base and changed source hashes, regression and overlay applier are retained for source review.
 
 Installer hooks additionally require a kernel-observed named Btrfs root, separate top-level `@home` on that filesystem and separately mounted FAT `/boot`, with programs/configuration/package database covered by the root snapshot. This check precedes target setup and is repeated before a success receipt; an unsupported ext4 target cannot receive completion metadata. Encryption, physical devices, general rollback and full source/security audit remain unqualified.
+# Persistent Btrfs configuration regression
+
+The December 15 image from build 49575249008 (SHA-256
+`5b1198410ee082cc4deec2afd195b17a6657bac322a55e9d5758b3434a95d81c`)
+is disqualified. Actual installation reached its completion page and created
+named Btrfs root/home mounts, but the first disk boot failed Switch Root. Both
+actual native-recovery and online-upgrade fixtures failed before those later
+operations. Their independently verified disk inspections show no root subvolume
+in `/etc/kernel/cmdline`, and no Btrfs subvolume/home entries in fstab.
+
+The prior partition-configuration repair did not cover the separate shared
+`Calamares::Partition::untranslatedFS()` export. KPMcore 26.12 ignores its old
+language argument and returns display label `Btrfs`. The mount job lowercases
+that field; fstab and bootloader compare it exactly with `btrfs` and skip their
+subvolume handling. Compiled baseline run 49817499939 reproduces the shared
+export as `Btrfs`, while the configuration name already passes as `btrfs`.
+
+The additional exact-source overlay uses KPMcore's untranslated API for this
+shared export. Its native Qt regression checks the actual exported Btrfs/FAT
+identifiers as well as partition configuration. The installer completion check
+also compares persistent fstab and kernel options with the kernel-observed
+target UUIDs and named subvolumes. It rejects missing home/root flags, wrong
+UUIDs, duplicate mounts, numeric subvolume IDs and nonautomatic/read-only mounts.
+This supports the reviewed UUID-based Btrfs root/home and FAT EFI profile;
+encryption and other storage profiles remain unqualified. The guard validates
+native generated configuration and does not repair it or bypass the boot test.
+
+Native compilation, Linux guard checks and a new actual image must pass before
+this repair is qualified. A visible completion page alone remains insufficient.

@@ -4,7 +4,7 @@
 # owner's MIT grant for Shoal integration code.
 pkgname=shoal-calamares
 pkgver=3.4.1.git255a96ed1
-pkgrel=2
+pkgrel=3
 pkgdesc='Pinned CachyOS Calamares rebuilt for the current Shoal dependency ABI'
 arch=('x86_64')
 url='https://github.com/CachyOS/cachyos-calamares'
