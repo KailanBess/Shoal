@@ -28,6 +28,7 @@ jobs:
           node --check scripts/stage-preview.mjs
           python -m py_compile desktop/shoal-welcome.py desktop/shoal-system.py desktop/shoal-recovery.py desktop/shoal-session.py
           python -m py_compile desktop/shoal-installer.py desktop/shoal-install-finalize.py scripts/check-installer-profile.py scripts/preflight-installer-package.py scripts/write-package-assets.py
+          python -m py_compile scripts/verify-installer-linkage.py
           python -m unittest discover -s tests -p 'test_*.py'
           for file in scripts/bootstrap-builder.sh scripts/build-preview.sh scripts/prepare-profile.sh scripts/check-aquarium-ui.sh scripts/check-aquarium-workflows.sh scripts/inspect-iso.sh scripts/run-observer.sh scripts/install-lab.sh scripts/installed-lab-phase.sh scripts/recover-lab.sh scripts/calamares-installed-check.sh scripts/calamares-online-check.sh scripts/check-family-corners.sh scripts/check-session-ui.sh packages/fishbowl/PKGBUILD packages/aquarium/PKGBUILD packages/utilities/PKGBUILD packages/system/PKGBUILD packages/installer/PKGBUILD packages/fishtank/PKGBUILD packages/fishnet/PKGBUILD; do bash -n "$file"; done
           node scripts/validate-release-request.mjs
@@ -42,6 +43,7 @@ jobs:
           DOTNET_CLI_TELEMETRY_OPTOUT: '1'
           DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
         run: |
+          node scripts/check-managed-toolchain.mjs
           dotnet run --project tests/Aquarium.Linux.Checks -c Release
           dotnet build src/Aquarium.Linux/Aquarium.Linux.csproj -c Release --nologo
           python scripts/collect-dependency-notices.py "$HOME/.nuget/packages" reports/aquarium-dependency-notices packages/common/MIT-permission.txt

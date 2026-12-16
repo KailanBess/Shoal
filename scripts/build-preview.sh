@@ -26,6 +26,7 @@ losetup -d "$loop"
 node scripts/validate-foundation.mjs .cache/cachyos-live-iso
 node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("config/preview.json"));const cp=require("child_process");if(cp.execFileSync("git",["-C",".cache/fishbowl","rev-parse","HEAD"],{encoding:"utf8"}).trim()!==c.fishbowl.commit)throw Error("FishBowl source mismatch");'
 if [[ $kind == shoal ]]; then
+    node scripts/check-managed-toolchain.mjs > build/reports/managed-toolchain.json
     node scripts/audit-managed-dependencies.mjs
     cp reports/security/managed-dependency-audit.json build/reports/managed-dependency-audit.json
 fi
@@ -65,15 +66,8 @@ mksquashfs build/compression-probe/root build/compression-probe/probe.sqfs \
   -noappend -no-progress -comp zstd -Xcompression-level 6 -b 1M -processors 1 > build/reports/squashfs-capabilities.txt 2>&1
 unsquashfs -s build/compression-probe/probe.sqfs >> build/reports/squashfs-capabilities.txt
 
-# Download only the selected signed package, without installing it or running
-# hooks. Fail changed audited templates before the expensive app/image builds.
-mkdir build/installer-preflight-packages
-pacman --sync --downloadonly --nodeps --nodeps --noconfirm --cachedir /work/build/installer-preflight-packages -- cachyos-calamares-staging
-mapfile -t installer_preflight < <(find build/installer-preflight-packages -maxdepth 1 -type f -name 'cachyos-calamares-staging-*.pkg.tar.zst')
-[[ ${#installer_preflight[@]} == 1 ]] || { echo 'Expected exactly one signature-checked installer package.'; exit 1; }
-python scripts/preflight-installer-package.py "${installer_preflight[0]}" build/installer-preflight-root build/reports/preflight-installer-configuration
-sha256sum "${installer_preflight[0]}" > build/reports/preflight-installer-package-sha256.txt
-bsdtar -xOf "${installer_preflight[0]}" .PKGINFO > build/reports/preflight-installer-package-info.txt
+# Compile the pinned installer before the app suite and reject stale ABI links.
+bash scripts/build-calamares-runtime.sh
 
 # Only the source package build runs as an unprivileged account. It has no sudo
 # permission, workflow token or access to host files outside this container mount.
@@ -81,7 +75,7 @@ owner_license() {
     git show HEAD:LICENSE > "$1/OWNER-LICENSE.txt"
     git show HEAD:LICENSING.md > "$1/LICENSING.md"
 }
-useradd --create-home --user-group shoal-build
+id shoal-build >/dev/null 2>&1 || useradd --create-home --user-group shoal-build
 mkdir -p build/fishbowl build/packages
 cp packages/fishbowl/PKGBUILD build/fishbowl/
 cp scripts/collect-dependency-notices.py packages/common/MIT-permission.txt build/fishbowl/
@@ -201,6 +195,7 @@ git -C .cache/cachyos-live-iso show -s --format=%ct HEAD > build/reports/source-
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
 mkarchiso -v -w /work/build/archiso-work -o /work/out /work/build/profile
+python scripts/verify-installer-linkage.py /work/build/archiso-work/x86_64/airootfs /work/build/reports/calamares-image-linkage.json
 python scripts/check-installer-profile.py /work/build/archiso-work/x86_64/airootfs /work/build/reports/validated-installer-profile
 mapfile -t images < <(find out -maxdepth 1 -type f -name 'shoal-*.iso')
 [[ ${#images[@]} == 1 ]] || { echo 'Expected one Shoal ISO.'; exit 1; }

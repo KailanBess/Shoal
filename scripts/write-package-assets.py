@@ -79,7 +79,7 @@ def main():
             raise ValueError("Linked package output paths are refused")
     required = json.loads((project / "config/installed-required-packages.json").read_text())["packages"]
     version = json.loads((project / "config/preview.json").read_text())["version"]
-    manifest = retain(source, target, [*required, "aquarium-utilities-runtime-shoal"], arguments.commit, version)
+    manifest = retain(source, target, [*required, "aquarium-utilities-runtime-shoal", "shoal-calamares"], arguments.commit, version)
     print("Retained " + str(len(manifest["packages"])) + " exact development packages; no signed custom repository is implied.")
 
 

@@ -18,6 +18,107 @@ def require_target(root, init_root):
         raise ValueError("Installer hook refuses the running system root")
 
 
+def require_target_layout(mountinfo):
+    """Validate kernel-observed target mounts before mutation or a success receipt."""
+    mounts = []
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        if '-' not in fields or len(fields) < 10:
+            raise ValueError('Malformed installer target mount observation')
+        separator = fields.index('-')
+        if separator < 6 or len(fields) < separator + 4:
+            raise ValueError('Malformed installer target mount observation')
+        mounts.append({'target': fields[4], 'root': fields[3], 'options': fields[5].split(','),
+                       'fstype': fields[separator + 1], 'source': fields[separator + 2]})
+
+    def exact(target):
+        selected = [item for item in mounts if item['target'] == target]
+        if len(selected) != 1:
+            raise ValueError('Expected one explicit installer target mount: ' + target)
+        return selected[0]
+
+    root, home, boot = (exact(name) for name in ('/', '/home', '/boot'))
+    if (root['fstype'] != 'btrfs' or not re.fullmatch(r'/@[A-Za-z0-9_-]{0,47}', root['root']) or
+            root['root'] in ('/@home', '/@shoal-recovery')):
+        raise ValueError('Installation requires a named Btrfs root subvolume')
+    if home['fstype'] != 'btrfs' or home['root'] != '/@home' or home['source'] != root['source']:
+        raise ValueError('Installation requires separate top-level Btrfs @home on the root filesystem')
+    if boot['fstype'] != 'vfat' or boot['root'] != '/' or boot['source'] == root['source']:
+        raise ValueError('Installation requires a separately mounted FAT EFI /boot')
+    for item in (root, home, boot):
+        if ('rw' not in item['options'] or not re.fullmatch(r'/dev/[A-Za-z0-9_./+-]+', item['source']) or
+                '..' in item['source'].split('/')):
+            raise ValueError('Installer target mounts must be writable local filesystems')
+    for path in ('/usr', '/etc', '/var/lib/pacman'):
+        covering = [item for item in mounts if item['target'] == '/' or
+                    path == item['target'] or path.startswith(item['target'].rstrip('/') + '/')]
+        if max(covering, key=lambda item: len(item['target'])) is not root:
+            raise ValueError('Installed programs, configuration and package database must belong to the root snapshot')
+    return {'rootSubvolume': root['root'][1:], 'homeSubvolume': '@home', 'efiMount': '/boot'}
+
+
+def read_target_mountinfo():
+    with Path('/proc/self/mountinfo').open() as stream:
+        text = stream.read(4 * 1024**2 + 1)
+    if len(text) > 4 * 1024**2:
+        raise ValueError('Oversized installer mount observation')
+    return text
+
+
+def validate_target_layout():
+    return require_target_layout(read_target_mountinfo())
+
+
+def require_persistent_layout(fstab, command_line, layout, root_uuid, boot_uuid):
+    """Require the next boot to select the same named subvolumes and ESP."""
+    if (len(fstab) > 1024**2 or len(command_line) > 65536 or
+            '\x00' in fstab or '\x00' in command_line or
+            not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', root_uuid) or
+            not re.fullmatch(r'[0-9a-fA-F]{4}-[0-9a-fA-F]{4}', boot_uuid)):
+        raise ValueError('Invalid persistent filesystem observation')
+    entries = []
+    for line in fstab.splitlines():
+        fields = line.split('#', 1)[0].split()
+        if not fields:
+            continue
+        if len(fields) != 6:
+            raise ValueError('Malformed installed fstab')
+        entries.append(fields)
+
+    def entry(target, filesystem, uuid):
+        selected = [item for item in entries if item[1] == target]
+        if len(selected) != 1:
+            raise ValueError('Missing or duplicate persistent mount: ' + target)
+        item = selected[0]
+        options = item[3].split(',')
+        if (item[0].lower() != 'uuid=' + uuid.lower() or item[2] != filesystem or
+                any(value in options for value in ('ro', 'noauto', 'nofail'))):
+            raise ValueError('Persistent mount differs from installed target: ' + target)
+        return options
+
+    def subvolume(options, expected):
+        selected = [value.split('=', 1)[1] for value in options if value.startswith('subvol=')]
+        if (len(selected) != 1 or selected[0] not in (expected, '/' + expected) or
+                any(value.startswith('subvolid=') for value in options)):
+            raise ValueError('Persistent Btrfs mount must select the installed named subvolume')
+
+    subvolume(entry('/', 'btrfs', root_uuid), layout['rootSubvolume'])
+    subvolume(entry('/home', 'btrfs', root_uuid), layout['homeSubvolume'])
+    entry('/boot', 'vfat', boot_uuid)
+    tokens = command_line.split()
+    roots = {value for value in tokens if value.startswith('root=')}
+    flags = {value for value in tokens if value.startswith('rootflags=')}
+    if (len(roots) != 1 or next(iter(roots)).lower() != 'root=uuid=' + root_uuid.lower() or
+            len(flags) != 1):
+        raise ValueError('Kernel command line must select the installed root UUID and subvolume')
+    subvolume(next(iter(flags)).split('=', 1)[1].split(','), layout['rootSubvolume'])
+
+
+def mounted_uuid(target):
+    return subprocess.run(['/usr/bin/findmnt', '--noheadings', '--output', 'UUID', '--mountpoint', target],
+                          check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+
+
 def protected_parent(path):
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("Expected an absolute installer target path")
@@ -188,6 +289,8 @@ def verify_installed_boot():
     command_line = boot_regular(Path('/etc/kernel/cmdline'), 65536).read_text()
     if not command_line.strip() or '\x00' in command_line:
         raise ValueError('Missing generated kernel command line')
+    require_persistent_layout(boot_regular(Path('/etc/fstab'), 1024**2).read_text(), command_line,
+                              validate_target_layout(), mounted_uuid('/'), mounted_uuid('/boot'))
     kernels = {}
     for directory in Path('/usr/lib/modules').iterdir():
         base = directory / 'pkgbase'
@@ -213,6 +316,7 @@ def verify_installed_boot():
 
 
 def prepare():
+    validate_target_layout()
     for name in (
         "/etc/mkinitcpio.conf.d/archiso.conf", "/etc/mkinitcpio.d/linux.preset",
         "/etc/systemd/system/etc-pacman.d-gnupg.mount",
@@ -246,6 +350,7 @@ def prepare():
 
 
 def finish(info):
+    validate_target_layout()
     entries = pwd.getpwall()
     if any(entry.pw_name == "liveuser" for entry in entries):
         raise ValueError("Live account survived installation")
@@ -294,9 +399,11 @@ def finish(info):
     # hooks earlier. Regenerate only the supported primary kernel after cleanup.
     subprocess.run(["/usr/bin/mkinitcpio", "-p", "linux-cachyos"], check=True, timeout=900)
     verify_installed_boot()
+    layout = validate_target_layout()
     write_target("/var/lib/shoal-system/installation.json", json.dumps({"schemaVersion": 1, "version": info["version"],
                  "installer": "shoal-offline-calamares", "packages": observed.splitlines(),
-                 "bootPayloads": "verified", "persistentKeyring": "initialized-from-packaged-public-seeds",
+                 "bootPayloads": "verified", "filesystemLayout": layout,
+                 "persistentKeyring": "initialized-from-packaged-public-seeds",
                  "physicalHardware": "not-qualified", "secureBoot": "unsigned-not-qualified"}, indent=2) + "\n", 0o600)
 
 

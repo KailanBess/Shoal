@@ -1,0 +1,63 @@
+name: Installer runtime ABI
+on:
+  pull_request:
+    paths:
+      - config/calamares-runtime.json
+      - packages/calamares/**
+      - scripts/build-calamares-runtime.sh
+      - scripts/apply-calamares-filesystems.py
+      - scripts/verify-installer-linkage.py
+      - tests/test_installer_linkage.py
+      - .github/workflows/installer-runtime.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: installer-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate fixed source selection and loader regression
+        id: source
+        run: |
+          python3 -m unittest discover -s tests -p test_installer_linkage.py
+          bash -n scripts/build-calamares-runtime.sh
+          python3 - <<'PY'
+          import json,os,re
+          c=json.load(open('config/calamares-runtime.json'))
+          assert c['repository']=='https://github.com/CachyOS/cachyos-calamares.git'
+          assert re.fullmatch('[0-9a-f]{40}',c['commit'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output: output.write('commit='+c['commit']+'\n')
+          PY
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: CachyOS/cachyos-calamares
+          ref: ${{ steps.source.outputs.commit }}
+          path: .cache/calamares
+          persist-credentials: false
+      - name: Compile and check loader in isolated Arch container
+        run: |
+          # Reuse only the reviewed trust bootstrap; its normal ISO entry point
+          # is replaced in this generated copy, never on the host system.
+          sed '/^pacman -Syu /,$d' scripts/bootstrap-builder.sh > /tmp/shoal-installer-bootstrap.sh
+          printf '\npacman -Syu --noconfirm --needed git python\nexec bash scripts/build-calamares-runtime.sh\n' >> /tmp/shoal-installer-bootstrap.sh
+          docker run --rm --env SHOAL_EPHEMERAL_BUILDER=yes --volume "$GITHUB_WORKSPACE:/work" \
+            --volume /tmp/shoal-installer-bootstrap.sh:/bootstrap.sh:ro --workdir /work \
+            archlinux@sha256:949ecb1661609ab7e8f6854ba03efd62792e7a796313738e94b040c095c20d91 bash /bootstrap.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: shoal-installer-runtime-${{ github.run_id }}
+          path: |
+            build/reports/
+            build/packages/
+            out/sources/
+            reports/bootstrap.log
+          if-no-files-found: warn
+          retention-days: 14

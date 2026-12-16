@@ -57,6 +57,24 @@ jobs:
           ref: ${{ steps.lock.outputs.fishbowl }}
           path: .cache/fishbowl
           persist-credentials: false
+      - name: Read validated installer source pin
+        if: env.BUILD_KIND == 'shoal'
+        id: installer
+        run: |
+          python3 - <<'PY'
+          import json,os,re
+          c=json.load(open('config/calamares-runtime.json'))
+          assert c['repository']=='https://github.com/CachyOS/cachyos-calamares.git' and re.fullmatch('[0-9a-f]{40}',c['commit'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output: output.write('commit='+c['commit']+'\n')
+          PY
+      - name: Check out exact installer source
+        if: env.BUILD_KIND == 'shoal'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: CachyOS/cachyos-calamares
+          ref: ${{ steps.installer.outputs.commit }}
+          path: .cache/calamares
+          persist-credentials: false
       - name: Record host resources
         run: |
           df -h .

@@ -1,0 +1,55 @@
+# Shoal rebuild of the pinned CachyOS Calamares source, against current signed
+# distribution dependencies. Recipe basis is recorded in calamares-runtime.json.
+# Upstream files retain their own SPDX terms; this binary is not covered by the
+# owner's MIT grant for Shoal integration code.
+pkgname=shoal-calamares
+pkgver=3.4.1.git255a96ed1
+pkgrel=3
+pkgdesc='Pinned CachyOS Calamares rebuilt for the current Shoal dependency ABI'
+arch=('x86_64')
+url='https://github.com/CachyOS/cachyos-calamares'
+license=('GPL-3.0-or-later')
+provides=('calamares' 'cachyos-calamares-staging')
+conflicts=('calamares' 'cachyos-calamares-staging')
+depends=(boost-libs cachyos-installer-libs ckbcomp cryptsetup dmidecode gptfdisk hwinfo
+         kconfig kcoreaddons kcrash ki18n kparts kpmcore kservice kwidgetsaddons
+         libpwquality mkinitcpio-openswap networkmanager polkit-qt6 python
+         qt6-declarative qt6-svg rsync solid squashfs-tools upower yaml-cpp
+         qt6-imageformats python-toml)
+makedepends=(boost cmake doxygen extra-cmake-modules git ninja python-jsonschema
+             python-pyaml python-unidecode qt6-tools)
+options=('!emptydirs' '!debug' '!strip')
+source=()
+sha256sums=()
+
+build() {
+  cmake -S "$startdir/source" -B "$srcdir/build" -GNinja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
+    -DWITH_APPSTREAM=OFF -DWITH_PYBIND11=OFF -DWITH_QT6=ON -DWITH_CACHYOS_INSTALLER=ON \
+    -DBUILD_TESTING=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+    -DSKIP_MODULES='dracut dracutlukscfg dummycpp dummyprocess dummypython dummypythonqt finishedq keyboardq license localeq notesqml oemid openrcdmcryptcfg packagechooserq fsresizer rawfs mkinitfs contextualprocess interactiveterminal plasmalnf services-openrc summaryq tracking usersq webview welcomeq'
+  cmake --build "$srcdir/build" --target partitionconfigtest --parallel 2
+  mapfile -t test_binary < <(find "$srcdir/build" -type f -name partitionconfigtest -executable)
+  [[ ${#test_binary[@]} == 1 ]] || return 1
+  QT_QPA_PLATFORM=offscreen "${test_binary[0]}" testShoalFilesystemNames
+  cmake -S "$startdir/source" -B "$srcdir/build" -DBUILD_TESTING=OFF
+  cmake --build "$srcdir/build" --parallel 2
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+  install -Dm644 "$startdir/source/settings_offline.conf" "$pkgdir/usr/share/calamares/settings_offline.conf"
+  install -Dm644 "$startdir/source/settings_online.conf" "$pkgdir/usr/share/calamares/settings_online.conf"
+  install -Dm644 "$startdir/source/settings_online.conf" "$pkgdir/usr/share/calamares/settings.conf"
+  install -d "$pkgdir/etc/calamares/modules"
+  cp "$startdir/source"/src/modules/*/*.conf "$pkgdir/etc/calamares/modules/"
+  cp -a "$startdir/source/src/scripts" "$startdir/source/src/images" "$pkgdir/etc/calamares/"
+  install -Dm644 "$startdir/source/src/modules/netinstall/netinstall.yaml" "$pkgdir/etc/calamares/modules/netinstall.yaml"
+  # Shoal owns the reviewed installer entry point; no additional stock launcher.
+  rm -f -- "$pkgdir/usr/share/applications/calamares.desktop"
+  install -d "$pkgdir/usr/share/licenses/$pkgname/upstream"
+  cp -a "$startdir/source/LICENSES" "$pkgdir/usr/share/licenses/$pkgname/upstream/"
+  for file in OWNER-LICENSE.txt LICENSING.md SOURCE-NOTICE.txt; do
+    install -Dm644 "$startdir/$file" "$pkgdir/usr/share/licenses/$pkgname/$file"
+  done
+}

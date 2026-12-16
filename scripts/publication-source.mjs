@@ -1,5 +1,7 @@
 export const IMAGE_INPUTS = Object.freeze([
+  'global.json', 'scripts/check-managed-toolchain.mjs',
   'scripts/write-image-receipt.mjs',
+  'scripts/apply-calamares-filesystems.py',
   'LICENSE', 'LICENSING.md', 'scripts/audit-managed-dependencies.mjs',
   'config/source-lock.json', 'config/preview.json', 'desktop', 'src', 'packages',
   'config/installer-upstream.json', 'config/installed-required-packages.json',
@@ -10,7 +12,8 @@ export const IMAGE_INPUTS = Object.freeze([
   'tests/FishTank.Linux.Checks', 'tests/Shoal.Utilities.Checks', 'patches',
   'config/fishbowl-corner-overlay.json', 'scripts/apply-fishbowl-corner.py',
   'scripts/preflight-installer-package.py', 'scripts/check-installer-profile.py',
-  'scripts/write-package-assets.py'
+  'scripts/write-package-assets.py', 'config/calamares-runtime.json',
+  'scripts/build-calamares-runtime.sh', 'scripts/verify-installer-linkage.py'
 ]);
 
 export function verifyImageSource(buildSource, tagSource, mainSource, git) {

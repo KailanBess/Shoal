@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 export const PACKAGE_NAMES = Object.freeze([
   'aquarium-shoal', 'aquarium-utilities-runtime-shoal', 'deviceinventory-shoal',
   'fileorganizer-shoal', 'fishbowl-shoal', 'fishnet-shoal', 'fishtank-shoal',
-  'shoal-installer', 'shoal-system', 'workspacelauncher-shoal'
+  'shoal-calamares', 'shoal-installer', 'shoal-system', 'workspacelauncher-shoal'
 ]);
 const METADATA = ['PACKAGES.json', 'PACKAGE-SHA256SUMS', 'FISHBOWL-OVERLAY.json'];
 
