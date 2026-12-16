@@ -1,3 +1,9 @@
+# December 16 repair image: actual acceptance pending
+
+Build stage 49820393429 completed from source `0364093d7c0c168422d1d3df564433a38aceba16`. New image `shoal-2026.12.16-x86_64.iso` is 4,123,574,272 bytes; SHA-256 `2e21678347be3df0b0d4681558741037fff314f88bb189ac84ad88beda789d2e`. Actual ISO inventory SHA-256 is `bb57a8505798bb6cf73230f1ce34d53dbb5766879fc0fb1a4d1a54f88479f3f5`. The retained small build-report artifact17013015792 was independently downloaded and its ZIP SHA-256 verified as `1fa8d9fa1be0c79b7c504e6fb059409364e7a8a6dddd6a2dc76cd23909ae3a03`. Installation, recovery, online upgrades and hardware remain unqualified for this new image.
+
+The source repair passed62 Node/127 Python checks and native run49818865828. The real compiled shared export now returns `btrfs`, with all3 Qt phases and25 native loader checks passed. Its retained artifact17011205489 was independently verified against SHA-256 `f5d25190194cf151b61cb7235cf73023814c67784c63551dafacf153b69820a0`, including actual package/source archive hashes. Native package is `shoal-calamares 3.4.1.git255a96ed1-3`; installer is `shoal-installer 0.1.0pre3-10`. Actual image qualification requests now select only this new build/inventory. The three earlier rejected images retain their failure records below; public release remains unchanged.
+
 # December 15 candidate rejected: persistent Btrfs boot configuration
 
 Build stage 49575249008 completed from source `8458cae3bdbe4742315b61e7ac854d5d74e9c98b`, producing `shoal-2026.12.15-x86_64.iso`: 4,123,574,272 bytes, SHA-256 `5b1198410ee082cc4deec2afd195b17a6657bac322a55e9d5758b3434a95d81c`. The independent streaming image receipt ran in the actual builder and recorded installation, boot and hardware as untested. Its retained build-report artifact 16897558247 was independently downloaded and SHA-256 verified as `c5602372e97bda3520868a668705bd56d49558b1af74a6c167ad4f01cc2a84be`.
